@@ -261,6 +261,14 @@ def exactitude(feux: pd.DataFrame) -> str:
             lignes.append([territoire, feu["Année"], f"{feu['Nom de la commune']} ({feu['Département']})", hectares])
     texte += "\n" + tableau_markdown(lignes, ["Plus grands feux (2006-2025)", "Année", "Commune", "Surface (ha)"])
     texte += f"\nFeux de plus de 1 000 ha en France métropolitaine (2006-2025) : {int((feux[feux['metropole']]['surface_m2'] > 10_000_000).sum())}.\n"
+    # Heure à 00:00 selon le périmètre : le commentaire de fait_feu (schema_silver.sql)
+    # compte toute la France, outre-mer compris ; la silver écarte l'outre-mer (D022).
+    minuit = feux["date"].dt.strftime("%H:%M:%S") == "00:00:00"
+    texte += (
+        f"\nHeure à 00:00 : {int(minuit.sum())} feux en France entière (2006-2025, outre-mer compris), "
+        f"{int((minuit & feux['metropole']).sum())} en France métropolitaine (2006-2025), "
+        f"{int((minuit & feux['metropole'] & feux['annee'].between(2015, 2025)).sum())} en France métropolitaine (2015-2025).\n"
+    )
     return texte
 
 

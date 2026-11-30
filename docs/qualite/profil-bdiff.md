@@ -189,6 +189,8 @@ Notes du producteur dans les fichiers : 2010, département 64 : « Données perd
 
 Feux de plus de 1 000 ha en France métropolitaine (2006-2025) : 31.
 
+Heure à 00:00 : 134 feux en France entière (2006-2025, outre-mer compris), 56 en France métropolitaine (2006-2025), 40 en France métropolitaine (2015-2025).
+
 ### Cohérence
 
 | Contrôle (France métropolitaine, 2006-2025) | Feux concernés |
