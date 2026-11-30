@@ -8,7 +8,7 @@ période), exactitude, cohérence, validité, unicité, actualité.
 Le résultat est commenté dans docs/qualite/profil-meteo-des-forets.md.
 
 Utilisation (environnement activé, depuis la racine du dépôt) :
-    python src/profil_meteo_des_forets.py
+    python src/qualite/profil_meteo_des_forets.py
 """
 
 import gzip
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-DOSSIER = Path(__file__).resolve().parent.parent / "data" / "raw" / "meteo_des_forets"
+DOSSIER = Path(__file__).resolve().parents[2] / "data" / "raw" / "meteo_des_forets"
 ANNEES = (2024, 2025, 2026)
 NIVEAUX_VALIDES = {"1", "2", "3", "4"}
 COTE_D_OR = "21"

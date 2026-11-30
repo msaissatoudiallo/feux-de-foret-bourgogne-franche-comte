@@ -3,7 +3,7 @@
 - **Rédigé par :** Jane, le 2026-11-27
 - **Ticket :** #43
 - **Fichiers analysés :** `mdf_2024.csv.gz`, `mdf_2025.csv.gz` et `mdf_2026.csv.gz`, téléchargés tels quels dans `data/raw/meteo_des_forets/` par `src/charger_meteo_des_forets.py` (#40)
-- **Pour refaire les mesures :** `python src/profil_meteo_des_forets.py` (environnement activé, depuis la racine du dépôt). Tous les chiffres ci-dessous viennent de ce script.
+- **Pour refaire les mesures :** `python src/qualite/profil_meteo_des_forets.py` (environnement activé, depuis la racine du dépôt). Tous les chiffres ci-dessous viennent de ce script.
 - **Fiche de la source :** `docs/sources/fiche-meteo-des-forets.md`
 
 La Météo des forêts sert à **contrôler** la traduction de l'IFM de Copernicus EWDS en niveaux de danger (D008), sur 2024-2026. Dans l'entrepôt, elle devient la table `fait_mdf_jour` : un département pour le jour visé, avec le niveau `niveau_j1` du bulletin de la veille (`docs/schema-entrepot.md`).
