@@ -27,7 +27,7 @@ Chaque indicateur est comparé à une référence et affiché **avec le nombre d
 | # | Question du tableau de bord | Indicateur | Question retenue, hypothèse | Référence | Territoire |
 |---|---|---|---|---|---|
 | 1 | Où en est-on ? | **Part des feux hors juin-septembre** | R2, H4 | Seuil de 25 % (objectif SMART de H4) | Côte-d'Or |
-| 2 | Où en est-on ? | **Jours de danger élevé du dernier été** (IFM ≥ 21,3, D008) | R6, H9 | Moyenne des 30 étés 1997-2026 ; tendance en jours gagnés ou perdus par été | Côte-d'Or |
+| 2 | Où en est-on ? | **Jours de danger élevé du dernier été (2025)** (IFM ≥ 21,3, D008) | R6, H9 | Moyenne des 30 étés 1996-2025 ; tendance en jours gagnés ou perdus par été | Côte-d'Or |
 | 3 | Pourquoi ? | **Taux de jours avec au moins un feu, par classe d'indice** | R3, H2 (H6 intégrée) | Le même taux pour la région et pour la France (IFM téléchargé sur la France, #114) | Côte-d'Or, région, France |
 | 4 | Pourquoi ? | **Part des feux partis par indice bas** (IFM < 11,2, classe « faible » d'EFFIS, D008) | R4, H5 | Part des jours à indice bas sur la même période | Côte-d'Or et région |
 | 5 | Pourquoi ? | **Feux par 100 km² de forêt**, par commune. Calculé seulement pour les communes qui ont au moins 1 km² de forêt (paramètre à tester : 1 ou 5 km²) ; les autres sont regroupées en une seule ligne « petites surfaces de forêt ». Sinon, une commune avec 0,5 km² de forêt et un seul feu atteindrait 200 feux pour 100 km² | R1, H1 | Moyenne de la Côte-d'Or | Côte-d'Or |
@@ -45,7 +45,7 @@ Chaque indicateur est comparé à une référence et affiché **avec le nombre d
 ### Règle commune de période (D021)
 
 - **2015-2025** pour les indicateurs qui comptent des feux (1, 3, 4, 5, 6) : les feux d'avant 2015 sont mal saisis hors de l'aire méditerranéenne (fiche BDIFF). La prudence demandée par le producteur avant 2020 est rappelée dans les limites.
-- **1997-2026** pour l'indicateur qui n'utilise que l'indice (2) : 30 étés, la durée d'une normale climatique.
+- **1996-2025** (D025) pour l'indicateur qui n'utilise que l'indice (2) : 30 étés, la durée d'une normale climatique.
 - **Indicateur 7** : pas de période de feux ; forêt dans son état de 2017 (BD Forêt V2), population de l'édition récente d'Admin Express.
 
 La spec est alignée sur cette règle : les objectifs SMART de H4 et de H2-H3 portent maintenant sur 2015-2025 (PR #138 et #145).
@@ -55,7 +55,7 @@ La spec est alignée sur cette règle : les objectifs SMART de H4 et de H2-H3 po
 | Source | Fichier | Période utilisée | Territoire | Indicateurs |
 |---|---|---|---|---|
 | BDIFF | Export CSV du portail (`Incendies.csv`, « Type de feu : F ») | 2015-2025 | Côte-d'Or, Bourgogne-Franche-Comté, France | 1, 3, 4, 5, 6 |
-| Copernicus EWDS | `cems-fire-historical-v1`, variable *Fire weather index* | 1997-2026, étés seulement (indicateur 2) ; 2015-2025, **toute l'année** pour tenir compte des feux de printemps (3, 4, 6) (ticket #114) | Côte-d'Or et région ; France métropolitaine sur 2015-2025 (#114) | 2, 3, 4, 6 |
+| Copernicus EWDS | `cems-fire-historical-v1`, variable *Fire weather index* | 1996-2025, étés seulement (indicateur 2) ; 2015-2025, **toute l'année** pour tenir compte des feux de printemps (3, 4, 6) (ticket #114) | Côte-d'Or et région ; France métropolitaine sur 2015-2025 (#114) | 2, 3, 4, 6 |
 | Météo des forêts | `mdf.2024`, `mdf.2025`, `mdf.2026` | 2024-2026 | Côte-d'Or | Contrôle de la traduction de l'IFM en niveaux (D008) |
 | Admin Express | Communes, édition la plus récente ; contours des départements ; édition 2017 des communes (table de passage des communes fusionnées), comme prévu dans le ticket #116 | Édition récente ; édition 2017 | Côte-d'Or (communes) ; région et France (départements) | 3, 4, 5, 6, 7 |
 | BD Forêt V2 | Côte-d'Or | État 2017 | Côte-d'Or | 5, 7 |
