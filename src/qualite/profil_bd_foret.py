@@ -85,10 +85,12 @@ def nombre(x: float, decimales: int = 0) -> str:
 
 
 def pourcent(part: float, total: float) -> str:
+    """Part en pourcentage, à la française, avec un chiffre après la virgule."""
     return f"{nombre(100 * part / total, 1)} %" if total else "-"
 
 
 def tableau(entetes: list[str], lignes: list[list]) -> None:
+    """Affiche un tableau Markdown, suivi d'une ligne vide."""
     print("| " + " | ".join(entetes) + " |")
     print("|" + "---|" * len(entetes))
     for ligne in lignes:
@@ -114,6 +116,7 @@ def lire_carte() -> tuple[gpd.GeoDataFrame, str, str]:
 
 
 def contour_departement() -> gpd.GeoSeries | None:
+    """Contour de la Côte-d'Or d'Admin Express, en Lambert 93 ; None si le fichier n'est pas téléchargé."""
     fichiers = sorted(ADMIN_EXPRESS.glob("departements_*.geojson"))
     if not fichiers:
         return None
@@ -125,6 +128,7 @@ def contour_departement() -> gpd.GeoSeries | None:
 
 
 def profiler() -> None:
+    """Mesure les six dimensions de qualité et affiche le résultat en Markdown."""
     carte, metadonnees, _ = lire_carte()
     surface = carte.geometry.area / 10_000  # hectares (Lambert 93 : mètres)
     attributs = [c for c in carte.columns if c != "geometry"]
@@ -188,14 +192,19 @@ def profiler() -> None:
     print("### Exactitude : surfaces comparées à la synthèse de l'IGN\n")
     par_code = surface.groupby(carte["CODE_TFV"]).sum()
     lignes = []
+    proches = 0  # types dont la surface est à moins de 1 ha de la synthèse
     for code, (libelle, attendu) in SYNTHESE_IGN.items():
         mesure = par_code.get(code, 0.0)
-        lignes.append([f"`{code}`", libelle, nombre(attendu), nombre(mesure), pourcent(mesure - attendu, attendu)])
+        proches += abs(mesure - attendu) < 1
+        lignes.append([f"`{code}`", libelle, nombre(attendu), nombre(mesure), nombre(mesure - attendu),
+                       pourcent(mesure - attendu, attendu)])
     absents = sorted(set(par_code.index) - set(SYNTHESE_IGN))
     total = surface.sum()
     lignes.append(["**Total**", "Surface cartographiée", nombre(SYNTHESE_IGN_SURFACE_CARTOGRAPHIEE), nombre(total),
+                   nombre(total - SYNTHESE_IGN_SURFACE_CARTOGRAPHIEE),
                    pourcent(total - SYNTHESE_IGN_SURFACE_CARTOGRAPHIEE, SYNTHESE_IGN_SURFACE_CARTOGRAPHIEE)])
-    tableau(["Code", "Type (libellé de l'IGN)", "Synthèse IGN (ha)", "Calculé (ha)", "Écart"], lignes)
+    tableau(["Code", "Type (libellé de l'IGN)", "Synthèse IGN (ha)", "Calculé (ha)", "Écart (ha)", "Écart"], lignes)
+    print(f"Types dont la surface est égale à la synthèse à moins de 1 ha près : {proches} sur {len(SYNTHESE_IGN)}.\n")
     print(f"Codes du fichier absents de la synthèse : {', '.join(absents) if absents else 'aucun'}.\n")
 
     print("### Cohérence\n")
@@ -266,13 +275,23 @@ def profiler() -> None:
 
     print("### Actualité\n")
     photos = re.findall(r"PVA_(\d{4})", metadonnees)
-    debut = re.search(r"<gml:beginPosition>([^<]+)", metadonnees)
-    fin = re.search(r"<gml:endPosition>([^<]+)", metadonnees)
-    dates = re.findall(r"<gco:Date>(\d{4}-\d{2}-\d{2})</gco:Date>", metadonnees)
-    tableau(["Information des métadonnées de l'IGN", "Valeur"], [
-        ["Prises de vues aériennes (`PVA_`)", ", ".join(sorted(set(photos))) or "-"],
-        ["Période de validité (début → fin)", f"{debut.group(1) if debut else '-'} → {fin.group(1) if fin else '-'}"],
-        ["Dates présentes (création, publication, extraction)", ", ".join(sorted(set(dates)))],
+    # Chaque date est lue avec le libellé que l'IGN lui donne dans les métadonnées.
+    periode = re.search(r"<gco:CharacterString>([^<]*)</gco:CharacterString>\s*</gmd:description>\s*"
+                        r"<gmd:temporalElement>.*?<gml:beginPosition>([^<]+)</gml:beginPosition>\s*"
+                        r"<gml:endPosition>([^<]+)", metadonnees, re.S)
+    edition = re.search(r"<gmd:editionDate>\s*<gco:Date>([^<]+)", metadonnees)
+    traitement = re.search(r"<gmd:title>\s*<gco:CharacterString>([^<]*traitement du ([^<]+))</gco:CharacterString>",
+                           metadonnees)
+
+    def valeur(trouve: re.Match | None, groupe: int = 1) -> str:
+        return trouve.group(groupe) if trouve else "-"
+
+    tableau(["Information des métadonnées de l'IGN", "Libellé dans les métadonnées", "Valeur"], [
+        ["Année des prises de vues aériennes", "`PVA_…` (généalogie)", ", ".join(sorted(set(photos))) or "-"],
+        ["Début et fin de la cartographie du département", valeur(periode),
+         f"{valeur(periode, 2)} → {valeur(periode, 3)}"],
+        ["Date de l'édition (diffusion)", "`editionDate`", valeur(edition)],
+        ["Date du traitement de la livraison téléchargée", valeur(traitement), valeur(traitement, 2)],
     ])
 
     print("### Définition de la forêt pour les indicateurs (H1, G10)\n")
@@ -300,6 +319,7 @@ def profiler() -> None:
 
 
 def main() -> None:
+    """Lance le profil ; avec --sortie, l'écrit dans un fichier au lieu de l'afficher."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--sortie", type=Path, help="fichier Markdown où écrire le profil")
     args = parser.parse_args()
