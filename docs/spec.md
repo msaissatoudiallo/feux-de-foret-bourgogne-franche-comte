@@ -174,7 +174,7 @@ Chaque source est évaluée selon les **six dimensions** du cours : complétude 
 |---|---|---|
 | BDIFF | Complétude | Cause du feu vide pour 100 feux sur 120 en Côte-d'Or ; très peu de feux avant 2015 (saisie incomplète d'après le producteur) |
 | BDIFF | Exactitude | 63 surfaces sur 120 estimées ; définitions des surfaces changées en 2023 |
-| Météo des forêts | Complétude (période) | Aucune donnée de mi-octobre à fin mai |
+| Météo des forêts | Complétude (période) | Aucune donnée de début octobre à fin mai ou début juin |
 | Météo des forêts | Validité | Séparateur et format du département différents selon les années ; dates en UTC |
 | Interventions SDIS | Validité | « ? » à la place du séparateur des milliers dans le fichier 2024 |
 | Interventions SDIS | Cohérence | Structure différente selon les années (pas de détail des feux en 2011 et 2013) |

@@ -14,7 +14,7 @@ La Météo des forêts sert à **contrôler** la traduction de l'IFM de Copernic
 |---|---|---|
 | Complétude, cellule | Aucune case vide dans les 35 616 lignes | ✅ Bonne |
 | Complétude, ligne | Les 96 départements chaque jour, sans exception | ✅ Bonne |
-| Complétude, période | Aucun jour manquant dans la saison publiée ; **rien de mi-octobre à fin mai** | ⚠️ Limitée par construction |
+| Complétude, période | Aucun jour manquant dans la saison publiée ; **rien de début octobre à fin mai ou début juin** | ⚠️ Limitée par construction |
 | Exactitude | Pas de référence pour la vérifier directement ; niveaux souvent revus à la hausse le lendemain | ⚠️ À contrôler avec l'IFM |
 | Cohérence | Mêmes 96 départements et mêmes noms les 3 années ; **séparateur, nom de colonne et écriture du département différents selon l'année** | ⚠️ À harmoniser en silver |
 | Validité | Toutes les dates sont lisibles, tous les niveaux sont entre 1 et 4 ; dates en **UTC** | ✅ Bonne, avec conversion |
