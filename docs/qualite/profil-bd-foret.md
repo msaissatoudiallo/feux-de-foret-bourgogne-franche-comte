@@ -19,7 +19,7 @@
   - la **synthèse de l'IGN** pour la Côte-d'Or (`BDF_2_Synthese_21.pdf`, dans l'archive) : surface de chaque type de forêt ;
   - les **métadonnées de l'IGN** (`IGNF_BDF_2-0_SHP_LAMB93_D021.xml`, dans l'archive) : dates des photos ;
   - le **contour de la Côte-d'Or** d'Admin Express (`departements_2026.geojson`, `src/charger_admin_express.py`, #116) : couverture du territoire.
-- **Territoire :** Côte-d'Or seulement. La BD Forêt V2 est téléchargée par département (D023).
+- **Territoire :** Côte-d'Or seulement (D023).
 - **Dimensions :** les six de la spec (partie 7). Pour une carte, la « période » de la complétude devient la **couverture du territoire**.
 
 ## Ce que montrent les mesures
@@ -33,7 +33,7 @@
 | Cohérence | Chaque `CODE_TFV` a un seul `TFV`, un seul `TFV_G11` et une seule `ESSENCE`. `NR` = exactement les zones sans arbre (`FF0`, `FO0` : coupes rases, jeunes plantations) ; `NC` = exactement les landes et l'herbe (`LA4`, `LA6`). Aucune zone n'en chevauche une autre. | `TFV_G11` peut servir seul à choisir les forêts. Aucune surface n'est comptée deux fois. |
 | Validité | Lambert 93 (EPSG:2154). 16 contours invalides (2 555 ha), réparés sans perte de surface. 136 zones de moins de 0,5 ha (le seuil de l'IGN), **toutes au bord du département**. Libellé `TFV` : apostrophe mal codée (U+0092) dans 284 zones, espace en fin de libellé dans 25. | Réparer les contours avant de les découper (règle 3). Les petites zones sont des morceaux coupés à la limite : on les garde. |
 | Unicité | 0 `ID` en double, 0 contour en double. | `ID` peut identifier une zone. |
-| Actualité | Photos aériennes de **2014** (période 2014-10-17 → 2015-11-26 dans les métadonnées), diffusion le 2017-10-04. | La carte a **13 ans** à la saison 2027 : des coupes et des plantations ont pu changer la forêt (Limites). |
+| Actualité | Photos aériennes de **2014** (métadonnées : `PVA_2014` ; synthèse de l'IGN : « Année de référence 2014 »). Cartographie du département du 2014-10-17 au 2015-11-26, édition diffusée le 2017-10-04. La date du 2022-09-14 est celle du traitement de la livraison téléchargée, pas des données. | La carte a **13 ans** à la saison 2027 : des coupes et des plantations ont pu changer la forêt (Limites). |
 
 ## Définition de la forêt (fiches H1 et G10)
 
@@ -84,7 +84,7 @@ Les fiches H1 et G10 disent : « forêts fermées et ouvertes, sans les landes n
 - **Exactitude contrôlée seulement avec l'IGN lui-même :** la synthèse vient du même producteur. On vérifie que le fichier est entier, pas qu'il est juste sur le terrain. L'écart de -0,3 % n'est pas expliqué (peut-être une autre limite du département pour la synthèse).
 - **Sens de `NR` et `NC` déduit des mesures :** le LISEZ-MOI de l'archive est général et ne les définit pas. À confirmer dans le descriptif de contenu de la BD Forêt V2 (site géoservices de l'IGN).
 - **Côte-d'Or seulement** (D023) : les autres départements de la région n'ont pas de surface de forêt.
-- **Corrections à reporter** : « photos de 2017 » ou « état de 2017 » → « photos de 2014, diffusion en 2017 », dans la fiche de la source (`docs/sources/fiche-bd-foret-v2.md`, ligne « Période réellement couverte ») et dans le schéma (`docs/schema-entrepot.md`, partie des limites : « La forêt est dans son état de 2017 »).
+- **Corrections à reporter** : « photos de 2017 » ou « état de 2017 » → « photos de 2014, diffusion en 2017 », dans la fiche de la source (`docs/sources/fiche-bd-foret-v2.md`, ligne « Période réellement couverte »), dans le schéma (`docs/schema-entrepot.md`, partie des limites : « La forêt est dans son état de 2017 »), dans les fiches indicateur `fiche-kpi-h1.md` (lignes 14 et 16) et `fiche-kpi-g10.md` (lignes 14 et 16), et dans la fiche de cadrage (`fiche-cadrage.md`, ligne 49). Ces corrections sont dans le ticket #171 (sauf le schéma, sur `modelisation`).
 
 ## Reproduire
 
@@ -147,35 +147,37 @@ Contour de la Côte-d'Or : `departements_2026.geojson` (Admin Express), projeté
 
 ### Exactitude : surfaces comparées à la synthèse de l'IGN
 
-| Code | Type (libellé de l'IGN) | Synthèse IGN (ha) | Calculé (ha) | Écart |
-|---|---|---|---|---|
-| `FF0` | Jeune peuplement ou coupe rase ou incident | 6 195 | 6 195 | 0,0 % |
-| `FF1-00` | Feuillus purs en îlots | 5 451 | 5 037 | -7,6 % |
-| `FF1G01-01` | Chênes décidus purs | 63 111 | 63 111 | -0,0 % |
-| `FF1-09-09` | Hêtre pur | 21 830 | 21 830 | 0,0 % |
-| `FF1-14-14` | Robinier pur | 1 046 | 1 046 | 0,0 % |
-| `FF1-49-49` | Autre feuillu pur | 1 028 | 1 028 | 0,0 % |
-| `FF1-00-00` | Mélange de feuillus | 184 488 | 183 909 | -0,3 % |
-| `FP` | Peupleraie | 2 685 | 2 685 | 0,0 % |
-| `FF2-00` | Conifères purs en îlots | 196 | 192 | -1,9 % |
-| `FF2-52-52` | Pin sylvestre pur | 4 729 | 4 729 | 0,0 % |
-| `FF2G53-53` | Pin laricio ou pin noir pur | 5 315 | 5 315 | 0,0 % |
-| `FF2-80-80` | Mélange de pins purs | 1 591 | 1 591 | 0,0 % |
-| `FF2G61-61` | Sapin ou épicéa | 2 941 | 2 941 | -0,0 % |
-| `FF2-63-63` | Mélèze pur | 487 | 487 | -0,0 % |
-| `FF2-64-64` | Douglas pur | 6 803 | 6 803 | -0,0 % |
-| `FF2-91-91` | Autre conifère pur | 131 | 131 | -0,3 % |
-| `FF2-90-90` | Mélange d'autres conifères | 1 337 | 1 337 | -0,0 % |
-| `FF2-00-00` | Mélange de conifères | 1 265 | 1 257 | -0,6 % |
-| `FF31` | Mélange de feuillus prépondérants et conifères | 17 736 | 17 589 | -0,8 % |
-| `FF32` | Mélange de conifères prépondérants et feuillus | 13 113 | 13 113 | -0,0 % |
-| `FO0` | Forêt ouverte avec coupe rase ou incident | 9 | 9 | -4,1 % |
-| `FO1` | Forêt ouverte de feuillus purs | 2 706 | 2 706 | 0,0 % |
-| `FO2` | Forêt ouverte de conifères purs | 141 | 141 | -0,3 % |
-| `FO3` | Forêt ouverte à mélange de feuillus et conifères | 906 | 906 | -0,0 % |
-| `LA4` | Lande ligneuse | 1 079 | 1 079 | 0,0 % |
-| `LA6` | Formation herbacée | 404 | 404 | 0,1 % |
-| **Total** | Surface cartographiée | 346 721 | 345 572 | -0,3 % |
+| Code | Type (libellé de l'IGN) | Synthèse IGN (ha) | Calculé (ha) | Écart (ha) | Écart |
+|---|---|---|---|---|---|
+| `FF0` | Jeune peuplement ou coupe rase ou incident | 6 195 | 6 195 | 0 | 0,0 % |
+| `FF1-00` | Feuillus purs en îlots | 5 451 | 5 037 | -414 | -7,6 % |
+| `FF1G01-01` | Chênes décidus purs | 63 111 | 63 111 | -0 | -0,0 % |
+| `FF1-09-09` | Hêtre pur | 21 830 | 21 830 | 0 | 0,0 % |
+| `FF1-14-14` | Robinier pur | 1 046 | 1 046 | 0 | 0,0 % |
+| `FF1-49-49` | Autre feuillu pur | 1 028 | 1 028 | 0 | 0,0 % |
+| `FF1-00-00` | Mélange de feuillus | 184 488 | 183 909 | -579 | -0,3 % |
+| `FP` | Peupleraie | 2 685 | 2 685 | 0 | 0,0 % |
+| `FF2-00` | Conifères purs en îlots | 196 | 192 | -4 | -1,9 % |
+| `FF2-52-52` | Pin sylvestre pur | 4 729 | 4 729 | 0 | 0,0 % |
+| `FF2G53-53` | Pin laricio ou pin noir pur | 5 315 | 5 315 | 0 | 0,0 % |
+| `FF2-80-80` | Mélange de pins purs | 1 591 | 1 591 | 0 | 0,0 % |
+| `FF2G61-61` | Sapin ou épicéa | 2 941 | 2 941 | -0 | -0,0 % |
+| `FF2-63-63` | Mélèze pur | 487 | 487 | -0 | -0,0 % |
+| `FF2-64-64` | Douglas pur | 6 803 | 6 803 | -0 | -0,0 % |
+| `FF2-91-91` | Autre conifère pur | 131 | 131 | -0 | -0,3 % |
+| `FF2-90-90` | Mélange d'autres conifères | 1 337 | 1 337 | -0 | -0,0 % |
+| `FF2-00-00` | Mélange de conifères | 1 265 | 1 257 | -8 | -0,6 % |
+| `FF31` | Mélange de feuillus prépondérants et conifères | 17 736 | 17 589 | -147 | -0,8 % |
+| `FF32` | Mélange de conifères prépondérants et feuillus | 13 113 | 13 113 | -0 | -0,0 % |
+| `FO0` | Forêt ouverte avec coupe rase ou incident | 9 | 9 | -0 | -4,1 % |
+| `FO1` | Forêt ouverte de feuillus purs | 2 706 | 2 706 | 0 | 0,0 % |
+| `FO2` | Forêt ouverte de conifères purs | 141 | 141 | -0 | -0,3 % |
+| `FO3` | Forêt ouverte à mélange de feuillus et conifères | 906 | 906 | -0 | -0,0 % |
+| `LA4` | Lande ligneuse | 1 079 | 1 079 | 0 | 0,0 % |
+| `LA6` | Formation herbacée | 404 | 404 | 0 | 0,1 % |
+| **Total** | Surface cartographiée | 346 721 | 345 572 | -1 149 | -0,3 % |
+
+Types dont la surface est égale à la synthèse à moins de 1 ha près : 21 sur 26.
 
 Codes du fichier absents de la synthèse : aucun.
 
@@ -236,11 +238,12 @@ Correspondance des types (une ligne par `TFV_G11`) :
 
 ### Actualité
 
-| Information des métadonnées de l'IGN | Valeur |
-|---|---|
-| Prises de vues aériennes (`PVA_`) | 2014 |
-| Période de validité (début → fin) | 2014-10-17 → 2015-11-26 |
-| Dates présentes (création, publication, extraction) | 2017-10-04, 2022-09-14 |
+| Information des métadonnées de l'IGN | Libellé dans les métadonnées | Valeur |
+|---|---|---|
+| Année des prises de vues aériennes | `PVA_…` (généalogie) | 2014 |
+| Début et fin de la cartographie du département | Dates de démarrage et de fin de la cartographie du département | 2014-10-17 → 2015-11-26 |
+| Date de l'édition (diffusion) | `editionDate` | 2017-10-04 |
+| Date du traitement de la livraison téléchargée | BDFORET_2-0 traitement du 2022-09-14 | 2022-09-14 |
 
 ### Définition de la forêt pour les indicateurs (H1, G10)
 
