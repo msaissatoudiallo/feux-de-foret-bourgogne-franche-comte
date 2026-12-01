@@ -36,6 +36,7 @@ import os
 from pathlib import Path
 
 import cdsapi
+import netCDF4
 import requests
 import xarray as xr
 
@@ -128,10 +129,21 @@ def demande(annee: int, jours: list[dt.date], emprise: list[float]) -> dict:
     }
 
 
+def ouvrir_netcdf(chemin: Path) -> xr.Dataset:
+    """Ouvre un NetCDF depuis la mémoire.
+
+    Sous Windows, la bibliothèque netCDF4 ne trouve pas un fichier dont le chemin
+    contient un accent (ex. « Modelisation et pipeline de données ») : on lit donc
+    les octets avec Python, puis on les donne à netCDF4.
+    """
+    fichier = netCDF4.Dataset(chemin.name, mode="r", memory=chemin.read_bytes())
+    return xr.open_dataset(xr.backends.NetCDF4DataStore(fichier))
+
+
 def verifier_netcdf(chemin: Path, jours: list[dt.date]) -> str:
     """Refuse un fichier illisible, incomplet ou aux valeurs impossibles ; renvoie un résumé."""
     try:
-        with xr.open_dataset(chemin) as donnees:
+        with ouvrir_netcdf(chemin) as donnees:
             if "fwinx" not in donnees:
                 raise RuntimeError(f"variable fwinx absente (variables : {list(donnees.data_vars)})")
             ifm = donnees["fwinx"]
