@@ -10,7 +10,9 @@
 -- Dimensions
 -- ---------------------------------------------------------------------------
 
--- Un jour, du 1997-01-01 au 2026-12-31 (calculée, sans source externe).
+-- Un jour, du 1996-01-01 au 2026-12-31 (calculée, sans source externe).
+-- 1996 et non 1997 : D025 (#158) fait commencer les 30 étés de l'indicateur 2
+-- en 1996, et le chargement de Copernicus (#114) télécharge l'IFM depuis 1996.
 CREATE TABLE dim_date (
     date            DATE PRIMARY KEY,
     annee           SMALLINT NOT NULL,
@@ -78,7 +80,11 @@ CREATE TABLE fait_feu (
     date_alerte          DATE     NOT NULL REFERENCES dim_date (date),
     heure_alerte         TIME     NOT NULL,     -- 00:00 pour 135 feux : heure peut-être non saisie
     code_insee_bdiff     VARCHAR  NOT NULL,     -- code tel qu'écrit dans la BDIFF
-    code_insee           VARCHAR  NOT NULL REFERENCES dim_commune (code_insee), -- code actuel (passage_commune)
+    -- code actuel (passage_commune) ; vide pour 281 feux de métropole (2006-2025) dont le code
+    -- BDIFF correspond à une commune fusionnée avant 2017, hors de portée d'Admin Express COG
+    -- (limite de passage_commune, profil #119) : le feu est gardé pour les indicateurs par
+    -- département, mais absent des indicateurs par commune (#168, D026)
+    code_insee           VARCHAR  REFERENCES dim_commune (code_insee),
     code_departement     VARCHAR  NOT NULL REFERENCES dim_departement (code_departement),
     surface_parcourue_m2 BIGINT   NOT NULL CHECK (surface_parcourue_m2 > 0),
     surface_foret_m2     BIGINT,
