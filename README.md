@@ -6,6 +6,21 @@ Projet de modélisation et pipeline de données (UE01 – Stratégie business da
 **Région :** Bourgogne-Franche-Comté
 **Rendu final :** 11 décembre 2026
 
+## Où trouver quoi
+
+| Je cherche… | Où regarder |
+|---|---|
+| Comprendre le projet (commande, hypothèses, objectifs SMART, planning) | [Spécification](docs/spec.md) |
+| Les questions et indicateurs retenus pour le tableau de bord | [Périmètre retenu](docs/perimetre-retenu.md) (D020) et [fiche de cadrage](docs/fiche-cadrage.md) (D021) |
+| Pourquoi le groupe a fait tel choix | [Journal des décisions](docs/journal-decisions.md) |
+| Le sens d'un mot (IFM, jour de feu, grain…) | [Glossaire](docs/glossaire.md) |
+| Les sources, leur licence et leurs fichiers | [Page des sources](docs/sources.md), puis les fiches de `docs/sources/` |
+| Le calcul de chaque indicateur | Fiches indicateur : `docs/indicateurs/` |
+| La qualité de chaque source et les règles de nettoyage | Profils qualité : `docs/qualite/` |
+| Les tables de l'entrepôt | [Schéma de l'entrepôt](docs/schema-entrepot.md) |
+| Le code (chargement, couche silver, profils qualité) | `src/`, et la partie « Charger les données » ci-dessous |
+| Les graphiques du tableau de bord | `dataviz/` |
+
 ## La commande
 
 La direction du SDIS 21 veut arbitrer deux points pour l'été 2027 :
@@ -34,10 +49,15 @@ Le groupe travaille en deux équipes (D004) : **Modélisation** (Audrey, Aissato
 docs/
 ├── analyse/                 # Analyses individuelles de la commande (commande-prenom-nom.md)
 ├── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)
+├── qualite/                 # Profils qualité des sources et règles de nettoyage (profil-*.md)
 ├── sources/                 # Fiches d'identité des sources (fiche-*.md), inventaire.md, matrice.md
 ├── cadrage_technique.md     # Rendu du cadrage technique : sources prévues, outils, risques (20/11)
+├── fiche-cadrage.md         # Fiche de cadrage du tableau de bord : décideur, 3 questions, 7 indicateurs
 ├── glossaire.md             # Glossaire du projet
 ├── journal-decisions.md     # Journal des décisions du groupe
+├── perimetre-retenu.md      # Questions, hypothèses et sources retenues (analyse SWOT, D020)
+├── schema-entrepot.md       # Tables de l'entrepôt (couches bronze, silver, gold)
+├── sources.md               # Page de synthèse des 6 sources retenues
 └── spec.md                  # Spécification du projet (point d'entrée pour comprendre le projet)
 ```
 
