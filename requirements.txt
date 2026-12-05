@@ -25,6 +25,9 @@ requests==2.34.2
 # Vérifie les certificats avec le système (le portail de la BDIFF a une chaîne incomplète)
 truststore==0.10.5
 
+# Graphiques du tableau de bord (D019), dossier dataviz/
+plotly==7.2.0
+
 # Tests de qualité
 pytest==9.2.0
 
