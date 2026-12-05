@@ -14,7 +14,7 @@ La Météo des forêts sert à **contrôler** la traduction de l'IFM de Copernic
 |---|---|---|
 | Complétude, cellule | Aucune case vide dans les 35 616 lignes | ✅ Bonne |
 | Complétude, ligne | Les 96 départements chaque jour, sans exception | ✅ Bonne |
-| Complétude, période | Aucun jour manquant dans la saison publiée ; **rien de mi-octobre à fin mai** | ⚠️ Limitée par construction |
+| Complétude, période | Aucun jour manquant dans la saison publiée ; **rien de début octobre à fin mai ou début juin** | ⚠️ Limitée par construction |
 | Exactitude | Pas de référence pour la vérifier directement ; niveaux souvent revus à la hausse le lendemain | ⚠️ À contrôler avec l'IFM |
 | Cohérence | Mêmes 96 départements et mêmes noms les 3 années ; **séparateur, nom de colonne et écriture du département différents selon l'année** | ⚠️ À harmoniser en silver |
 | Validité | Toutes les dates sont lisibles, tous les niveaux sont entre 1 et 4 ; dates en **UTC** | ✅ Bonne, avec conversion |
@@ -47,7 +47,7 @@ Chaque jour de bulletin contient exactement **96 lignes**, une par département 
 | 2025 | 3 juin | 30 septembre | 120 | 0 | 4 juin – 1er octobre |
 | 2026 | 28 mai | 5 octobre | 131 | 0 | 29 mai – 6 octobre |
 
-Il ne manque **aucun jour** dans la saison publiée. Mais la Météo des forêts **n'est pas publiée hors saison** : il n'y a aucun niveau officiel d'octobre à fin mai. Conséquences pour le projet :
+Il ne manque **aucun jour** dans la saison publiée. Mais la Météo des forêts **n'est pas publiée hors saison** : il n'y a aucun niveau officiel de début octobre à fin mai ou début juin. Conséquences pour le projet :
 
 - les **feux de printemps** (31 des 118 feux de Côte-d'Or sur 2015-2025 ont eu lieu en mars-avril, indicateur 1) n'ont **pas de niveau officiel** : c'est l'une des raisons de D008 (IFM de Copernicus EWDS, disponible toute l'année) ;
 - la BDIFF n'est pas publiée pour 2026 : la Météo des forêts et les feux ne se recouvrent que **de juin à septembre 2024 et 2025** (2 feux en Côte-d'Or, fiche BDIFF). Le contrôle de D008 se fait donc sur les niveaux, pas sur les feux.
