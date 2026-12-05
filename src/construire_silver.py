@@ -436,6 +436,7 @@ def lire_ifm(fichier: Path) -> pd.DataFrame:
     temps = "valid_time" if "valid_time" in df else "time"
     df["id_maille"] = df["latitude"].round(2).astype(str) + "_" + df["longitude"].round(2).astype(str)
     df["date"] = pd.to_datetime(df[temps]).dt.date
+    df = df.dropna(subset=["fwinx"])  # mailles en mer : l'IFM n'y est pas calculé (pas de forêt)
     return df[["id_maille", "date", "fwinx"]].rename(columns={"fwinx": "ifm"})
 
 
