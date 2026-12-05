@@ -53,8 +53,8 @@ def nb(x: float, decimales: int = 2) -> str:
     return f"{x:.{decimales}f}".replace(".", ",")
 
 
-def lire_feux() -> pd.DataFrame:
-    """Feux de la Côte-d'Or sur la période, lus dans les exports bruts (non modifiés)."""
+def lire_feux() -> tuple[pd.DataFrame, int]:
+    """Feux de la Côte-d'Or, lus dans les exports bruts (non modifiés), et nombre de feux retirés faute de date d'alerte."""
     fichiers = [BDIFF / f"bdiff_{annee}.zip" for annee in range(DEBUT, FIN + 1)]
     manquants = [f.name for f in fichiers if not f.exists()]
     if manquants:
@@ -68,8 +68,10 @@ def lire_feux() -> pd.DataFrame:
                                     keep_default_na=False, quoting=csv.QUOTE_MINIMAL))
     feux = pd.concat(morceaux, ignore_index=True)
     feux = feux[feux["Département"] == DEPARTEMENT].copy()
-    feux["date"] = pd.to_datetime(feux["Date de première alerte"], format="%Y-%m-%d %H:%M:%S")
-    return feux
+    # Une date vide ou illisible devient NaT : le feu est retiré et compté (fiche, Robustesse).
+    feux["date"] = pd.to_datetime(feux["Date de première alerte"], format="%Y-%m-%d %H:%M:%S", errors="coerce")
+    sans_date = int(feux["date"].isna().sum())
+    return feux.dropna(subset=["date"]), sans_date
 
 
 def p_valeur_binomiale(k: int, n: int, p: float) -> float:
@@ -78,12 +80,14 @@ def p_valeur_binomiale(k: int, n: int, p: float) -> float:
 
 
 def calculer(feux: pd.DataFrame) -> dict:
+    """Nombre de feux hors saison (k), nombre total (n), part et p-valeur du test binomial unilatéral."""
     hors = ~feux["date"].dt.month.isin(MOIS_SAISON)
     k, n = int(hors.sum()), len(feux)
     return {"k": k, "n": n, "part": k / n, "p": p_valeur_binomiale(k, n, REFERENCE)}
 
 
 def verdict(r: dict) -> str:
+    """Conclusion pour H4 : part au-dessus de 25 % et test significatif au seuil de 5 % (objectif SMART)."""
     if r["part"] > REFERENCE and r["p"] < SEUIL_TEST:
         return "confirmée"
     if r["part"] > REFERENCE:
@@ -91,7 +95,8 @@ def verdict(r: dict) -> str:
     return "non confirmée : la part ne dépasse pas 25 %"
 
 
-def graphique(feux: pd.DataFrame, r: dict, sans_2020: dict) -> go.Figure:
+def graphique(feux: pd.DataFrame, r: dict, sans_2020: dict, sans_date: int) -> go.Figure:
+    """Feux par mois, mois hors saison mis en évidence, avec le résultat, la robustesse et la source."""
     par_mois = feux["date"].dt.month.value_counts().reindex(range(1, 13), fill_value=0)
     couleurs = [COULEUR_SAISON if m in MOIS_SAISON else COULEUR_HORS_SAISON for m in range(1, 13)]
     figure = go.Figure(go.Bar(
@@ -115,18 +120,19 @@ def graphique(feux: pd.DataFrame, r: dict, sans_2020: dict) -> go.Figure:
         font={"family": "Arial, sans-serif", "color": TEXTE},
     )
     figure.add_annotation(
-        x=7.5, y=max(par_mois) * 1.12, text="Météo des forêts publiée (juin-septembre)",
+        x=7.5, y=max(par_mois) * 1.12, text="Saison retenue (juin-septembre, proche de la saison de la Météo des forêts)",
         showarrow=False, font={"color": TEXTE_SECONDAIRE, "size": 12},
     )
     figure.add_shape(type="line", x0=4.6, x1=8.4, y0=max(par_mois) * 1.06, y1=max(par_mois) * 1.06,
                      line={"color": TEXTE_SECONDAIRE, "width": 1})
     note = (
         f"<span style='color:{COULEUR_HORS_SAISON}'>■</span> hors juin-septembre   "
-        f"<span style='color:{COULEUR_SAISON}'>■</span> juin-septembre<br>"
-        f"Sans l'année 2020 (42 feux) : {pct(sans_2020['part'])} ({sans_2020['k']} sur {sans_2020['n']}, "
+        f"<span style='color:{COULEUR_SAISON}'>■</span> juin-septembre (saison retenue)<br>"
+        f"Sans l'année 2020 ({r['n'] - sans_2020['n']} feux) : {pct(sans_2020['part'])} ({sans_2020['k']} sur {sans_2020['n']}, "
         f"p = {nb(sans_2020['p'])}). Mars-avril : {par_mois[3] + par_mois[4]} feux, "
-        f"soit {nb((par_mois[3] + par_mois[4]) / annees, 1)} par an.<br>"
-        "Source : BDIFF (feux de forêt, date de première alerte), calculé à partir de la BDIFF. "
+        f"soit {nb((par_mois[3] + par_mois[4]) / annees, 1)} par an. "
+        f"Feux retirés faute de date d'alerte : {sans_date}.<br>"
+        "Source : BDIFF (feux de forêt, date de première alerte), calcul du groupe. "
         "Fiche : docs/indicateurs/fiche-kpi-h4.md."
     )
     figure.add_annotation(x=0, y=-0.2, xref="paper", yref="paper", xanchor="left", yanchor="top",
@@ -137,7 +143,8 @@ def graphique(feux: pd.DataFrame, r: dict, sans_2020: dict) -> go.Figure:
 
 
 def main() -> None:
-    feux = lire_feux()
+    """Calcule l'indicateur, affiche les résultats et enregistre le graphique."""
+    feux, sans_date = lire_feux()
     feux = feux[feux["date"].dt.year.between(DEBUT, FIN)]
     r = calculer(feux)
     sans_2020 = calculer(feux[feux["date"].dt.year != 2020])
@@ -147,8 +154,9 @@ def main() -> None:
     print(f"Test binomial unilatéral : p = {nb(r['p'], 3)} -> hypothèse H4 {verdict(r)}")
     print(f"Robustesse, sans 2020 : {sans_2020['k']} sur {sans_2020['n']}, soit {pct(sans_2020['part'], 1)}, "
           f"p = {nb(sans_2020['p'], 3)} -> {verdict(sans_2020)}")
+    print(f"Feux retirés faute de date d'alerte : {sans_date}")
 
-    graphique(feux, r, sans_2020).write_html(SORTIE, include_plotlyjs="cdn", full_html=True)
+    graphique(feux, r, sans_2020, sans_date).write_html(SORTIE, include_plotlyjs="cdn", full_html=True)
     print(f"Graphique : {SORTIE}")
 
 
