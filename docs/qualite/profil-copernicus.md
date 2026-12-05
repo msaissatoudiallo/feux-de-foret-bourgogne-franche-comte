@@ -182,7 +182,154 @@ L'exemple de la fiche de la source se retrouve aussi : le **30 juillet 2025**, j
 ## Limites
 
 - **Une maille compte pour le département de son centre**, même si elle déborde sur un voisin (limite déjà écrite dans le schéma).
-- **Paris, les Hauts-de-Seine et la Seine-Saint-Denis n'ont pas d'IFM** avec cette règle. Ce sont des départements très urbains, utilisés seulement que dans la moyenne de la France (indicateur 3) et le contrôle avec la Météo des forêts : on les écarte de ces calculs, et on le signale. Le Territoire de Belfort et le Val-de-Marne n'ont qu'une maille.
+- **Paris, les Hauts-de-Seine et la Seine-Saint-Denis n'ont pas d'IFM** avec cette règle. Ce sont des départements très urbains, utilisés seulement dans la moyenne de la France (indicateur 3) et le contrôle avec la Météo des forêts : on les écarte de ces calculs, et on le signale. Le Territoire de Belfort et le Val-de-Marne n'ont qu'une maille.
 - **L'IFM n'est pas le niveau officiel** (D008) : l'accord avec la Météo des forêts est net mais pas parfait (corrélation de 0,61).
 - **2026 s'arrête au 31 août**, et Copernicus a suspendu ses mises à jour.
 - **Mailles d'environ 19 × 28 km :** l'IFM décrit la météo d'une zone, pas d'un massif forestier précis.
+
+## Mesures
+
+Sortie de `python src/qualite/profil_copernicus.py`, reprise telle quelle.
+
+Contours : departements_2026.geojson
+
+### Fichiers : complétude, validité, unicité
+
+| Fichier | Jours | Premier jour | Dernier jour | Jours manquants | Doublons de date | Heures (UTC) | Mailles | Mailles toujours vides | Mailles vides certains jours | IFM < 0 | IFM min | IFM max | Même grille |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ifm_region_1996.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 55.2 | oui |
+| ifm_region_1997.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 49.8 | oui |
+| ifm_region_1998.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 63.0 | oui |
+| ifm_region_1999.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 44.3 | oui |
+| ifm_region_2000.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 49.3 | oui |
+| ifm_region_2001.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 41.3 | oui |
+| ifm_region_2002.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 43.3 | oui |
+| ifm_region_2003.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 78.2 | oui |
+| ifm_region_2004.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 52.1 | oui |
+| ifm_region_2005.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 54.2 | oui |
+| ifm_region_2006.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 52.0 | oui |
+| ifm_region_2007.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 37.9 | oui |
+| ifm_region_2008.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 41.5 | oui |
+| ifm_region_2009.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 61.6 | oui |
+| ifm_region_2010.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 79.4 | oui |
+| ifm_region_2011.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 60.9 | oui |
+| ifm_region_2012.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 56.1 | oui |
+| ifm_region_2013.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 63.0 | oui |
+| ifm_region_2014.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 58.9 | oui |
+| ifm_region_2015.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 67.9 | oui |
+| ifm_region_2016.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 51.5 | oui |
+| ifm_region_2017.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 62.8 | oui |
+| ifm_region_2018.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 53.6 | oui |
+| ifm_region_2019.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 65.0 | oui |
+| ifm_region_2020.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 61.6 | oui |
+| ifm_region_2021.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 38.9 | oui |
+| ifm_region_2022.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 78.9 | oui |
+| ifm_region_2023.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 69.0 | oui |
+| ifm_region_2024.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 61.3 | oui |
+| ifm_region_2025.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 53.3 | oui |
+| ifm_region_2026.nc | 243 | 01/01 | 31/08 | 0 | 0 | 00:00 | 209 | 0 | 0 | 0 | 1.7e-09 | 81.5 | oui |
+
+Zone region : du 01/01/1996 au 31/08/2026, 11201 jours, 0 jour(s) manquant(s), 0 doublon(s) ; grille de 11 latitudes (48.5 à 46.0) × 19 longitudes (2.75 à 7.25), pas de 0.25°.
+| ifm_france_2015.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 115.0 | oui |
+| ifm_france_2016.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 113.7 | oui |
+| ifm_france_2017.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 105.0 | oui |
+| ifm_france_2018.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 102.5 | oui |
+| ifm_france_2019.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 115.4 | oui |
+| ifm_france_2020.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 111.0 | oui |
+| ifm_france_2021.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 104.7 | oui |
+| ifm_france_2022.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 109.7 | oui |
+| ifm_france_2023.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 107.7 | oui |
+| ifm_france_2024.nc | 366 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 104.2 | oui |
+| ifm_france_2025.nc | 365 | 01/01 | 31/12 | 0 | 0 | 00:00 | 2501 | 445 | 0 | 0 | 1.7e-09 | 110.6 | oui |
+
+Zone france : du 01/01/2015 au 31/12/2025, 4018 jours, 0 jour(s) manquant(s), 0 doublon(s) ; grille de 41 latitudes (51.25 à 41.25) × 61 longitudes (-5.25 à 9.75), pas de 0.25°.
+
+### Validité : répartition des valeurs (zone région, 1996-2026)
+
+2341009 valeurs ; minimum 1.7e-09 ; maximum 81.5
+centiles 1, 25, 50, 75, 90, 99 : 0.00 ; 0.10 ; 0.63 ; 4.91 ; 13.01 ; 32.87
+valeurs < 0,01 : 12.8% ; valeurs < 0,1 : 24.8%
+
+### Cohérence : zone région et zone France sur 2015-2025 (mailles communes)
+
+| Année | Valeurs comparées | Valeurs différentes | Écart maximal |
+|---|---|---|---|
+| 2015 | 76285 | 69731 (91%) | 0.0014 |
+| 2016 | 76494 | 67080 (88%) | 0.0014 |
+| 2017 | 76285 | 68781 (90%) | 0.0014 |
+| 2018 | 76285 | 66672 (87%) | 0.0014 |
+| 2019 | 76285 | 68825 (90%) | 0.0014 |
+| 2020 | 76494 | 68757 (90%) | 0.0015 |
+| 2021 | 76285 | 66887 (88%) | 0.0012 |
+| 2022 | 76285 | 71282 (93%) | 0.0016 |
+| 2023 | 76285 | 69636 (91%) | 0.0014 |
+| 2024 | 76494 | 70451 (92%) | 0.0014 |
+| 2025 | 76285 | 68575 (90%) | 0.0014 |
+
+### Rattachement des mailles aux départements (centre de la maille)
+
+Zone France : 2501 mailles ; centre dans un département : 1038 (dont toujours vides : 0) ; centre hors de France et jamais vide : 1018 ; toujours vides (mer) : 445
+Départements sans aucune maille : 3 : 92 Hauts-de-Seine, 93 Seine-Saint-Denis, 75 Paris
+Mailles par département : minimum 1, médiane 12, maximum 19
+Départements avec moins de 5 mailles : 90 (1), 94 (1), 95 (2), 91 (4)
+Côte-d'Or : 16 mailles
+Zone région : 209 mailles ; centre dans un département de Bourgogne-Franche-Comté : 90 ; dans un autre département : 100 ; hors de France : 19
+Mailles de Bourgogne-Franche-Comté dans la zone France : 90, toutes aussi dans la zone région : 90
+
+### Exactitude : IFM du département selon le niveau de la Météo des forêts
+
+2024-2025, France : 22320 couples (département, jour) comparés ; lignes de la Météo des forêts 2024-2025 sans IFM : 720 (départements : 75, 92, 93)
+
+| Niveau | Couples | IFM moyen du département : moyenne | médiane | min | max | IFM maximal : médiane |
+|---|---|---|---|---|---|---|
+| 1 | 18129 | 6.6 | 4.9 | 0.0 | 35.1 | 7.8 |
+| 2 | 3468 | 23.8 | 23.9 | 0.6 | 51.4 | 32.5 |
+| 3 | 693 | 36.6 | 37.4 | 3.9 | 70.0 | 48.5 |
+| 4 | 30 | 61.3 | 59.1 | 26.5 | 83.6 | 81.4 |
+
+corrélation de rang (Spearman) entre le niveau et l'IFM moyen : 0.61
+
+corrélation de rang (Spearman) entre le niveau et l'IFM maximal : 0.63
+
+### Exactitude : part de chaque niveau au-dessus des seuils d'IFM (2024-2025, IFM moyen)
+
+| Seuil | Niveau 1 | Niveau 2 | Niveau 3 | Niveau 4 |
+|---|---|---|---|---|
+| IFM ≥ 11.2 | 22% | 93% | 98% | 100% |
+| IFM ≥ 21.3 | 3% | 62% | 93% | 100% |
+| IFM ≥ 30.0 | 0% | 23% | 80% | 97% |
+
+### Exactitude : la date de l'IFM est-elle bien le jour visé ? (décalage d'un jour)
+
+IFM du jour -1 : corrélation de rang 0.540
+IFM du jour +0 : corrélation de rang 0.613
+IFM du jour +1 : corrélation de rang 0.575
+
+### Exactitude : Côte-d'Or, par année et par niveau
+
+| Année | Niveau | Jours | IFM moyen : moyenne | min | max |
+|---|---|---|---|---|---|
+| 2024 | 1 | 120 | 4.8 | 0.0 | 24.1 |
+| 2025 | 1 | 106 | 7.3 | 0.0 | 26.3 |
+| 2025 | 2 | 14 | 27.9 | 21.9 | 31.3 |
+| 2026 | 1 | 40 | 11.3 | 1.2 | 34.3 |
+| 2026 | 2 | 39 | 28.8 | 15.0 | 46.0 |
+| 2026 | 3 | 16 | 43.4 | 26.2 | 53.5 |
+
+30/07/2025 (exemple de la fiche de la source) : niveau 1, IFM moyen 4.2, IFM maximal 7.2
+2026 : Météo des forêts jusqu'au 06/10/2026, IFM jusqu'au 31/08/2026 ; jours de la Météo des forêts 2026 sans IFM (départements de la zone région) : 864 lignes
+
+### Volume prévisible de fait_ifm_jour
+
+mailles de la zone région (209) × 11201 jours = 2341009 lignes
+mailles dont le centre est en France : zone France 1038, dont zone région 190
+si on ne garde que les mailles françaises : 190 × 11201 (région, 1996-2026) + 848 × 4018 (reste de la France, 2015-2025) = 5535454 lignes
+si on garde toutes les mailles jamais vides : 209 × 11201 (région) + 1847 × 4018 (reste de la zone France) = 9762255 lignes
+
+### Actualité
+
+zone region : dernier jour 31/08/2026
+zone france : dernier jour 31/12/2025
+origine du fichier (attribut history) : 2026-12-05T03:13 GRIB to CDM+CF via cfgrib-0.9.15.1/ecCodes-…
+sens de la date (attribut long_name de valid_time) : initial time of forecast
+taille des fichiers : 25.8 Mo

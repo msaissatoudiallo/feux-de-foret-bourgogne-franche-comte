@@ -42,6 +42,7 @@ SEUILS = (11.2, 21.3, 30.0)  # seuils d'IFM cités dans le journal des décision
 
 
 def titre(texte: str) -> None:
+    """Affiche un titre de partie, au format Markdown."""
     print(f"\n### {texte}\n")
 
 
@@ -57,6 +58,7 @@ def lire(zone: str, annee: int):
 
 
 def annees(zone: str) -> range:
+    """Années téléchargées pour une zone (les mêmes que dans le script de chargement)."""
     return range(ZONES[zone]["debut"], ZONES[zone]["fin"] + 1)
 
 
@@ -245,6 +247,7 @@ def exactitude(centres: pd.DataFrame) -> None:
 
 
 def actualite(resume: dict) -> None:
+    """Actualité : dernier jour de chaque zone, origine et sens de la date, taille des fichiers."""
     titre("Actualité")
     for zone, (debut, fin, jours, trous) in resume.items():
         print(f"zone {zone} : dernier jour {fin:%d/%m/%Y}")
@@ -274,6 +277,7 @@ def volume(centres: pd.DataFrame, departements: gpd.GeoDataFrame) -> None:
 
 
 def main() -> None:
+    """Lance toutes les mesures, les affiche et, avec --sortie, les écrit dans un fichier."""
     parser = argparse.ArgumentParser(description="Profil qualité de l'IFM de Copernicus EWDS.")
     parser.add_argument("--sortie", help="écrit aussi le résultat dans ce fichier")
     args = parser.parse_args()
