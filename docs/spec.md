@@ -144,7 +144,7 @@ Toute source utilisée dans l'entrepôt ou l'analyse a une fiche d'identité dan
 | Date | Date du jour (AAAA-MM-JJ), en heure française | Toutes les sources quotidiennes |
 | Coordonnées | Mailles ou stations à rattacher aux communes ou aux départements par la carte | Copernicus EWDS, SIM2, Données climatologiques, BD Forêt V2 |
 
-Points d'attention : codes de communes disparus après les fusions (6 en Côte-d'Or depuis 2017) ; département écrit sans zéro (`1`) dans les fichiers 2024 et 2025 de la Météo des forêts, et `2a` / `2b` dans les Statistiques des SDIS ; dates en UTC dans la Météo des forêts ; pour un feu du jour J, le niveau de la Météo des forêts se lit dans `niveau_j1` du bulletin de J-1.
+Points d'attention : codes de communes disparus après les fusions (6 en Côte-d'Or depuis 2017) ; département écrit sans zéro (`1`) dans le fichier 2025 de la Météo des forêts, et `2a` / `2b` dans les Statistiques des SDIS ; dates en UTC dans la Météo des forêts ; pour un feu du jour J, le niveau de la Météo des forêts se lit dans `niveau_j1` du bulletin de J-1.
 
 ### Schéma de l'entrepôt v0 (proposition, à compléter par l'équipe Modélisation, ticket #41)
 
