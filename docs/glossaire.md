@@ -94,7 +94,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 
 - **Définition :** division administrative identifiée par un code INSEE à 2 caractères (`21` pour la Côte-d'Or) ; c'est aussi, en général, le territoire d'un SDIS.
 - **Sources et colonnes :** Météo des forêts (`num_dep`) ; Interventions SDIS (« Numéro ») ; Statistiques nationales des SDIS (annexes) ; Admin Express (`code_insee_du_departement`) ; SIM2 (`num_dep` dans la table `SHP_SIM_FRANCE`).
-- **Divergences :** le territoire d'un SDIS ne coïncide pas toujours avec le département (Paris et la petite couronne sont couverts par la BSPP, Marseille par le BMPM). L'écriture du code change selon les sources : `2A` et `2B` pour la Corse, mais `2a` et `2b` dans les Statistiques nationales des SDIS ; sans zéro devant dans le fichier 2025 de la Météo des forêts (`1` pour l'Ain).
+- **Divergences :** le territoire d'un SDIS ne coïncide pas toujours avec le département (Paris et la petite couronne sont couverts par la BSPP, Marseille par le BMPM). L'écriture du code change selon les sources : `2A` et `2B` pour la Corse, mais `2a` et `2b` dans les Statistiques nationales des SDIS ; sans zéro devant dans les fichiers 2024 et 2025 de la Météo des forêts (`1` pour l'Ain).
 - **Règle retenue :** code INSEE du département, écrit en texte sur 2 caractères (`01`, `21`, `2A`). À consigner dans le journal au moment du chargement.
 - **Unité ou granularité :** un département.
 - **Exemple :** `21` = Côte-d'Or.
@@ -203,7 +203,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Définition :** indice qui estime le danger météorologique de feu de forêt, en termes de probabilité d'éclosion, de vitesse de propagation et d'intensité du feu. Il est calculé au moment le plus défavorable de la journée à partir de la température, de l'humidité de l'air, de la vitesse du vent et des précipitations. C'est une valeur continue, sans unité.
 - **Sources et colonnes :** Copernicus EWDS (`fwinx`, « Fire weather index ») ; EFFIS (cartes du FWI).
 - **Divergences :** l'IFM n'est pas le niveau de la Météo des forêts : Météo-France le complète par l'état de sécheresse de la végétation (« Indice de danger intégré »). Les classes de danger de l'IFM diffèrent selon les versions d'EFFIS (voir D008).
-- **Règle retenue :** IFM de Copernicus EWDS sur 2012-2025, traduit avec les classes de danger de la page EFFIS en vigueur (D008).
+- **Règle retenue :** IFM de Copernicus EWDS sur 2015-2025 pour les questions qui croisent l'indice et les feux (D021), et sur les étés 1996-2025 pour l'indicateur 2 (D025), traduit avec les classes de danger de la page EFFIS en vigueur (D008).
 - **Unité ou granularité :** une maille de 0,25° et un jour.
 - **Exemple :** 4,8 sur la maille la plus proche de Dijon le 30/07/2025.
 - **Statut :** validé.
@@ -323,7 +323,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Définition :** échelle à 4 niveaux de la Météo des forêts : faible (vert), modéré (jaune), élevé (orange), très élevé (rouge).
 - **Sources et colonnes :** Météo des forêts (`niveau_j1`, `niveau_j2`, valeurs de 1 à 4).
 - **Divergences :** l'IFM n'a pas de niveaux mais une valeur continue ; EFFIS le découpe en 6 classes (voir « Danger élevé » et D008). La commande parle aussi d'« indice » et de « seuil » pour désigner la même échelle.
-- **Règle retenue :** pour 2012-2023, niveau approché par les classes d'EFFIS (D008).
+- **Règle retenue :** pour 2015-2023, niveau approché par les classes d'EFFIS (D008).
 - **Unité ou granularité :** un département et un jour.
 - **Exemple :** niveau 1 en Côte-d'Or pour le 30/07/2025.
 - **Statut :** validé.
