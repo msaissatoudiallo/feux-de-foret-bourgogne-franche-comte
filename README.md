@@ -32,6 +32,7 @@ Le groupe travaille en deux équipes (D004) : **Modélisation** (Audrey, Aissato
 
 ```
 src/                         # Code du pipeline (chargement, nettoyage, tables des KPI)
+dataviz/                     # Visuels du tableau de bord (Plotly, D019)
 data/
 └── raw/                     # Couche bronze : fichiers bruts des sources (hors de Git)
 requirements.txt             # Bibliothèques Python du projet
@@ -112,6 +113,7 @@ Quand une bibliothèque est ajoutée, l'écrire dans `requirements.txt` avec sa 
 - `src/` : le code du pipeline, un script par étape (chargement de la couche bronze, nettoyage et jointures en silver, tables des KPI en gold).
 - `data/raw/` : la couche **bronze**, avec les fichiers des sources tels qu'ils ont été téléchargés, jamais modifiés. Ce dossier est **hors de Git**. Chaque membre télécharge lui-même les fichiers bruts (D005 pour la BDIFF).
 - L'entrepôt DuckDB (`*.duckdb`) est aussi hors de Git : les scripts le reconstruisent depuis `data/raw/`.
+- `dataviz/` : les visuels du tableau de bord (Plotly, D019), un script par indicateur. Chaque script enregistre son graphique en HTML à côté de lui. Ces graphiques ne contiennent que des nombres calculés (feux par mois…), jamais les lignes brutes de la BDIFF (D005). Exemple : `python dataviz/indicateur_1_hors_ete.py` (indicateur 1, H4).
 
 ## Charger les données (couche bronze)
 
