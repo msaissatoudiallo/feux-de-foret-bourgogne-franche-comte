@@ -374,3 +374,15 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Ce que la décision coûte :** l'été 2026 n'est pas dans la tendance ni dans le « dernier été » du tableau de bord, alors que la commande porte sur la saison 2027. Il faut le dire au SDIS : ce manque vient de Copernicus, pas d'un choix de l'équipe. La période 1997-2026 de D021 est remplacée par 1996-2025 pour l'indicateur 2 seulement. La spec (H9) et la fiche indicateur de G11 doivent être mises à jour. Si Copernicus publie septembre 2026 en version consolidée avant le rendu, on pourra revenir à 1997-2026 : il suffira de relancer le chargement de 2026 (`--force`).
 - **Auteurs :** proposée par Audrey (équipe Modélisation), validée par Aissatou et Melvyn (fiche indicateur de G11).
 - **Ticket :** #114
+
+---
+
+## D026 – Les feux dont la commune est introuvable gardent leur département
+
+- **Date :** 2026-12-03
+- **Contexte :** en construisant la couche silver (#174), 207 feux de métropole sur 2015-2025 (281 sur 2006-2025) ont dans la BDIFF un code de commune absent de l'édition 2026 d'Admin Express ; 93 (sur 2015-2025) se retrouvent par `passage_commune` (D023, édition 2017), 114 restent introuvables (#168). Recherche de la cause : ces 114 codes n'existent **ni** dans l'édition 2026, **ni** dans l'édition 2017 d'Admin Express. Ce sont des communes fusionnées **avant** 2017, première édition d'Admin Express COG (limite déjà notée dans le profil qualité d'Admin Express, #119) : la table de passage, construite entre 2017 et 2026, ne peut pas les couvrir. Une seule cause explique la quasi-totalité des cas : 60 des 114 codes sont en Lozère, département qui a fusionné un grand nombre de communes avant 2017. Aucun de ces 281 feux n'est en Côte-d'Or.
+- **Décision :** **approximer**. Le feu est gardé, mais `fait_feu.code_insee` reste vide (`NULL`) : il compte dans les indicateurs par département (R3, R4, R6, via `code_departement`, toujours renseigné depuis la BDIFF), mais pas dans ceux par commune (R1, H1, H8, qui filtrent sur `code_insee`). `src/schema_silver.sql` retire la contrainte NOT NULL de `code_insee` (elle garde sa clé étrangère vers `dim_commune`, qui autorise les valeurs vides).
+- **Raison :** supprimer ces 281 feux fausserait les indicateurs par département (surtout en dehors de la Côte-d'Or) ; leur inventer une commune serait faux ; retrouver leur commune d'avant 2017 demanderait une source hors du périmètre retenu (table historique des communes de l'INSEE, D020). Le compromis garde le feu là où sa donnée est fiable (le département), et l'écarte seulement là où elle ne l'est pas (la commune).
+- **Ce que la décision coûte :** `fait_feu.code_insee` peut être vide : toute requête sur la commune doit filtrer `code_insee IS NOT NULL` ou accepter ce vide (comme les clés étrangères nulles le permettent déjà). Aucun effet sur la Côte-d'Or (0 feu concerné) ni sur les indicateurs de la commande.
+- **Auteurs :** proposée par Audrey (équipe Modélisation).
+- **Ticket :** #168
