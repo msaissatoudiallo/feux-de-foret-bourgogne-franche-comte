@@ -116,7 +116,7 @@ Toute source utilisée dans l'entrepôt ou l'analyse a une fiche d'identité dan
 | Météo des forêts | Météo-France | Le niveau officiel de danger (1 à 4), depuis juin 2024 | Retenue, pour vérifier la traduction de l'IFM (D008) |
 | Copernicus EWDS | Copernicus Emergency Management Service | L'IFM chaque jour depuis 1940 | Retenue (D008, D012) |
 | Admin Express | IGN | Contours et codes des communes et des départements : référentiel des jointures | Retenue |
-| BD Forêt V2 | IGN | Localisation et type des forêts (état 2017) | Retenue (D006, D011) |
+| BD Forêt V2 | IGN | Localisation et type des forêts (état 2014, édition 2017) | Retenue (D006, D011) |
 | Données climatologiques quotidiennes | Météo-France | Météo mesurée par station, chaque jour depuis 1950 | Retenue (D020) : météo mesurée des jours de feu (H5) |
 | SIM2 | Météo-France | Météo modélisée sur une grille de 8 km, chaque jour depuis 1958 | Écartée (D020) : redondante avec les Données climatologiques |
 | Interventions SDIS | Ministère de l'Intérieur | Feux de végétation par département et par an | Contrôle de la complétude de la BDIFF seulement (D020) |
@@ -211,7 +211,7 @@ Autres échéances annoncées par la professeure : rendu modélisation et pipeli
 | Point | Conséquence | Suite prévue |
 |---|---|---|
 | Coût du dispositif et heure d'arrivée des secours : données internes du SDIS 21 | G5 sans coût en euros ; G9 peut être abandonnée | Demande à la direction (D009, D010) |
-| Pas de table officielle entre l'IFM et les niveaux de la Météo des forêts | Niveaux approchés pour 2012-2023 | Classes EFFIS vérifiées sur 2024-2026 (D008) |
+| Pas de table officielle entre l'IFM et les niveaux de la Météo des forêts | Niveaux approchés pour 2015-2023 | Classes EFFIS vérifiées sur 2024-2026 (D008) |
 | Licence de la BDIFF | Données brutes non partagées dans le dépôt ; chaque membre télécharge lui-même le fichier | Règle la plus stricte appliquée (D005) |
 | Export de la BDIFF par formulaire | Le chargement automatique n'est peut-être pas possible | À vérifier dans le ticket #39 ; sinon, étape manuelle documentée et consignée dans le journal |
 | SIM2 et Données climatologiques en partie redondantes | Double travail | Données climatologiques retenues, SIM2 écartée (D020) |

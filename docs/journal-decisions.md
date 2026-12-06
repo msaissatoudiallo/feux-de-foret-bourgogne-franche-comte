@@ -93,6 +93,7 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Décision :** **approximer**. La zone d'étude est la commune ; le nombre de feux de chaque commune est rapporté à sa surface de forêt (BD Forêt V2 croisée avec les contours des communes d'Admin Express).
 - **Raison :** c'est le grain le plus fin disponible dans la BDIFF, et Admin Express permet de relier les deux sources.
 - **Ce que la décision coûte :** une grande commune peut regrouper des feux éloignés ; la forêt est dans son état de 2017 ; avec 120 feux, beaucoup de communes n'en ont qu'un seul.
+- **Mise à jour (2026-12-05) :** la forêt est en réalité dans son état de **2014** (photos aériennes de 2014) ; 2017 est l'année de diffusion de l'édition de la BD Forêt V2 (métadonnées de l'archive, profil #120, ticket #171).
 - **Auteurs :** Jane (Q1), Audrey (Q3), décision du groupe.
 - **Ticket :** #52
 

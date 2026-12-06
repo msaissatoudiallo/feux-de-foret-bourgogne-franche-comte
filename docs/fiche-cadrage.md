@@ -46,7 +46,7 @@ Chaque indicateur est comparé à une référence et affiché **avec le nombre d
 
 - **2015-2025** pour les indicateurs qui comptent des feux (1, 3, 4, 5, 6) : les feux d'avant 2015 sont mal saisis hors de l'aire méditerranéenne (fiche BDIFF). La prudence demandée par le producteur avant 2020 est rappelée dans les limites.
 - **1996-2025** (D025) pour l'indicateur qui n'utilise que l'indice (2) : 30 étés, la durée d'une normale climatique.
-- **Indicateur 7** : pas de période de feux ; forêt dans son état de 2017 (BD Forêt V2), population de l'édition récente d'Admin Express.
+- **Indicateur 7** : pas de période de feux ; forêt dans son état de 2014 (BD Forêt V2, édition 2017), population de l'édition récente d'Admin Express.
 
 La spec est alignée sur cette règle : les objectifs SMART de H4 et de H2-H3 portent maintenant sur 2015-2025 (PR #138 et #145).
 
@@ -58,7 +58,7 @@ La spec est alignée sur cette règle : les objectifs SMART de H4 et de H2-H3 po
 | Copernicus EWDS | `cems-fire-historical-v1`, variable *Fire weather index* | 1996-2025, étés seulement (indicateur 2) ; 2015-2025, **toute l'année** pour tenir compte des feux de printemps (3, 4, 6) (ticket #114) | Côte-d'Or et région ; France métropolitaine sur 2015-2025 (#114) | 2, 3, 4, 6 |
 | Météo des forêts | `mdf.2024`, `mdf.2025`, `mdf.2026` | 2024-2026 | Côte-d'Or | Contrôle de la traduction de l'IFM en niveaux (D008) |
 | Admin Express | Communes, édition la plus récente ; contours des départements ; édition 2017 des communes (table de passage des communes fusionnées), comme prévu dans le ticket #116 | Édition récente ; édition 2017 | Côte-d'Or (communes) ; région et France (départements) | 3, 4, 5, 6, 7 |
-| BD Forêt V2 | Côte-d'Or | État 2017 | Côte-d'Or | 5, 7 |
+| BD Forêt V2 | Côte-d'Or | État 2014 (édition 2017) | Côte-d'Or | 5, 7 |
 | Données climatologiques | Données quotidiennes Météo-France | 2015-2025 | Côte-d'Or | Complément de l'indicateur 4 (temps chaud et sec des jours de feu, H5) |
 
 Les données de la BDIFF ne sont pas publiées dans le dépôt (D005).
