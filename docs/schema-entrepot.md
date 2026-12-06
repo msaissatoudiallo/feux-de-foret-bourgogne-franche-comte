@@ -36,7 +36,7 @@ Une flèche va de la table qui porte la clé étrangère vers la table qu'elle d
 
 | Table | Une ligne = | Clé primaire | Clés étrangères | Source | Questions |
 |---|---|---|---|---|---|
-| `dim_date` | un jour, du 1997-01-01 au 2026-12-31 | `date` | — | Calculée (sans source externe) | Toutes |
+| `dim_date` | un jour, du 1996-01-01 au 2026-12-31 | `date` | — | Calculée (sans source externe) | Toutes |
 | `dim_departement` | un département de métropole | `code_departement` | — | Admin Express | R3, R5, R6 |
 | `dim_commune` | une commune de métropole (édition la plus récente) | `code_insee` | `code_departement` | Admin Express, BD Forêt V2 | R1 |
 | `passage_commune` | un ancien code de commune disparu après une fusion | `code_insee_ancien` | `code_insee_actuel` → `dim_commune` | Admin Express 2017 et édition récente | R1 |
@@ -44,7 +44,7 @@ Une flèche va de la table qui porte la clé étrangère vers la table qu'elle d
 | `dim_station` | une station météo | `num_poste` | `code_departement`, `code_insee` | Données climatologiques, Admin Express | R4 |
 
 **Détails :**
-- **`dim_date`** : année, mois, jour de la semaine (1 = lundi), week-end, jour férié et son nom (11 jours calculés par règle, H7), été de juin à septembre (H4, H9). De 1997 pour les 30 étés de H9, à 2026.
+- **`dim_date`** : année, mois, jour de la semaine (1 = lundi), week-end, jour férié et son nom (11 jours calculés par règle, H7), été de juin à septembre (H4, H9). De 1996 pour les 30 étés de H9 (1996-2025, D025), à 2026.
 - **`dim_departement`** : nom, code région, `est_bfc` (région 27). Le code est du texte de 2 caractères : `01`, `21`, `2A`.
 - **`dim_commune`** : nom, population, surface calculée depuis le contour (en Lambert 93, car l'unité de la superficie cadastrale n'est pas vérifiée), surface de forêt et part de forêt. **Toutes les communes de métropole (D023)**, pour que chaque feu de la BDIFF ait sa commune ; la surface de forêt n'est remplie que pour la Côte-d'Or (la BD Forêt V2 est téléchargée par département).
 - **`passage_commune`** : construite par la carte. Chaque commune de 2017 qui n'existe plus est rattachée à la commune actuelle qui contient un point de son ancien contour. En Côte-d'Or, 6 codes ont disparu, mais **aucun feu de Côte-d'Or n'en porte** (vérifié sur 2006-2025) ; la table sert pour la région et la France.
@@ -64,7 +64,7 @@ Une flèche va de la table qui porte la clé étrangère vers la table qu'elle d
 
 - **`fait_feu`**
   - `id_feu` = `année-numéro` (ex. `2022-13845`). Vérifié sur les 52 811 feux de 2006-2025 : **0 doublon** pour le couple année + numéro, mais **12 916 numéros en double** d'une année à l'autre. Le numéro seul ne peut pas servir de clé.
-  - `code_insee_bdiff` garde le code écrit dans la BDIFF ; `code_insee` est le code actuel, après passage par `passage_commune`.
+  - `code_insee_bdiff` garde le code écrit dans la BDIFF ; `code_insee` est le code actuel, après passage par `passage_commune`. Vide pour 281 feux de métropole (0 en Côte-d'Or) dont la commune a fusionné **avant** 2017, hors de portée d'Admin Express COG : le feu est gardé pour les indicateurs par département, absent de ceux par commune (#168, D026).
   - `heure_alerte` : 135 feux ont l'heure `00:00`, peut-être une heure non saisie (à vérifier par l'équipe Qualité pour H7).
   - `nature` (cause) peut être vide : 100 feux sur 120 en Côte-d'Or.
   - `ancien_formulaire` vaut vrai pour les feux de 2022 et avant : les définitions des surfaces ont changé en 2023.
@@ -78,7 +78,7 @@ Une flèche va de la table qui porte la clé étrangère vers la table qu'elle d
 |---|---|---|---|---|
 | `gold_departement_jour` | un département pour un jour (2015-2025, D021) | (`code_departement`, `date`) | `fait_feu`, `fait_ifm_jour`, `dim_maille`, `fait_mdf_jour` | R3, R4, R5 (H2, H3, H5) |
 | `gold_commune` | une commune de Côte-d'Or | `code_insee` | `dim_commune`, `fait_feu` | R1 (H1, H8) |
-| `gold_ete_departement` | un département pour un été (1997-2026) | (`code_departement`, `annee`) | `fait_ifm_jour`, `dim_maille`, `fait_mdf_jour` | R6 (H9) |
+| `gold_ete_departement` | un département pour un été (1996-2025, D025) | (`code_departement`, `annee`) | `fait_ifm_jour`, `dim_maille`, `fait_mdf_jour` | R6 (H9) |
 
 - **`gold_departement_jour`** : nombre de feux, IFM moyen et maximal des mailles du département, classe de danger selon le seuil choisi, niveau de la Météo des forêts (depuis 2024). C'est la base des taux de jours avec feu par classe (H2), de la part des jours de feu couverts et des jours de dispositif (H3, D021), pour chaque seuil (R5).
 - **`gold_commune`** : nombre de feux de 2015-2025, surface de forêt, population, feux par 100 km² de forêt (H1, D021), commune à fort enjeu (H8).
@@ -104,6 +104,6 @@ Les sources sans code (mailles de l'IFM, stations, zones de forêt) sont rattach
 
 - **L'IFM n'est pas le niveau officiel** de la Météo des forêts (proxy, D008).
 - **Une maille compte pour le département de son centre**, même si elle déborde sur un voisin.
-- **La forêt est dans son état de 2017**, et seulement pour la Côte-d'Or.
+- **La forêt est dans son état de 2014** (photos aériennes, métadonnées de la BD Forêt V2 ; 2017 est la date de publication de cette édition, pas celle des photos), et seulement pour la Côte-d'Or.
 - **La station météo la plus proche d'un feu ne mesure pas toujours le vent et l'humidité** (9 et 14 stations en Côte-d'Or).
 - **Volume de l'IFM pour la France entière :** environ 1 000 mailles sur la France métropolitaine (550 000 km² pour des mailles d'environ 530 km²) × 4 000 jours (2015-2025, D021), soit environ 4 millions de lignes. C'est supportable par DuckDB, mais le téléchargement depuis Copernicus (compte, file d'attente) est à prévoir.
