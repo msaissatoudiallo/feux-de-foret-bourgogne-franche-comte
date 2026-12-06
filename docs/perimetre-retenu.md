@@ -15,7 +15,7 @@ Les degrés de données viennent de la matrice ; les décisions citées, du jour
 
 | Question | Forces | Faiblesses | Opportunités | Menaces | Résultat |
 |---|---|---|---|---|---|
-| G1 Où partent les feux ? | Commune de chaque feu (BDIFF), forêt (BD Forêt V2), référentiel (Admin Express) | Pas de coordonnées, 120 feux, forêt de 2017 (D006) | Répond à la décision « où concentrer les moyens » | Jointure par la carte, communes fusionnées | Gardée, fusionnée avec G10 (R1) |
+| G1 Où partent les feux ? | Commune de chaque feu (BDIFF), forêt (BD Forêt V2), référentiel (Admin Express) | Pas de coordonnées, 120 feux, forêt de 2014 (D006) | Répond à la décision « où concentrer les moyens » | Jointure par la carte, communes fusionnées | Gardée, fusionnée avec G10 (R1) |
 | G2 Quels mois ? | Source « complet » : BDIFF 2006-2025, toute l'année | Peu de feux par mois | Dit quand renforcer ; montre les feux de printemps (H4) | Aucune | Gardée, fusionnée avec G3 (R2) |
 | G3 Quelles heures, quels jours ? | Heure d'alerte (BDIFF), région élargie (D007), fiche indicateur faite (H7) | 120 feux en Côte-d'Or ; heure d'alerte et non de départ | Créneaux de patrouille | Lien faible avec les deux décisions de la commande | Fusionnée avec G2 (R2) |
 | G4 Feux par niveau d'indice | IFM chaque jour depuis 1940 (Copernicus EWDS), traduit en classes (D008) | L'IFM n'est pas le niveau officiel (proxy) | Cœur de la décision sur le seuil | Traduction IFM → niveau à vérifier | Gardée (R3) |
@@ -24,7 +24,7 @@ Les degrés de données viennent de la matrice ; les décisions citées, du jour
 | G7 Feux par indice bas | IFM toute l'année, printemps compris | Cause inconnue pour 100 feux sur 120 | Répond à la plainte des chefs de centre (commande) | Explication limitée sans la cause | Gardée (R4) |
 | G8 Côte-d'Or, région, France | France entière dans la BDIFF, IFM sur toute l'Europe | Mailles à ramener aux départements | Sert de référence aux indicateurs | Volume des données France entière | Fusionnée avec G4 (R3) : la région et la France servent de référence |
 | G9 Délai des secours | Aucune | Heure d'arrivée des secours absente (D010) | Prépositionner des moyens | Données internes du SDIS, jamais reçues | Écartée |
-| G10 Dégâts possibles | Population (Admin Express), forêt (BD Forêt V2), fiche indicateur faite (H8) | Population comme proxy (D011) ; pas de routes | Où faire la prévention | Jointure par la carte, forêt de 2017 | Fusionnée avec G1 (R1) |
+| G10 Dégâts possibles | Population (Admin Express), forêt (BD Forêt V2), fiche indicateur faite (H8) | Population comme proxy (D011) ; pas de routes | Où faire la prévention | Jointure par la carte, forêt de 2014 | Fusionnée avec G1 (R1) |
 | G11 Jours de danger d'un été à l'autre | Source « complet » : IFM 1940-2026 (D012), fiche indicateur faite (H9) | L'IFM n'est pas le niveau officiel | Combien de jours prévoir au budget | Aucune majeure | Gardée (R6) |
 
 ## Les 6 questions retenues
