@@ -44,6 +44,13 @@ DERNIERE_ANNEE = 2026
 DERNIERE_ANNEE_ANCIEN_FORMULAIRE = 2022  # fiche BDIFF : nouveau formulaire depuis 2023
 PRECISIONS_AUTORISEES = {"Estimées", "Mesurées"}
 
+# Les 8 libellés TFV_G11 retenus comme « forêt » par les fiches H1 et G10 (exclut Lande,
+# Formation herbacée et Peupleraie ; profil BD Forêt #120, décision D027).
+TFV_FORET = [
+    "Forêt fermée feuillus", "Forêt fermée mixte", "Forêt fermée conifères", "Forêt fermée sans couvert arboré",
+    "Forêt ouverte feuillus", "Forêt ouverte mixte", "Forêt ouverte conifères", "Forêt ouverte sans couvert arboré",
+]
+
 COLONNES_COMMUNE = {
     EDITION_RECENTE: {"commune": "code_insee", "departement": "code_insee_du_departement", "nom": "nom_officiel"},
     EDITION_FUSIONS: {"commune": "insee_com", "departement": "insee_dep", "nom": "nom_com"},
@@ -168,6 +175,9 @@ def construire_dim_commune_et_passage(
 
     foret = lire_bd_foret().to_crs(LAMBERT_93)
     foret["geometry"] = foret.geometry.make_valid()  # quelques zones ont un contour invalide (mesuré : 0,06 %)
+    # Définition de la forêt des fiches H1 et G10 : forêts fermées et ouvertes, sans les landes
+    # ni les formations herbacées. Les peupleraies en sont aussi écartées (D027, profil BD Forêt #120).
+    foret = foret[foret["TFV_G11"].isin(TFV_FORET)]
     # Surface de forêt par commune : intersection des zones de forêt et des contours des communes
     # de Côte-d'Or (D006). Dissoudre la forêt d'abord évite de compter deux fois les zones qui se touchent.
     communes_21 = projetees[projetees["code_departement"] == COTE_D_OR][["code_insee", "geometry"]]
