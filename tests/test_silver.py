@@ -250,6 +250,25 @@ def test_bdiff_feux_sans_commune(con):
     assert valeur(con, "SELECT COUNT(*) FROM fait_feu WHERE code_insee IS NULL") == 281
 
 
+def test_bdiff_ancien_code_remplace_par_code_actuel(con):
+    """Profil BDIFF, règle 10 : un code de commune disparu (fusion) est remplacé par le
+    code actuel de passage_commune ; un code encore valide est gardé tel quel."""
+    erreurs = valeur(con, """
+        SELECT COUNT(*) FROM fait_feu f
+        LEFT JOIN passage_commune p ON p.code_insee_ancien = f.code_insee_bdiff
+        WHERE (p.code_insee_ancien IS NOT NULL AND f.code_insee IS DISTINCT FROM p.code_insee_actuel)
+           OR (f.code_insee_bdiff IN (SELECT code_insee FROM dim_commune) AND f.code_insee <> f.code_insee_bdiff)
+    """)
+    assert erreurs == 0
+
+
+def test_bdiff_precision_vide_gardee(con):
+    """Profil BDIFF, règle 7 : la précision des surfaces vide reste vide, sans valeur par
+    défaut : 15 930 feux de métropole sur 2015-2025."""
+    n = valeur(con, "SELECT COUNT(*) FROM fait_feu WHERE precision_surfaces IS NULL AND annee BETWEEN 2015 AND 2025")
+    assert n == 15930
+
+
 def test_bdiff_aucun_feu_sans_commune_en_cote_d_or(con):
     """D026 : aucun feu de Côte-d'Or n'est sans commune (recomptage de la PR #191)."""
     n = valeur(con, f"""SELECT COUNT(*) FROM fait_feu
@@ -286,6 +305,16 @@ def test_admin_express_codes_disparus_cote_d_or(con):
     n = valeur(con, """SELECT COUNT(*) FROM passage_commune WHERE code_insee_ancien IN
                        ('21073', '21213', '21486', '21507', '21513', '21621')""")
     assert n == 6
+
+
+def test_admin_express_codes_rattaches_departement_voisin(con):
+    """Profil Admin Express, règle 8 : 2 codes disparus sont rattachés à une commune d'un
+    autre département (recherche étendue au département voisin)."""
+    n = valeur(con, """
+        SELECT COUNT(*) FROM passage_commune p JOIN dim_commune c ON c.code_insee = p.code_insee_actuel
+        WHERE left(p.code_insee_ancien, 2) <> c.code_departement
+    """)
+    assert n == 2
 
 
 def test_admin_express_bfc(con):
@@ -363,6 +392,22 @@ def test_climatologie_code_sans_valeur(con, mesure, code):
     assert n == 0
 
 
+@pytest.mark.parametrize("code", ["q_rr", "q_tx", "q_tn", "q_ffm", "q_un"])
+def test_climatologie_codes_qualite_autorises(con, code):
+    """Profil Climatologie, règle 8 : les codes qualité de Météo-France sont gardés,
+    et ne valent que 0, 1, 2 (douteuse) ou 9 (filtrée), d'après le descriptif de Météo-France."""
+    n = valeur(con, f"SELECT COUNT(*) FROM fait_meteo_jour WHERE {code} IS NOT NULL AND {code} NOT IN (0, 1, 2, 9)")
+    assert n == 0
+
+
+def test_climatologie_aucun_jour_invente(con):
+    """Profil Climatologie, règle 9 : pas de ligne pour un jour sans mesure, donc aucune
+    ligne dont les 5 mesures sont toutes vides."""
+    n = valeur(con, """SELECT COUNT(*) FROM fait_meteo_jour
+                       WHERE rr_mm IS NULL AND tx_c IS NULL AND tn_c IS NULL AND ffm_ms IS NULL AND un_pct IS NULL""")
+    assert n == 0
+
+
 def test_climatologie_depuis_1996(con):
     """Profil Climatologie, règle 6 : seules les dates de dim_date sont chargées (1996 et après)."""
     assert valeur(con, "SELECT MIN(date) FROM fait_meteo_jour").year >= 1996
@@ -405,6 +450,19 @@ def test_mdf_96_departements_par_jour(con):
     """Profil Météo des forêts, tests proposés : 96 départements pour chaque jour visé."""
     n = valeur(con, """SELECT COUNT(*) FROM (SELECT date, COUNT(*) AS n FROM fait_mdf_jour GROUP BY date)
                        WHERE n <> 96""")
+    assert n == 0
+
+
+def test_mdf_aucun_jour_manquant(con):
+    """Profil Météo des forêts, tests proposés : aucun jour manquant entre le premier et le
+    dernier jour visé de chaque année de bulletin."""
+    n = valeur(con, """
+        SELECT COUNT(*) FROM (
+            SELECT year(date_bulletin) AS annee,
+                   COUNT(DISTINCT date) AS jours, max(date) - min(date) + 1 AS attendus
+            FROM fait_mdf_jour GROUP BY annee)
+        WHERE jours <> attendus
+    """)
     assert n == 0
 
 
