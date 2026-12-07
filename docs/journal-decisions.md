@@ -398,3 +398,27 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Ce que la décision coûte :** une commune à peupleraies (culture de bois, souvent en bord de rivière) compte un peu moins de forêt qu'avec la définition large. Vérifié : la surface de forêt des 698 communes (3 377,6 km²) correspond à la mesure du profil qualité sans les peupleraies.
 - **Auteurs :** proposée par Jane (profil qualité, #120), appliquée par Audrey (équipe Modélisation, #174).
 - **Ticket :** #120
+
+---
+
+## D028 – Les doubles saisies possibles de la BDIFF sont marquées, pas retirées
+
+- **Date :** 2026-12-07
+- **Contexte :** le profil qualité de la BDIFF (#42) relève 75 groupes de feux à la même commune et à la même minute, dont toutes les colonnes sont identiques sauf le numéro (1 054 feux au total dans le groupe le plus large de complétude, 155 feux dans ces 75 groupes précis ; 2 feux en région, 0 en Côte-d'Or). Le schéma n'avait pas de colonne pour les repérer, et les tests de la couche silver (#175) ont signalé ce point en attente de décision.
+- **Décision :** une colonne `fait_feu.doublon_possible` (booléen) marque ces feux, calculée avec la même règle que le profil qualité. Les feux ne sont **pas retirés** : ils restent dans `fait_feu`, comme toute la donnée brute (D005).
+- **Raison :** on ne sait pas si ce sont deux feux réels partis à la même minute dans la même commune, ou une double saisie : les retirer risquerait de perdre un vrai feu, les garder sans les marquer empêcherait de tester l'effet sur les indicateurs. La colonne laisse chaque indicateur choisir, au cas par cas, de les compter ou non.
+- **Ce que la décision coûte :** aucun effet sur la Côte-d'Or (0 feu concerné). Pour la région ou la France, un indicateur qui compte les feux sans regarder cette colonne peut compter deux fois un même feu saisi deux fois ; à vérifier dans les fiches indicateur si un KPI porte sur la région ou la France.
+- **Auteurs :** proposée par Audrey (équipe Modélisation), à la demande du profil qualité de Melvyn (#42) et des tests de Melvyn (#175).
+- **Ticket :** #175
+
+---
+
+## D029 – Les mailles de l'IFM hors de France métropolitaine sont gardées
+
+- **Date :** 2026-12-07
+- **Contexte :** la zone « France » de Copernicus EWDS (#114) est un rectangle qui déborde des frontières, et couvre donc des mailles de pays voisins (Espagne, Italie, Suisse, Allemagne, Belgique, Royaume-Uni) et de la mer. L'IFM y est calculé normalement (ce n'est pas une valeur absente, contrairement aux mailles en mer). `dim_maille` et `fait_ifm_jour` les gardent toutes depuis le début (schéma v0, #41 ; chargement, #174), mais ce choix n'avait jamais été écrit comme décision : les tests de la couche silver (#175) l'ont relevé comme point à trancher.
+- **Décision :** les mailles hors de France métropolitaine sont **gardées** dans `dim_maille` et `fait_ifm_jour`, avec `code_departement` vide (`NULL`). Rien ne change dans le chargement : cette décision documente un choix déjà en place.
+- **Raison :** les écarter demanderait un filtre de plus (par exemple sur le contour de la France), pour un gain nul : aucun indicateur ne lit l'IFM sans joindre `dim_maille` sur `code_departement`, donc une maille sans département n'est déjà comptée nulle part. Les garder évite aussi de perdre des lignes si un indicateur futur avait besoin d'une comparaison avec un pays voisin.
+- **Ce que la décision coûte :** `fait_ifm_jour` est plus volumineux que le strict nécessaire pour la France (9,8 millions de lignes contre environ 5,5 millions en ne gardant que les mailles françaises, #175). Sans effet sur un indicateur du tableau de bord, qui filtrent tous par département.
+- **Auteurs :** proposée par Audrey (équipe Modélisation), à la demande des tests de Melvyn (#175).
+- **Ticket :** #175
