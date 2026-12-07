@@ -222,13 +222,27 @@ def construire_dim_commune_et_passage(
 # dim_maille (Copernicus EWDS)
 # -----------------------------------------------------------------------------
 
+def identifiant_maille(latitude: pd.Series, longitude: pd.Series) -> pd.Series:
+    """id_maille = « latitude_longitude » du centre, toujours avec 2 décimales (47.25_5.00).
+
+    Règle 3 du profil Copernicus et exemple du schéma ('47.25_5.00') : un format
+    fixe, pour que la même maille ait le même identifiant partout (silver et gold).
+    str() écrivait « 5.0 » au lieu de « 5.00 » pour 1 850 mailles (tests silver, #175).
+    Une seule fonction pour dim_maille et fait_ifm_jour : les deux ne peuvent plus diverger.
+    « + 0.0 » transforme -0.0 en 0.0, sinon la longitude 0 s'écrirait « -0.00 ».
+    """
+    lat = (latitude.round(2) + 0.0).map("{:.2f}".format)
+    lon = (longitude.round(2) + 0.0).map("{:.2f}".format)
+    return lat + "_" + lon
+
+
 def dim_maille_depuis(fichier: Path, departements: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     import xarray as xr
     with ouvrir_netcdf(fichier) as donnees:
         lat = donnees["latitude"].values
         lon = donnees["longitude"].values
     grille = pd.MultiIndex.from_product([lat, lon], names=["latitude", "longitude"]).to_frame(index=False)
-    grille["id_maille"] = grille["latitude"].round(2).astype(str) + "_" + grille["longitude"].round(2).astype(str)
+    grille["id_maille"] = identifiant_maille(grille["latitude"], grille["longitude"])
     points = gpd.GeoDataFrame(grille, geometry=gpd.points_from_xy(grille["longitude"], grille["latitude"]), crs=4326)
     # Une maille compte pour le département de son centre, vide en mer ou hors de France (docs/schema-entrepot.md).
     jointure = gpd.sjoin(points, departements[["code_departement", "geometry"]], predicate="within", how="left")
@@ -448,7 +462,7 @@ def lire_ifm(fichier: Path) -> pd.DataFrame:
     with ouvrir_netcdf(fichier) as donnees:
         df = donnees["fwinx"].to_dataframe().reset_index()
     temps = "valid_time" if "valid_time" in df else "time"
-    df["id_maille"] = df["latitude"].round(2).astype(str) + "_" + df["longitude"].round(2).astype(str)
+    df["id_maille"] = identifiant_maille(df["latitude"], df["longitude"])
     df["date"] = pd.to_datetime(df[temps]).dt.date
     df = df.dropna(subset=["fwinx"])  # mailles en mer : l'IFM n'y est pas calculé (pas de forêt)
     return df[["id_maille", "date", "fwinx"]].rename(columns={"fwinx": "ifm"})
