@@ -30,6 +30,10 @@ import geopandas as gpd
 import pandas as pd
 import py7zr
 
+# Lecture des NetCDF en mémoire : sous Windows, netCDF4 n'ouvre pas un chemin qui contient
+# un accent (correction de Jane, commit 4b30b7d) ; on réutilise sa fonction pour ne pas la dupliquer.
+from charger_copernicus import ouvrir_netcdf
+
 RACINE = Path(__file__).resolve().parent.parent
 ENTREPOT = RACINE / "entrepot.duckdb"
 SCHEMA = Path(__file__).resolve().parent / "schema_silver.sql"
@@ -220,7 +224,7 @@ def construire_dim_commune_et_passage(
 
 def dim_maille_depuis(fichier: Path, departements: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     import xarray as xr
-    with xr.open_dataset(fichier) as donnees:
+    with ouvrir_netcdf(fichier) as donnees:
         lat = donnees["latitude"].values
         lon = donnees["longitude"].values
     grille = pd.MultiIndex.from_product([lat, lon], names=["latitude", "longitude"]).to_frame(index=False)
@@ -441,7 +445,7 @@ def construire_fait_meteo_jour(con: duckdb.DuckDBPyConnection) -> None:
 
 def lire_ifm(fichier: Path) -> pd.DataFrame:
     import xarray as xr
-    with xr.open_dataset(fichier) as donnees:
+    with ouvrir_netcdf(fichier) as donnees:
         df = donnees["fwinx"].to_dataframe().reset_index()
     temps = "valid_time" if "valid_time" in df else "time"
     df["id_maille"] = df["latitude"].round(2).astype(str) + "_" + df["longitude"].round(2).astype(str)
