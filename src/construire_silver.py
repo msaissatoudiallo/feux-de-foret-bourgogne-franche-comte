@@ -429,6 +429,13 @@ def construire_fait_meteo_jour(con: duckdb.DuckDBPyConnection) -> None:
     rr_t_vent = lire_climatologie("RR-T-Vent")
     autres = lire_climatologie("autres-parametres")
     mesures = rr_t_vent.merge(autres, on=["NUM_POSTE", "AAAAMMJJ"], how="outer")
+    # Règle 9 du profil Climatologie : pas de ligne pour un jour sans mesure. La jointure « outer »
+    # créait 199 lignes vides : des jours présents seulement dans « autres paramètres », avec des
+    # mesures non gardées (neige, orage…) mais aucune des 5 retenues (tests silver, #175).
+    # Les fichiers sont lus en texte (keep_default_na=False) : une case vide vaut "" ; le côté absent
+    # de la jointure vaut NaN. Les deux comptent comme « sans mesure ».
+    sans_mesure = mesures[["RR", "TX", "TN", "FFM", "UN"]].replace("", None).isna().all(axis=1)
+    mesures = mesures[~sans_mesure]
 
     # con.execute(...).df() renvoie des datetime64 (Timestamp), pas des date : on convertit pour comparer.
     dates_valides = set(con.execute("SELECT date FROM dim_date").df()["date"].dt.date)
