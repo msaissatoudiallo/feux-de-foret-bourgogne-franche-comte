@@ -144,7 +144,7 @@ Toute source utilisée dans l'entrepôt ou l'analyse a une fiche d'identité dan
 | Date | Date du jour (AAAA-MM-JJ), en heure française | Toutes les sources quotidiennes |
 | Coordonnées | Mailles ou stations à rattacher aux communes ou aux départements par la carte | Copernicus EWDS, Données climatologiques, BD Forêt V2 |
 
-Points d'attention : codes de communes disparus après les fusions (6 en Côte-d'Or depuis 2017) ; département écrit sans zéro (`1`) dans le fichier 2025 de la Météo des forêts, et `2a` / `2b` dans les Statistiques des SDIS ; dates en UTC dans la Météo des forêts ; pour un feu du jour J, le niveau de la Météo des forêts se lit dans `niveau_j1` du bulletin de J-1.
+Points d'attention : codes de communes disparus après les fusions (6 en Côte-d'Or depuis 2017, 552 en métropole ; 114 fusionnées avant 2017, hors de portée d'Admin Express COG, gardées sans commune, D026) ; département écrit sans zéro (`1`) dans les fichiers 2024 et 2025 de la Météo des forêts, et `2a` / `2b` dans les Statistiques des SDIS ; dates en UTC dans la Météo des forêts ; pour un feu du jour J, le niveau de la Météo des forêts se lit dans `niveau_j1` du bulletin de J-1.
 
 ### Schéma de l'entrepôt v0
 
@@ -152,7 +152,7 @@ Le schéma complet est dans [`docs/schema-entrepot.md`](schema-entrepot.md) (tic
 
 | Table | Couche | Une ligne = | Clé primaire | Clés étrangères |
 |---|---|---|---|---|
-| `dim_date` | silver | un jour (1997-2026) | `date` | — |
+| `dim_date` | silver | un jour (1996-2026) | `date` | — |
 | `dim_departement` | silver | un département de métropole | `code_departement` | — |
 | `dim_commune` | silver | une commune de métropole, édition récente (D023) | `code_insee` | `code_departement` |
 | `passage_commune` | silver | un ancien code de commune | `code_insee_ancien` | `code_insee_actuel` |

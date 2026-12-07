@@ -47,6 +47,7 @@ Le groupe travaille en deux équipes (D004) : **Modélisation** (Audrey, Aissato
 
 ```
 src/                         # Code du pipeline (chargement, nettoyage, tables des KPI)
+dataviz/                     # Visuels du tableau de bord (Plotly, D019)
 data/
 └── raw/                     # Couche bronze : fichiers bruts des sources (hors de Git)
 requirements.txt             # Bibliothèques Python du projet
@@ -132,6 +133,7 @@ Quand une bibliothèque est ajoutée, l'écrire dans `requirements.txt` avec sa 
 - `src/` : le code du pipeline, un script par étape (chargement de la couche bronze, nettoyage et jointures en silver, tables des KPI en gold).
 - `data/raw/` : la couche **bronze**, avec les fichiers des sources tels qu'ils ont été téléchargés, jamais modifiés. Ce dossier est **hors de Git**. Chaque membre télécharge lui-même les fichiers bruts (D005 pour la BDIFF).
 - L'entrepôt DuckDB (`*.duckdb`) est aussi hors de Git : les scripts le reconstruisent depuis `data/raw/`.
+- `dataviz/` : les visuels du tableau de bord (Plotly, D019), un script par indicateur. Chaque script enregistre son graphique en HTML à côté de lui. Ces graphiques ne contiennent que des nombres calculés (feux par mois…), jamais les lignes brutes de la BDIFF (D005). Exemple : `python dataviz/indicateur_1_hors_ete.py` (indicateur 1, H4).
 
 ## Charger les données (couche bronze)
 
@@ -245,6 +247,20 @@ python src/charger_admin_express.py
 - **Relancer le script ne crée pas de doublons** : un fichier déjà présent est ignoré. Pour retélécharger : `python src/charger_admin_express.py --force`.
 - **Essai sur un seul département :** `python src/charger_admin_express.py --departement 21` (environ 40 secondes).
 - **Résultat attendu :** 193 fichiers (environ 980 Mo, dont 110 Mo pour les départements), soit **34 746 communes** dans l'édition 2026 et **35 287** dans l'édition 2017. Le service de l'IGN en annonce 2 de plus en 2026 : ce sont les communes de Saint-Pierre-et-Miquelon (code de département `NR`), qui sont en outre-mer et donc écartées (D022). Pour la Côte-d'Or : **698 communes** en 2026 et **704** en 2017 ; les 6 codes disparus (21073, 21213, 21486, 21507, 21513, 21621) sont ceux de la fiche source.
+
+## Construire la couche silver
+
+```
+python src/construire_silver.py
+```
+
+- **Ce que fait le script :** il supprime `entrepot.duckdb` (hors de Git, racine du dépôt) s'il existe, puis le recrée entièrement depuis `src/schema_silver.sql` et les fichiers de `data/raw/`. **Relancer le script ne crée donc jamais de doublons** : chaque exécution reconstruit toutes les tables depuis zéro.
+- **À lancer après tous les scripts de chargement** (`src/charger_*.py`) : `charger_bdiff.py`, `charger_admin_express.py`, `charger_bd_foret.py`, `charger_climatologie.py`, `charger_meteo_des_forets.py`, `charger_copernicus.py`.
+- **Règles de nettoyage appliquées** : celles proposées par l'équipe Qualité dans `docs/qualite/profil-*.md` (une mesure par règle), par exemple écarter l'outre-mer (D022), convertir la Météo des forêts de UTC en heure française et décaler le jour visé (D008), ou ne pas diviser les valeurs climatologiques par 10 (déjà en °C, mm, m/s et %).
+- **Écarts affichés à l'écran** à chaque exécution : nombre de feux d'outre-mer écartés, nombre de feux sans commune (#168, D026 : communes fusionnées avant 2017, hors de portée d'Admin Express COG, gardés pour les indicateurs par département), nombre de doublons retirés, nombre de mailles ou de stations non rattachées à une commune.
+- **IFM (`fait_ifm_jour`) :** le script charge tous les fichiers `ifm_region_*.nc` et `ifm_france_*.nc` présents dans `data/raw/copernicus/`. Les deux zones se recouvrent sur 2015-2025 (D021) : la France n'ajoute que les mailles hors de la zone région, pour ne jamais compter deux fois la même maille le même jour. Le chargement complet de l'IFM passe par la file d'attente de Copernicus (partie précédente) : tant qu'il n'est pas terminé, `fait_ifm_jour` ne couvre que les fichiers déjà téléchargés.
+- **Durée :** environ 1 min 30 pour la France entière (hors téléchargement).
+- **Résultat attendu** (une fois tous les téléchargements terminés) : 11 323 jours dans `dim_date` (1996-2026), 96 départements, 34 746 communes, 111 stations, 2 501 mailles (grille complète de la zone France, dont 1 038 rattachées à un département métropolitain, les autres étant en mer ou dans un pays voisin), 51 433 feux de métropole (2006-2025), 35 616 bulletins de la Météo des forêts, environ 575 000 lignes de météo mesurée et environ 9,8 millions de lignes d'IFM (`fait_ifm_jour`, région 1996-2026 et France 2015-2025, mailles en mer écartées faute d'IFM calculé).
 
 ## Règles de travail
 
