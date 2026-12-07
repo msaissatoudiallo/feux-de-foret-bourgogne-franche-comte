@@ -320,6 +320,19 @@ def construire_fait_feu(con: duckdb.DuckDBPyConnection) -> None:
     introuvable = code_actuel.isna() | ~code_actuel.isin(communes_valides)
     code_actuel = code_actuel.where(~introuvable)
 
+    # Double saisie possible (profil #42, D028) : un groupe à la même commune et à la même minute
+    # dont toutes les colonnes sont identiques sauf le numéro. Même règle que le profil qualité.
+    colonnes_hors_numero = [c for c in feux.columns if c != "Numéro"]
+    tailles = feux.groupby(["Code INSEE", "Date de première alerte"]).size()
+    groupes_a_verifier = tailles[tailles > 1].index
+    groupes = feux.groupby(["Code INSEE", "Date de première alerte"])
+    doublons_possibles = {
+        cle for cle in groupes_a_verifier if groupes.get_group(cle)[colonnes_hors_numero].drop_duplicates().shape[0] == 1
+    }
+    doublon_possible = pd.Series(
+        list(zip(feux["Code INSEE"], feux["Date de première alerte"])), index=feux.index,
+    ).isin(doublons_possibles)
+
     df = pd.DataFrame({
         "id_feu": feux["Année"] + "-" + feux["Numéro"],
         "annee": feux["Année"].astype(int),
@@ -334,6 +347,7 @@ def construire_fait_feu(con: duckdb.DuckDBPyConnection) -> None:
         "precision_surfaces": feux["Précision des surfaces"].replace("", None),
         "nature": feux["Nature"].replace("", None),
         "ancien_formulaire": feux["Année"].astype(int) <= DERNIERE_ANNEE_ANCIEN_FORMULAIRE,
+        "doublon_possible": doublon_possible,
     })
     doublons = df.duplicated("id_feu").sum()  # 0 attendu : couple année + numéro (profil #42)
     df = df.drop_duplicates("id_feu")
@@ -341,7 +355,8 @@ def construire_fait_feu(con: duckdb.DuckDBPyConnection) -> None:
     inserer(con, "fait_feu", df)
     sans_commune = df["code_insee"].isna().sum()
     print(f"fait_feu : {len(df)} feux chargés, {outre_mer} d'outre-mer écartés (D022), "
-          f"{sans_commune} sans code_insee (commune fusionnée avant 2017, #168, D026), {doublons} doublons")
+          f"{sans_commune} sans code_insee (commune fusionnée avant 2017, #168, D026), {doublons} doublons, "
+          f"{len(doublons_possibles)} groupes de double saisie possible ({int(df['doublon_possible'].sum())} feux, D028)")
 
 
 # -----------------------------------------------------------------------------
