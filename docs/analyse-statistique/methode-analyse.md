@@ -343,7 +343,7 @@ Niveaux officiels 1 (vert) à 4 (rouge). `date` est le **jour visé** (bulletin 
 | ≥ 38 | 100 % (100 %) | 66 % (78 %) |
 
 - **Lecture :** un IFM de 21,3, « élevé » pour EFFIS, correspond au **jaune** de la Météo des forêts ; l'**orange** (« élevé » officiel) n'est majoritaire qu'à partir de 38. Correspondance moyenne : le niveau officiel ajoute la végétation, la forêt et l'avis des prévisionnistes.
-- **Décision :** tout seuil d'IFM sera **traduit en niveau officiel** dans les recommandations ; le choix du seuil (R5) teste au moins **21,3, 30 et 38**. Résultat à reporter dans D008 (vérification faite).
+- **Décision :** tout seuil d'IFM sera **traduit en niveau officiel** dans les recommandations ; le choix du seuil (R5) teste au moins **21,3, 30 et 38**. Vérification écrite dans la décision D031 (« IFM 21,3 (plutôt jaune) », « IFM 38 (plutôt orange) »).
 - **Code :** notebook Météo des forêts, étape 3.
 
 #### M3 : le niveau correspond-il à l'IFM du jour visé ?
