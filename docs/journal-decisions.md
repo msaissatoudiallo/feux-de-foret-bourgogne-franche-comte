@@ -422,3 +422,15 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Ce que la décision coûte :** `fait_ifm_jour` est plus volumineux que le strict nécessaire pour la France (9,8 millions de lignes contre environ 5,5 millions en ne gardant que les mailles françaises, #175). Sans effet sur un indicateur du tableau de bord, qui filtrent tous par département.
 - **Auteurs :** proposée par Audrey (équipe Modélisation), à la demande des tests de Melvyn (#175).
 - **Ticket :** #175
+
+---
+
+## D032 – La problématique est écrite après les hypothèses et les indicateurs
+
+- **Date :** 2026-12-08
+- **Contexte :** la démarche part normalement de la problématique, puis descend vers les objectifs SMART, les hypothèses et les indicateurs. Le groupe a travaillé dans l'autre sens : les hypothèses et leurs objectifs SMART (spec, partie 3), puis les indicateurs (fiche de cadrage et fiches indicateur) ont été écrits d'abord, sans problématique formulée. Le formateur a relevé cette étape sautée le 08/12/2026.
+- **Décision :** la problématique est écrite après coup dans le diagnostic du dossier KPI ([`kpi/diagnostic.md`](../kpi/diagnostic.md), partie 1), à partir des deux questions de la commande : P1, le moment (à partir de quel niveau d'indice déclencher le dispositif renforcé) ; P2, le lieu et la période (où et quand concentrer les moyens). Les hypothèses et les indicateurs ne sont pas réécrits : chacun est rangé sous P1 ou P2, pour vérifier qu'il y répond. Les objectifs SMART de la spec sont ensuite rattachés à P1 ou P2 et mis en accord avec leurs fiches (#188).
+- **Raison :** refaire les hypothèses et les indicateurs à trois jours du rendu (11/12) retarderait le reste du dossier KPI sans changer le fond : chaque hypothèse et chaque indicateur se range sans difficulté sous l'une des deux questions.
+- **Ce que la décision coûte :** la démarche n'a pas suivi l'ordre attendu (problématique, puis hypothèses) ; c'est dit dans le diagnostic plutôt que caché. Si un indicateur ne s'était rangé sous aucune des deux questions, il aurait fallu le justifier ou le retirer tard : ce n'est pas arrivé.
+- **Auteurs :** Aissatou, à partir d'une proposition d'Audrey, suite à la remarque du formateur.
+- **Ticket :** #229
