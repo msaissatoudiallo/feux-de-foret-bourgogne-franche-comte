@@ -30,3 +30,9 @@ pytest==9.2.0
 
 # Notebooks d'exploration dans VS Code ou Jupyter
 ipykernel==7.4.0
+# Graphiques interactifs des notebooks d'exploration (valeur exacte au survol)
+plotly==7.2.0
+# Décomposition des séries (seasonal_decompose) et modèles statistiques ; installe aussi scipy (tests statistiques)
+statsmodels==0.15.0
+# Nécessaire à plotly pour afficher ses graphiques dans un notebook
+nbformat==5.11.1
