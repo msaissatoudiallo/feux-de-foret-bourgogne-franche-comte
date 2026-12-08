@@ -93,6 +93,7 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Décision :** **approximer**. La zone d'étude est la commune ; le nombre de feux de chaque commune est rapporté à sa surface de forêt (BD Forêt V2 croisée avec les contours des communes d'Admin Express).
 - **Raison :** c'est le grain le plus fin disponible dans la BDIFF, et Admin Express permet de relier les deux sources.
 - **Ce que la décision coûte :** une grande commune peut regrouper des feux éloignés ; la forêt est dans son état de 2017 ; avec 120 feux, beaucoup de communes n'en ont qu'un seul.
+- **Mise à jour (2026-12-05) :** la forêt est en réalité dans son état de **2014** (photos aériennes de 2014) ; 2017 est l'année de diffusion de l'édition de la BD Forêt V2 (métadonnées de l'archive, profil #120, ticket #171).
 - **Auteurs :** Jane (Q1), Audrey (Q3), décision du groupe.
 - **Ticket :** #52
 
@@ -373,3 +374,75 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Ce que la décision coûte :** l'été 2026 n'est pas dans la tendance ni dans le « dernier été » du tableau de bord, alors que la commande porte sur la saison 2027. Il faut le dire au SDIS : ce manque vient de Copernicus, pas d'un choix de l'équipe. La période 1997-2026 de D021 est remplacée par 1996-2025 pour l'indicateur 2 seulement. La spec (H9) et la fiche indicateur de G11 doivent être mises à jour. Si Copernicus publie septembre 2026 en version consolidée avant le rendu, on pourra revenir à 1997-2026 : il suffira de relancer le chargement de 2026 (`--force`).
 - **Auteurs :** proposée par Audrey (équipe Modélisation), validée par Aissatou et Melvyn (fiche indicateur de G11).
 - **Ticket :** #114
+
+---
+
+## D026 – Les feux dont la commune est introuvable gardent leur département
+
+- **Date :** 2026-12-03
+- **Contexte :** en construisant la couche silver (#174), 207 feux de métropole sur 2015-2025 (487 sur 2006-2025) ont dans la BDIFF un code de commune absent de l'édition 2026 d'Admin Express ; 93 (sur 2015-2025) se retrouvent par `passage_commune` (D023, édition 2017), 114 restent introuvables (#168). Ces 114 feux portent **58 codes de commune distincts** (281 feux et 110 codes distincts sur 2006-2025). Recherche de la cause : ces codes n'existent **ni** dans l'édition 2026, **ni** dans l'édition 2017 d'Admin Express — ce qui va avec une commune fusionnée **avant** 2017, première édition d'Admin Express COG (limite déjà notée dans le profil qualité d'Admin Express, #119), puisque la table de passage, construite entre 2017 et 2026, ne peut pas couvrir une fusion antérieure. **Cause la plus probable, à confirmer** : ce n'est pas une preuve, un code pourrait aussi être mal saisi dans la BDIFF ; aucune source du périmètre retenu (D020) ne donne l'historique des communes d'avant 2017. Un seul département concentre une bonne partie des cas : la Lozère porte 17 des 58 codes (60 des 114 feux sur 2015-2025 ; 21 codes et 110 feux sur 2006-2025) — un peu plus de la moitié des feux, pas la quasi-totalité des codes. Aucun de ces feux n'est en Côte-d'Or.
+- **Décision :** **approximer**. Le feu est gardé, mais `fait_feu.code_insee` reste vide (`NULL`) : il compte dans les indicateurs par département qui utilisent les feux (R3, R4, R5, via `code_departement`, toujours renseigné depuis la BDIFF), mais pas dans ceux par commune (R1, H1, H8, qui filtrent sur `code_insee`). R6 (H9) ne compte pas de feux : il n'est pas concerné. `src/schema_silver.sql` retire la contrainte NOT NULL de `code_insee` (elle garde sa clé étrangère vers `dim_commune`, qui autorise les valeurs vides).
+- **Raison :** supprimer ces feux fausserait les indicateurs par département (surtout en dehors de la Côte-d'Or) ; leur inventer une commune serait faux ; retrouver leur commune d'avant 2017 demanderait une source hors du périmètre retenu (D020). Le compromis garde le feu là où sa donnée est fiable (le département), et l'écarte seulement là où elle ne l'est pas (la commune).
+- **Ce que la décision coûte :** `fait_feu.code_insee` peut être vide : toute requête sur la commune doit filtrer `code_insee IS NOT NULL` ou accepter ce vide (comme les clés étrangères nulles le permettent déjà). Aucun effet sur la Côte-d'Or (0 feu concerné) ni sur les indicateurs de la commande.
+- **Auteurs :** proposée par Audrey (équipe Modélisation) ; relecture Melvyn et Aissatou (#191).
+- **Ticket :** #168
+
+---
+
+## D027 – La définition de la forêt (H1, G10) exclut les peupleraies
+
+- **Date :** 2026-12-07
+- **Contexte :** le profil qualité de la BD Forêt V2 (#120) relève que `TFV_G11` compte les **peupleraies** à part, ni « forêt fermée » ni « forêt ouverte ». À la lettre, les fiches H1 et G10 ne retiennent que les 8 libellés « Forêt fermée … » et « Forêt ouverte … » : les peupleraies en sont donc exclues, sauf décision contraire de l'équipe Modélisation. En Côte-d'Or : 759 zones, 2 645 ha (0,8 % de la forêt).
+- **Décision :** les peupleraies sont **exclues** de la définition de la forêt utilisée par `dim_commune.surface_foret_km2` (et donc par H1 et H8). Le chargement de la couche silver (`src/construire_silver.py`, #174) ne garde que les 8 libellés `TFV_G11` de forêt fermée et ouverte avant de calculer la surface de forêt de chaque commune.
+- **Raison :** suivre la lettre des fiches, écrites avant que le profil qualité ne précise ce cas particulier ; l'effet est faible (0,8 % de la forêt de Côte-d'Or), donc le choix ne change pas la conclusion des indicateurs.
+- **Ce que la décision coûte :** une commune à peupleraies (culture de bois, souvent en bord de rivière) compte un peu moins de forêt qu'avec la définition large. Vérifié : la surface de forêt des 698 communes (3 377,6 km²) correspond à la mesure du profil qualité sans les peupleraies.
+- **Auteurs :** proposée par Jane (profil qualité, #120), appliquée par Audrey (équipe Modélisation, #174).
+- **Ticket :** #120
+
+---
+
+## D028 – Les doubles saisies possibles de la BDIFF sont marquées, pas retirées
+
+- **Date :** 2026-12-07
+- **Contexte :** le profil qualité de la BDIFF (#42) relève 75 groupes de feux à la même commune et à la même minute, dont toutes les colonnes sont identiques sauf le numéro (1 054 feux au total dans le groupe le plus large de complétude, 155 feux dans ces 75 groupes précis ; 2 feux en région, 0 en Côte-d'Or). Le schéma n'avait pas de colonne pour les repérer, et les tests de la couche silver (#175) ont signalé ce point en attente de décision.
+- **Décision :** une colonne `fait_feu.doublon_possible` (booléen) marque ces feux, calculée avec la même règle que le profil qualité. Les feux ne sont **pas retirés** : ils restent dans `fait_feu`, comme toute la donnée brute (D005).
+- **Raison :** on ne sait pas si ce sont deux feux réels partis à la même minute dans la même commune, ou une double saisie : les retirer risquerait de perdre un vrai feu, les garder sans les marquer empêcherait de tester l'effet sur les indicateurs. La colonne laisse chaque indicateur choisir, au cas par cas, de les compter ou non.
+- **Ce que la décision coûte :** aucun effet sur la Côte-d'Or (0 feu concerné). Pour la région ou la France, un indicateur qui compte les feux sans regarder cette colonne peut compter deux fois un même feu saisi deux fois ; à vérifier dans les fiches indicateur si un KPI porte sur la région ou la France.
+- **Auteurs :** proposée par Audrey (équipe Modélisation), à la demande du profil qualité de Melvyn (#42) et des tests de Melvyn (#175).
+- **Ticket :** #175
+
+---
+
+## D029 – Les mailles de l'IFM hors de France métropolitaine sont gardées
+
+- **Date :** 2026-12-07
+- **Contexte :** la zone « France » de Copernicus EWDS (#114) est un rectangle qui déborde des frontières, et couvre donc des mailles de pays voisins (Espagne, Italie, Suisse, Allemagne, Belgique, Royaume-Uni) et de la mer. L'IFM y est calculé normalement (ce n'est pas une valeur absente, contrairement aux mailles en mer). `dim_maille` et `fait_ifm_jour` les gardent toutes depuis le début (schéma v0, #41 ; chargement, #174), mais ce choix n'avait jamais été écrit comme décision : les tests de la couche silver (#175) l'ont relevé comme point à trancher.
+- **Décision :** les mailles hors de France métropolitaine sont **gardées** dans `dim_maille` et `fait_ifm_jour`, avec `code_departement` vide (`NULL`). Rien ne change dans le chargement : cette décision documente un choix déjà en place.
+- **Raison :** les écarter demanderait un filtre de plus (par exemple sur le contour de la France), pour un gain nul : aucun indicateur ne lit l'IFM sans joindre `dim_maille` sur `code_departement`, donc une maille sans département n'est déjà comptée nulle part. Les garder évite aussi de perdre des lignes si un indicateur futur avait besoin d'une comparaison avec un pays voisin.
+- **Ce que la décision coûte :** `fait_ifm_jour` est plus volumineux que le strict nécessaire pour la France (9,8 millions de lignes contre environ 5,5 millions en ne gardant que les mailles françaises, #175). Sans effet sur un indicateur du tableau de bord, qui filtrent tous par département.
+- **Auteurs :** proposée par Audrey (équipe Modélisation), à la demande des tests de Melvyn (#175).
+- **Ticket :** #175
+
+---
+
+## D032 – La problématique est écrite après les hypothèses et les indicateurs
+
+- **Date :** 2026-12-08
+- **Contexte :** la démarche part normalement de la problématique, puis descend vers les objectifs SMART, les hypothèses et les indicateurs. Le groupe a travaillé dans l'autre sens : les hypothèses et leurs objectifs SMART (spec, partie 3), puis les indicateurs (fiche de cadrage et fiches indicateur) ont été écrits d'abord, sans problématique formulée. Le formateur a relevé cette étape sautée le 08/12/2026.
+- **Décision :** la problématique est écrite après coup dans le diagnostic du dossier KPI ([`kpi/diagnostic.md`](../kpi/diagnostic.md), partie 1), à partir des deux questions de la commande : P1, le moment (à partir de quel niveau d'indice déclencher le dispositif renforcé) ; P2, le lieu et la période (où et quand concentrer les moyens). Les hypothèses et les indicateurs ne sont pas réécrits : chacun est rangé sous P1 ou P2, pour vérifier qu'il y répond. Les objectifs SMART de la spec sont ensuite rattachés à P1 ou P2 et mis en accord avec leurs fiches (#188).
+- **Raison :** refaire les hypothèses et les indicateurs à trois jours du rendu (11/12) retarderait le reste du dossier KPI sans changer le fond : chaque hypothèse et chaque indicateur se range sans difficulté sous l'une des deux questions.
+- **Ce que la décision coûte :** la démarche n'a pas suivi l'ordre attendu (problématique, puis hypothèses) ; c'est dit dans le diagnostic plutôt que caché. Si un indicateur ne s'était rangé sous aucune des deux questions, il aurait fallu le justifier ou le retirer tard : ce n'est pas arrivé.
+- **Auteurs :** Aissatou, à partir d'une proposition d'Audrey, suite à la remarque du formateur.
+- **Ticket :** #229
+
+---
+
+## D033 – Le dossier KPI est rangé dans `kpi/`, le glossaire et le journal restent dans `docs/`
+
+- **Date :** 2026-12-08
+- **Contexte :** la consigne du dossier KPI demande un dossier `kpi/` à la racine du dépôt, et que chaque information n'y soit écrite qu'une seule fois. Une partie de ce qu'elle demande existait déjà ailleurs : les 8 fiches indicateur dans `docs/indicateurs/`, le glossaire et le journal des décisions dans `docs/`. Le groupe a demandé à la formatrice où les ranger (08/12/2026).
+- **Décision :** tout ce qui concerne les indicateurs, les KPI, le ROI et le classement des objectifs va dans `kpi/`. Les 8 fiches indicateur sont **déplacées** de `docs/indicateurs/` vers `kpi/indicateurs/` (avec `git mv`, sans changer leur contenu), et non recopiées. Le glossaire et le journal **restent dans `docs/`**, car ils servent à tout le projet ; le diagnostic ([`kpi/diagnostic.md`](../kpi/diagnostic.md)) fait un lien vers eux, sans `README` dans `kpi/`. Les décisions liées au dossier KPI continuent d'être écrites dans ce journal. Le `README` à la racine reste la porte d'entrée du dépôt et pointe vers `kpi/`.
+- **Raison :** c'est la réponse de la formatrice ; déplacer plutôt que recopier respecte la règle « chaque information s'écrit une seule fois » et garde l'historique de chaque fiche.
+- **Ce que la décision coûte :** les liens vers `docs/indicateurs/` ont été mis à jour (`README.md`, spec, fiche de cadrage) ; une ligne de la spec (partie 3) sera mise à jour avec les dates SMART (#188), pour éviter un conflit. Une branche qui modifiait une fiche dans l'ancien dossier devrait être reprise : aucune n'était ouverte au moment du déplacement.
+- **Auteurs :** Aissatou, d'après la réponse de la formatrice.
+- **Ticket :** #223

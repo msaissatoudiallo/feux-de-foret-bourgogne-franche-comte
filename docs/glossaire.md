@@ -1,8 +1,8 @@
 # Glossaire — Bourgogne-Franche-Comté
 
-Dernière mise à jour : 2026-11-23
+Dernière mise à jour : 2026-12-08
 
-Version 0. Les termes viennent des termes inconnus des quatre analyses de la commande (`docs/analyse/`), des termes rencontrés en ouvrant les sources (`docs/sources/`) et du cours sur les KPI (19/11/2026), puis du schéma de l'entrepôt (`docs/schema-entrepot.md`, ticket #146). Les entrées sont classées par ordre alphabétique. Un terme écarté est listé à la fin, avec la raison.
+Version 0. Les termes viennent des termes inconnus des quatre analyses de la commande (`docs/analyse/`), des termes rencontrés en ouvrant les sources (`docs/sources/`) et du cours sur les KPI (19/11/2026), puis du schéma de l'entrepôt (`docs/schema-entrepot.md`, ticket #146), puis des termes jugés difficiles par la critique RACER des fiches indicateur (critère Facile, ticket #214). Les entrées sont classées par ordre alphabétique. Un terme écarté est listé à la fin, avec la raison.
 
 Statuts : **validé** (définition confirmée par la documentation d'un producteur ou par une décision du groupe consignée dans le journal), **proposé** (définition du groupe, non encore confirmée), **à vérifier** (une information manque), **obsolète**.
 
@@ -41,6 +41,18 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Statut :** validé.
 - **Origine de la définition :** fiche data.gouv.fr d'Admin Express (Code officiel géographique de l'INSEE).
 - **Ajouté par :** Aissatou Diallo, Audrey, 2026-11-19
+
+## Commune à fort enjeu
+
+- **Définition :** commune de Côte-d'Or à la fois très boisée et habitée : au-dessus de la médiane des 698 communes pour la part de forêt **et** pour la population. Ce sont les communes où un feu menace le plus de personnes.
+- **Sources et colonnes :** Admin Express (`population`, contour de la commune) ; BD Forêt V2 (`TFV_G11`, 8 libellés retenus, D027) ; `dim_commune.part_foret` et `dim_commune.population` dans l'entrepôt.
+- **Divergences :** la population remplace la localisation des habitations (proxy, D011) ; le seuil peut être la médiane (valeur de départ) ou le quart des communes les plus boisées et les plus peuplées (paramètre de la fiche de l'indicateur 7).
+- **Règle retenue :** au-dessus de la médiane pour les deux critères (fiche de l'indicateur 7, G10) ; une commune égale à la médiane n'est pas comptée.
+- **Unité ou granularité :** une commune.
+- **Exemple :** Montbard (4 639 habitants, 76 % de forêt) est au-dessus des deux médianes de la Côte-d'Or (197 habitants, 31 % de forêt) : c'est une commune à fort enjeu.
+- **Statut :** proposé.
+- **Origine de la définition :** fiche de cadrage (indicateur 7) et fiche de l'indicateur 7 (G10).
+- **Ajouté par :** Jane, 2026-12-08
 
 ## Couches bronze, silver et gold
 
@@ -94,7 +106,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 
 - **Définition :** division administrative identifiée par un code INSEE à 2 caractères (`21` pour la Côte-d'Or) ; c'est aussi, en général, le territoire d'un SDIS.
 - **Sources et colonnes :** Météo des forêts (`num_dep`) ; Interventions SDIS (« Numéro ») ; Statistiques nationales des SDIS (annexes) ; Admin Express (`code_insee_du_departement`) ; SIM2 (`num_dep` dans la table `SHP_SIM_FRANCE`).
-- **Divergences :** le territoire d'un SDIS ne coïncide pas toujours avec le département (Paris et la petite couronne sont couverts par la BSPP, Marseille par le BMPM). L'écriture du code change selon les sources : `2A` et `2B` pour la Corse, mais `2a` et `2b` dans les Statistiques nationales des SDIS ; sans zéro devant dans le fichier 2025 de la Météo des forêts (`1` pour l'Ain).
+- **Divergences :** le territoire d'un SDIS ne coïncide pas toujours avec le département (Paris et la petite couronne sont couverts par la BSPP, Marseille par le BMPM). L'écriture du code change selon les sources : `2A` et `2B` pour la Corse, mais `2a` et `2b` dans les Statistiques nationales des SDIS ; sans zéro devant dans les fichiers 2024 et 2025 de la Météo des forêts (`1` pour l'Ain).
 - **Règle retenue :** code INSEE du département, écrit en texte sur 2 caractères (`01`, `21`, `2A`). À consigner dans le journal au moment du chargement.
 - **Unité ou granularité :** un département.
 - **Exemple :** `21` = Côte-d'Or.
@@ -203,7 +215,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Définition :** indice qui estime le danger météorologique de feu de forêt, en termes de probabilité d'éclosion, de vitesse de propagation et d'intensité du feu. Il est calculé au moment le plus défavorable de la journée à partir de la température, de l'humidité de l'air, de la vitesse du vent et des précipitations. C'est une valeur continue, sans unité.
 - **Sources et colonnes :** Copernicus EWDS (`fwinx`, « Fire weather index ») ; EFFIS (cartes du FWI).
 - **Divergences :** l'IFM n'est pas le niveau de la Météo des forêts : Météo-France le complète par l'état de sécheresse de la végétation (« Indice de danger intégré »). Les classes de danger de l'IFM diffèrent selon les versions d'EFFIS (voir D008).
-- **Règle retenue :** IFM de Copernicus EWDS sur 2012-2025, traduit avec les classes de danger de la page EFFIS en vigueur (D008).
+- **Règle retenue :** IFM de Copernicus EWDS sur 2015-2025 pour les questions qui croisent l'indice et les feux (D021), et sur les étés 1996-2025 pour l'indicateur 2 (D025), traduit avec les classes de danger de la page EFFIS en vigueur (D008).
 - **Unité ou granularité :** une maille de 0,25° et un jour.
 - **Exemple :** 4,8 sur la maille la plus proche de Dijon le 30/07/2025.
 - **Statut :** validé.
@@ -222,6 +234,18 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Origine de la définition :** cours du 19/11/2026 (KPI, indicateurs et critères RACER).
 - **Ajouté par :** Melvyn, 2026-11-19
 
+## Indice bas
+
+- **Définition :** jour où l'IFM est dans la classe « faible » d'EFFIS, c'est-à-dire inférieur à 11,2 : la météo ne rend pas un départ de feu probable. C'est la situation dont se plaint le SDIS : des feux partent quand l'indice est au plus bas.
+- **Sources et colonnes :** Copernicus EWDS (`fwinx`, IFM) ; `fait_ifm_jour.ifm` dans l'entrepôt, moyenne des mailles du département.
+- **Divergences :** deux seuils sont prévus : 11,2 (classe « faible » d'EFFIS, valeur de départ) et 21,3 (tout ce qui est sous la classe « élevé ») (paramètres de la fiche de l'indicateur 4). En niveaux de la Météo des forêts, un IFM inférieur à 11,2 correspond au vert dans presque tous les jours (contrôle de Melvyn, #213).
+- **Règle retenue :** IFM du jour inférieur à 11,2 (D008, fiche de cadrage, indicateur 4).
+- **Unité ou granularité :** un département et un jour.
+- **Exemple :** en mars, la Côte-d'Or est presque toujours à indice bas : 99,6 % des jours de mars sur 1996-2025 (87,4 % en avril), alors que c'est une saison de feux.
+- **Statut :** proposé.
+- **Origine de la définition :** classes de danger d'EFFIS (D008) ; fiche de cadrage.
+- **Ajouté par :** Jane, 2026-12-08
+
 ## Indice de danger intégré
 
 - **Définition :** indice calculé chaque jour par Météo-France à partir de l'IFM, complété par une analyse de l'état de sécheresse de la végétation. Il sert à établir le niveau de la Météo des forêts.
@@ -234,6 +258,30 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Origine de la définition :** PDF de présentation de la Météo des forêts (Météo-France).
 - **Ajouté par :** Aissatou Diallo, 2026-11-19
 
+## Intervalle de confiance
+
+- **Définition :** fourchette de valeurs autour d'un résultat, qui contient la vraie valeur avec une confiance de 95 %. Plus le nombre de cas est petit, plus la fourchette est large : elle dit si un écart entre deux taux peut venir du hasard.
+- **Sources et colonnes :** calculé à partir des résultats des indicateurs (pas une colonne d'une source).
+- **Divergences :** plusieurs méthodes existent ; celle de Wilson est retenue, car elle reste juste avec des petits nombres, fréquents en Côte-d'Or.
+- **Règle retenue :** intervalle à 95 %, méthode de Wilson ; deux taux ne sont dits différents que si leurs intervalles ne se recouvrent pas (fiches des indicateurs 3 et 6, spec).
+- **Unité ou granularité :** celle du résultat (une part, en %).
+- **Exemple :** 6 jours de feu couverts sur 20 donnent une part de 30 %, avec un intervalle de 15 % à 52 % : sur si peu de jours, la vraie part peut être deux fois plus faible ou plus forte.
+- **Statut :** proposé.
+- **Origine de la définition :** définition statistique usuelle ; usage dans les fiches des indicateurs 3 et 6.
+- **Ajouté par :** Jane, 2026-12-08
+
+## Jour de dispositif
+
+- **Définition :** jour où le SDIS active le dispositif renforcé, parce que l'indice atteint le seuil choisi. C'est le coût d'un seuil : plus le seuil est bas, plus il y a de jours de dispositif.
+- **Sources et colonnes :** calculé à partir de l'IFM (`fait_ifm_jour.ifm`, moyenne des mailles de Côte-d'Or).
+- **Divergences :** le coût réel d'une journée n'est pas connu ; il est demandé au SDIS 21 (D009). On compte donc en jours, pas en euros.
+- **Règle retenue :** nombre de jours par an où l'IFM de la Côte-d'Or atteint le seuil, sur l'année entière, car des feux partent au printemps (fiche de cadrage, indicateur 6). Le budget se compte en jours : un écart de moins d'1 jour de dispositif ne change aucune décision (D009, fiche de l'indicateur 2).
+- **Unité ou granularité :** un jour, en Côte-d'Or ; résumé en jours par an.
+- **Exemple :** au seuil de 21,3, la Côte-d'Or aurait compté 21 jours de dispositif en 2025, tous de juin à septembre.
+- **Statut :** proposé.
+- **Origine de la définition :** fiche de cadrage (indicateur 6) ; D009.
+- **Ajouté par :** Jane, 2026-12-08
+
 ## Jour de feu
 
 - **Définition :** jour où au moins un départ de feu a été enregistré dans la zone étudiée (commune, département ou région).
@@ -245,6 +293,18 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Statut :** proposé.
 - **Origine de la définition :** décision du groupe (matrice).
 - **Ajouté par :** Aissatou Diallo, Audrey, Jane, Melvyn, 2026-11-19
+
+## Jour de feu couvert
+
+- **Définition :** jour de feu où l'indice atteignait le seuil choisi ce jour-là : le dispositif renforcé aurait été actif. Un jour avec plusieurs feux compte pour un seul jour.
+- **Sources et colonnes :** BDIFF (date de première alerte, `fait_feu.date_alerte`) ; IFM de Copernicus EWDS (`fait_ifm_jour.ifm`, moyenne des mailles du département).
+- **Divergences :** la couverture est calculée sur la région, en départements-jours de feu, car la Côte-d'Or a trop peu de feux (D007, fiche de l'indicateur 6).
+- **Règle retenue :** part des jours de feu couverts = jours de feu où l'IFM atteint le seuil / tous les jours de feu (fiche de cadrage, indicateur 6 ; objectif d'au moins 70 %, D009).
+- **Unité ou granularité :** un département et un jour.
+- **Exemple :** en Côte-d'Or, au seuil de 21,3, le feu du 29/06/2025 (IFM 24,1) est couvert ; celui du 30/07/2025 (IFM 4,2) ne l'est pas.
+- **Statut :** proposé.
+- **Origine de la définition :** fiche de cadrage (indicateur 6).
+- **Ajouté par :** Jane, 2026-12-08
 
 ## KPI (indicateur clé)
 
@@ -323,7 +383,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Définition :** échelle à 4 niveaux de la Météo des forêts : faible (vert), modéré (jaune), élevé (orange), très élevé (rouge).
 - **Sources et colonnes :** Météo des forêts (`niveau_j1`, `niveau_j2`, valeurs de 1 à 4).
 - **Divergences :** l'IFM n'a pas de niveaux mais une valeur continue ; EFFIS le découpe en 6 classes (voir « Danger élevé » et D008). La commande parle aussi d'« indice » et de « seuil » pour désigner la même échelle.
-- **Règle retenue :** pour 2012-2023, niveau approché par les classes d'EFFIS (D008).
+- **Règle retenue :** pour 2015-2023, niveau approché par les classes d'EFFIS (D008).
 - **Unité ou granularité :** un département et un jour.
 - **Exemple :** niveau 1 en Côte-d'Or pour le 30/07/2025.
 - **Statut :** validé.
@@ -365,6 +425,18 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Statut :** proposé.
 - **Origine de la définition :** cours du 19/11/2026 (KPI, indicateurs et critères RACER).
 - **Ajouté par :** Melvyn, 2026-11-19
+
+## p-valeur
+
+- **Définition :** probabilité d'obtenir un résultat au moins aussi marqué que celui observé si, en réalité, il n'y avait aucun effet (seul le hasard jouerait). Plus elle est petite, moins le hasard suffit à expliquer le résultat.
+- **Sources et colonnes :** calculée par les tests statistiques des fiches (binomial, Fisher, Mann-Kendall, Mann-Whitney).
+- **Divergences :** une petite p-valeur ne dit pas que l'effet est grand ; c'est pourquoi chaque fiche donne aussi l'écart réel (en feux, en jours ou en communes).
+- **Règle retenue :** un résultat est retenu si la p-valeur est inférieure à 0,05 (seuil de 5 %), dans un test unilatéral quand l'hypothèse ne regarde qu'un sens.
+- **Unité ou granularité :** un nombre entre 0 et 1.
+- **Exemple :** indicateur 1 : 35 feux sur 118 hors juin-septembre, p = 0,144 : supérieur à 0,05, donc pas nettement au-dessus des 25 % attendus.
+- **Statut :** proposé.
+- **Origine de la définition :** définition statistique usuelle ; usage dans les fiches indicateur.
+- **Ajouté par :** Jane, 2026-12-08
 
 ## Saison des feux
 
@@ -437,6 +509,18 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Statut :** validé (D023).
 - **Origine de la définition :** schéma v0 ; Code officiel géographique de l'INSEE.
 - **Ajouté par :** Aissatou Diallo, 2026-11-23
+
+## Tendance
+
+- **Définition :** évolution moyenne d'une mesure au fil des années, dite en unités gagnées ou perdues par an (ou par décennie). Elle répond à « est-ce que ça augmente ? », et non à « est-ce que la dernière année était haute ? ».
+- **Sources et colonnes :** calculée sur les résultats d'un indicateur année par année (par exemple, les jours de danger élevé de chaque été).
+- **Divergences :** une moyenne des écarts serait tirée par un été exceptionnel (2003, 2019, 2020) ; la pente de Sen, une médiane, ne l'est presque pas.
+- **Règle retenue :** pente de Sen (médiane des pentes entre toutes les paires d'années), confirmée par le test de Mann-Kendall unilatéral au seuil de 5 % (fiche de l'indicateur 2).
+- **Unité ou granularité :** unités de la mesure par an.
+- **Exemple :** au seuil de 21,3, les jours de danger élevé en Côte-d'Or augmentent de 0,5 jour par été (5 jours par décennie) sur 1996-2025 (fiche de l'indicateur 2).
+- **Statut :** proposé.
+- **Origine de la définition :** fiche de l'indicateur 2 (G11, H9).
+- **Ajouté par :** Jane, 2026-12-08
 
 ## Territoire national
 

@@ -1,7 +1,7 @@
 # Fiche indicateur - indicateur 1 : part des feux hors juin-septembre
 
 - **Rédigée par :** Melvyn, le 2026-11-20
-- **Statut :** formule provisoire, à confirmer avec les données (couche gold)
+- **Statut :** calculé le 2026-12-06 (PR #193) : H4 non confirmée
 
 | Élément | Contenu |
 |---|---|
@@ -16,3 +16,4 @@
 | Proxys et biais | **Proxy** : la date de première alerte remplace la date de départ du feu, qui n'est dans aucune source. **Biais** : « juin à septembre » ne correspond pas exactement à la période de publication de la Météo des forêts (voir Paramètres) ; seuls les feux classés « forêt » sont comptés, pas les autres feux de végétation ; prudence du producteur sur les feux d'avant 2020 (fiche BDIFF). |
 | Robustesse | Une part ne dépend pas de la taille des feux. Une année très chargée pèse lourd (42 feux en 2020, sur 118) : on vérifie que la conclusion reste la même sans cette année, et on l'indique. Un feu sans date d'alerte est retiré, et le nombre de feux retirés est indiqué (aucun dans l'export de la Côte-d'Or). |
 | Décision éclairée | **Si l'hypothèse est confirmée** : le SDIS étend la surveillance au printemps, en particulier en mars et avril, en plus de la saison couverte par la Météo des forêts. **Sinon** : il concentre le dispositif renforcé sur juin à septembre. Le KPI secondaire reste affiché (environ 3 feux par an en mars-avril sur 2015-2025, soit 31 feux en 11 ans) : il permet au SDIS de décider d'une surveillance légère au printemps, dont le nombre de jours est à fixer avec lui (même logique que D009). |
+| RACER | **Pertinent** ✓ : dit si la surveillance doit dépasser la saison de la Météo des forêts. · **Accepté** ✓ avec réserve : le seuil de 25 % est un choix du groupe ; le KPI secondaire (31 feux en mars-avril sur 2015-2025, soit 2,8 par an) est donc affiché aussi, pour que le SDIS juge lui-même. · **Crédible** ✓ : test binomial unilatéral ; résultat : 35 feux sur 118 hors juin-septembre, soit 29,7 %, p = 0,144, donc pas nettement au-dessus de 25 %. · **Facile** ✓ : une part, avec son nombre de feux. · **Robuste** ✓ : sans 2020 (42 feux), 18 feux sur 76, soit 23,7 % : même conclusion. |
