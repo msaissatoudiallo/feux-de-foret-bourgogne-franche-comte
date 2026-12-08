@@ -484,3 +484,19 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Ce que la décision coûte :** les liens vers `docs/indicateurs/` ont été mis à jour (`README.md`, spec, fiche de cadrage) ; une ligne de la spec (partie 3) sera mise à jour avec les dates SMART (#188), pour éviter un conflit. Une branche qui modifiait une fiche dans l'ancien dossier devrait être reprise : aucune n'était ouverte au moment du déplacement.
 - **Auteurs :** Aissatou, d'après la réponse de la formatrice.
 - **Ticket :** #223
+
+---
+
+## D034 – L'historique retenu pour estimer le bruit des indicateurs
+
+- **Date :** 2026-12-08
+- **Contexte :** la consigne du dossier KPI (parties D et H) demande, pour chaque indicateur, le bruit (la variation habituelle d'une année à l'autre), l'historique retenu pour l'estimer et la raison de ce choix, et de consigner ce choix dans le journal. Chaque fiche indicateur l'a écrit dans sa ligne Bruit (#234, #237, #240) ; cette décision rassemble la règle commune.
+- **Décision :**
+  1. **Les indicateurs qui comptent des feux** (1, 3, 4, 5, 6, 7 et H7) : historique **2015-2025**, la règle commune des périodes (D021). Une année qui compte trop peu de feux ou de jours pour donner une part stable est écartée du calcul du bruit, avec le seuil écrit dans la fiche (moins de 20 feux, ou moins de 20 ou 30 départements-jours).
+  2. **L'indicateur 2**, qui n'utilise que l'IFM : les **30 étés 1996-2025** (D025), la durée d'une normale climatique.
+  3. **La tendance est vérifiée d'abord** (test de Mann-Kendall) : s'il y en a une, le bruit est l'écart de chaque année à la tendance (pente de Sen, indicateur 2) ; sinon, l'écart à la moyenne.
+  4. **Quand la Côte-d'Or a trop peu de feux** (0 à 42 par an), le bruit est mesuré dans la **région** (indicateurs 3 et H7, comme D007), ou déclaré **non estimable** en Côte-d'Or, avec la raison (indicateurs 1, 5 et 7) ; l'indicateur se lit alors sur les 11 années réunies, et l'alerte porte sur un nombre plus stable que la part (indicateurs 1 et 4).
+- **Raison :** les feux d'avant 2015 sont mal saisis (fiche BDIFF) ; une même période pour tous les indicateurs les rend comparables ; pour l'IFM, seul en cause pour l'indicateur 2, 30 étés couvrent les étés extrêmes (2003, 2019) sans être dominés par une série chaude récente.
+- **Ce que la décision coûte :** avec 11 années et peu de feux, le bruit de plusieurs indicateurs n'est pas estimable en Côte-d'Or : leur seuil d'alerte est fixé sur la région ou sur un nombre de feux, pas sur la valeur affichée au SDIS.
+- **Auteurs :** Jane, à partir des lignes Bruit des fiches indicateur (Melvyn, Audrey, Aissatou, Jane).
+- **Ticket :** #261

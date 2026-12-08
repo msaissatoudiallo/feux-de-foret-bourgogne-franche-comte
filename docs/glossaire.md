@@ -624,14 +624,14 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 
 - **Définition :** question à laquelle les données peuvent répondre, et dont la réponse change une décision. Le test : si la réponse est X, la direction fait A ; si elle est Y, elle fait B ; si A et B sont identiques, la question n'est pas utile.
 - **Sources et colonnes :** analyses de la commande (`docs/analyse/`) ; consigne du dossier KPI, partie B (« le n° de la question analytique (Q…) »).
-- **Divergences :** la consigne les numérote Q… ; le projet les a numérotées Q1 à Q4 par personne dans les analyses de la commande, puis G1 à G11 pour le groupe, puis R1 à R6 après leur réduction (D020).
-- **Règle retenue :** dans le dossier KPI, le numéro R1 à R6 tient lieu de Q… ; chaque objectif dit à quelle question R il répond.
+- **Divergences :** la consigne les numérote Q… ; le projet les a numérotées Q1 à Q4 par personne dans les analyses de la commande, puis G1 à G11 pour le groupe, puis R1 à R6 après leur réduction (D020), et enfin **Q1 à Q9** dans le dossier KPI : une question atomique par hypothèse, avec le même numéro (Q2 répond à H2), chacune venant d'une question R (`kpi/objectifs.md`, partie 1).
+- **Règle retenue :** dans le dossier KPI, les questions sont Q1 à Q9 (`kpi/objectifs.md`) ; chaque objectif dit à quelles questions Q il répond, et chaque Q dit de quelle question R elle vient.
 - **Unité ou granularité :** sans objet.
-- **Exemple :** R6 (ancienne G11) : « le nombre de jours de danger élevé augmente-t-il d'un été à l'autre ? » ; si oui, le SDIS prévoit plus de jours de dispositif au budget 2027 ; sinon, il se base sur la moyenne (fiche de l'indicateur 2).
-- **Utilisé dans :** analyses de la commande ; journal (D020) ; fiches indicateur (ligne Rattachement).
+- **Exemple :** Q9 (de R6, ancienne G11) : « sur 1996-2025, le nombre de jours d'été à IFM ≥ 21,3 (plutôt jaune) augmente-t-il en Côte-d'Or ? » ; si oui, le SDIS prévoit plus de jours de dispositif au budget 2027 ; sinon, il se base sur la moyenne (fiche de l'indicateur 2).
+- **Utilisé dans :** analyses de la commande ; journal (D020) ; objectifs du dossier KPI ; fiches indicateur (ligne Rattachement).
 - **Statut :** proposé.
 - **Origine de la définition :** modèle d'analyse de la commande (`docs/analyse/_modele-analyse-commande.md`).
-- **Ajouté par :** Jane, 2026-12-08
+- **Ajouté par :** Jane, 2026-12-08 ; mis à jour par Jane, 2026-12-08 (questions Q1 à Q9 des objectifs, #261)
 
 ## Risque résiduel
 
