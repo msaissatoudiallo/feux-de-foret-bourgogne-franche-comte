@@ -35,11 +35,11 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 ## Bruit
 
 - **Définition :** variation habituelle d'un indicateur d'une année à l'autre, qui ne veut rien dire en elle-même. Une variation qui est déjà arrivée dans l'historique est « dans le bruit » ; une variation jamais vue est « au-delà du bruit » et demande une explication.
-- **Sources et colonnes :** calculé sur l'historique d'un indicateur (par exemple, les jours de danger élevé de chaque été, couche silver).
+- **Sources et colonnes :** calculé sur l'historique d'un indicateur (par exemple, les jours à IFM 21,3 ou plus (plutôt jaune) de chaque été, couche silver).
 - **Divergences :** s'il y a une tendance, mesurer le bruit autour de la moyenne compte la tendance comme du bruit et le surestime.
 - **Règle retenue :** vérifier d'abord s'il y a une tendance ; s'il y en a une, mesurer le bruit comme l'écart de chaque année à la tendance. L'historique retenu et la raison de ce choix sont écrits dans la fiche (ligne Bruit). Si l'historique est trop court, on écrit « non estimable », avec la raison.
 - **Unité ou granularité :** celle de l'indicateur, par année.
-- **Exemple :** au seuil de 21,3, un été s'écarte en général de 5 jours de la tendance, au plus de +46 jours (2019), sur les 30 étés 1996-2025 (fiche de l'indicateur 2).
+- **Exemple :** au seuil IFM 21,3 (plutôt jaune), un été s'écarte en général de 5 jours de la tendance, au plus de +46 jours (2019), sur les 30 étés 1996-2025 (fiche de l'indicateur 2).
 - **Utilisé dans :** fiches indicateur (ligne Bruit) ; journal des décisions (historique retenu).
 - **Statut :** proposé.
 - **Origine de la définition :** cours de KPI, séance 3 ; consigne du dossier KPI, partie D.
@@ -122,13 +122,13 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 
 - **Définition :** niveau de danger de feu où les conditions météorologiques et l'état de la végétation rendent un départ et une propagation de feu probables. Dans la Météo des forêts, c'est le niveau 3 (orange) sur 4.
 - **Sources et colonnes :** Météo des forêts (`niveau_j1` = 3) ; classes de danger d'EFFIS pour l'IFM (« High » : 21,3 à 38,0) ; guide de Copernicus EWDS (IFM supérieur à 30).
-- **Divergences :** trois définitions chiffrées : niveau 3 de la Météo des forêts, IFM de 21,3 à 38,0 pour EFFIS, IFM supérieur à 30 pour le guide de Copernicus EWDS. On ne sait pas quel niveau les chefs de centre désignent quand ils disent que l'indice « annonce un danger élevé ». Une quatrième vient de Météo-France : un IFM supérieur à 20 pour compter les jours propices aux feux (rapport du Sénat n° 856 de 2022, p. 33, voir l'étude externe), proche de notre 21,3. Le contrôle sur la Côte-d'Or en 2026 montre que l'IFM de 21,3 correspond plutôt au **jaune** de la Météo des forêts, et celui de 30 se rapproche de l'**orange** (fiche de l'indicateur 2 ; décision D031 en cours, #220).
-- **Règle retenue :** classe « élevé » d'EFFIS (IFM à partir de 21,3), vérifiée avec la Météo des forêts sur 2024-2026 (D008).
+- **Divergences :** trois définitions chiffrées : niveau 3 de la Météo des forêts, IFM de 21,3 à 38,0 pour EFFIS, IFM supérieur à 30 pour le guide de Copernicus EWDS. On ne sait pas quel niveau les chefs de centre désignent quand ils disent que l'indice « annonce un danger élevé ». Une quatrième vient de Météo-France : un IFM supérieur à 20 pour compter les jours propices aux feux (rapport du Sénat n° 856 de 2022, p. 33, voir l'étude externe), proche de notre 21,3. Le contrôle sur tous les jours publiés de la Météo des forêts (4 juin 2024 au 31 août 2026, 93 départements) montre que la classe « élevé » d'EFFIS commence à un jour **jaune**, pas orange : seuls **4 %** des jours à IFM de 21,3 à 30 sont orange (2 % en Côte-d'Or), 21 % de ceux de 30 à 38, et l'orange ne devient majoritaire qu'à partir de **38** (66 % ; 78 % en Côte-d'Or) (D031).
+- **Règle retenue :** les classes d'EFFIS restent la référence de calcul (IFM à partir de 21,3, D008), mais un seuil s'écrit **par sa valeur d'IFM et sa couleur** la plus fréquente de la Météo des forêts : « IFM 21,3 (plutôt jaune) », « IFM 30 (jaune, parfois orange) », « IFM 38 (plutôt orange) ». On n'écrit **jamais** « danger élevé » ou « élevé » seul pour 21,3 : le SDIS raisonne en couleurs et comprendrait « orange » (D031). « Danger élevé » ne désigne que le niveau 3 (orange) de la Météo des forêts.
 - **Unité ou granularité :** un département et un jour (Météo des forêts) ; une maille et un jour (IFM).
 - **Exemple :** 16 jours au niveau 3 en Côte-d'Or en 2026 (fiche Météo des forêts).
 - **Statut :** à vérifier (sens exact pour les chefs de centre).
 - **Origine de la définition :** PDF de présentation de la Météo des forêts (Météo-France) ; page « Fire danger forecast » d'EFFIS.
-- **Ajouté par :** Aissatou Diallo, Audrey, 2026-11-17 ; mis à jour par Jane, 2026-12-08 (seuil de Météo-France et contrôle, #242)
+- **Ajouté par :** Aissatou Diallo, Audrey, 2026-11-17 ; mis à jour par Jane, 2026-12-08 (seuil de Météo-France et correspondance avec les couleurs, D031, #242)
 
 ## Délai d'intervention
 
@@ -173,7 +173,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** aucune.
 - **Règle retenue :** chaque fiche dit par qui, comment et avec quel effet l'indicateur peut être détourné, et lui associe un garde-fou.
 - **Unité ou granularité :** sans objet.
-- **Exemple :** choisir après coup le seuil d'IFM de 21,3 plutôt que 30 fait passer la tendance pour 2027 de 2,2 à 16,8 jours de danger élevé, soit environ 15 jours de dispositif en plus au budget (fiche de l'indicateur 2).
+- **Exemple :** choisir après coup le seuil IFM 21,3 (plutôt jaune) plutôt que IFM 30 (jaune, parfois orange) fait passer la tendance pour 2027 de 2,2 à 16,8 jours au-dessus du seuil, soit environ 15 jours de dispositif en plus au budget (fiche de l'indicateur 2).
 - **Utilisé dans :** fiches indicateur (ligne Détournement).
 - **Statut :** proposé.
 - **Origine de la définition :** cours de KPI, séance 2 ; consigne du dossier KPI, partie C.
@@ -394,7 +394,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** le coût réel d'une journée n'est pas connu ; il est demandé au SDIS 21 (D009). On compte donc en jours, pas en euros.
 - **Règle retenue :** nombre de jours par an où l'IFM de la Côte-d'Or atteint le seuil, sur l'année entière, car des feux partent au printemps (fiche de cadrage, indicateur 6). Le budget se compte en jours : un écart de moins d'1 jour de dispositif ne change aucune décision (D009, fiche de l'indicateur 2).
 - **Unité ou granularité :** un jour, en Côte-d'Or ; résumé en jours par an.
-- **Exemple :** au seuil de 21,3, la Côte-d'Or aurait compté 21 jours de dispositif en 2025, tous de juin à septembre.
+- **Exemple :** au seuil IFM 21,3 (plutôt jaune), la Côte-d'Or aurait compté 21 jours de dispositif en 2025, tous de juin à septembre.
 - **Statut :** proposé.
 - **Origine de la définition :** fiche de cadrage (indicateur 6) ; D009.
 - **Ajouté par :** Jane, 2026-12-08
@@ -418,7 +418,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** la couverture est calculée sur la région, en départements-jours de feu, car la Côte-d'Or a trop peu de feux (D007, fiche de l'indicateur 6).
 - **Règle retenue :** part des jours de feu couverts = jours de feu où l'IFM atteint le seuil / tous les jours de feu (fiche de cadrage, indicateur 6 ; objectif d'au moins 70 %, D009).
 - **Unité ou granularité :** un département et un jour.
-- **Exemple :** en Côte-d'Or, au seuil de 21,3, le feu du 29/06/2025 (IFM 24,1) est couvert ; celui du 30/07/2025 (IFM 4,2) ne l'est pas.
+- **Exemple :** en Côte-d'Or, au seuil IFM 21,3 (plutôt jaune), le feu du 29/06/2025 (IFM 24,1) est couvert ; celui du 30/07/2025 (IFM 4,2) ne l'est pas.
 - **Statut :** proposé.
 - **Origine de la définition :** fiche de cadrage (indicateur 6).
 - **Ajouté par :** Jane, 2026-12-08
@@ -551,7 +551,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** aucune.
 - **Règle retenue :** chaque hypothèse et chaque indicateur est rattaché à P1 ou à P2 (tableau du diagnostic, spec).
 - **Unité ou granularité :** sans objet.
-- **Exemple :** l'indicateur 2 (jours de danger élevé) répond à P1 ; l'indicateur 5 (feux par 100 km² de forêt) répond à P2.
+- **Exemple :** l'indicateur 2 (jours à IFM 21,3 ou plus, plutôt jaune, d'un été à l'autre) répond à P1 ; l'indicateur 5 (feux par 100 km² de forêt) répond à P2.
 - **Utilisé dans :** diagnostic ; spec ; étude externe.
 - **Statut :** proposé.
 - **Origine de la définition :** diagnostic (Aissatou, #224).
@@ -564,7 +564,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** aucune.
 - **Règle retenue :** chaque paramètre est testé sur plusieurs valeurs, et l'effet de chaque choix est noté dans la fiche indicateur.
 - **Unité ou granularité :** selon le paramètre.
-- **Exemple :** le seuil d'IFM qui définit un jour de danger élevé : 21,3 pour EFFIS ou 30 pour le guide de Copernicus EWDS (D008).
+- **Exemple :** le seuil d'IFM retenu pour un indicateur : IFM 21,3 (plutôt jaune, classe « élevé » d'EFFIS) ou IFM 30 (jaune, parfois orange, guide de Copernicus EWDS) (D008, D031).
 - **Statut :** proposé.
 - **Origine de la définition :** cours du 19/11/2026 (KPI, indicateurs et critères RACER).
 - **Ajouté par :** Melvyn, 2026-11-19
@@ -576,7 +576,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** une droite des moindres carrés serait tirée par une année exceptionnelle ; la pente de Sen, une médiane, ne l'est presque pas.
 - **Règle retenue :** pente de Sen, confirmée par le test de Mann-Kendall unilatéral au seuil de 5 % (voir « Tendance »).
 - **Unité ou granularité :** unités de la mesure par an.
-- **Exemple :** +0,5 jour de danger élevé par été en Côte-d'Or sur 1996-2025, au seuil de 21,3 (fiche de l'indicateur 2).
+- **Exemple :** +0,5 jour à IFM 21,3 ou plus (plutôt jaune) par été en Côte-d'Or sur 1996-2025 (fiche de l'indicateur 2).
 - **Utilisé dans :** fiche de l'indicateur 2 (Calcul, Bruit, Seuil d'alerte).
 - **Statut :** proposé.
 - **Origine de la définition :** méthode statistique usuelle (Sen, 1968).
@@ -613,7 +613,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Définition :** mesure indirecte, utilisée quand ce qu'on veut mesurer n'est dans aucune colonne ou ne se mesure pas directement. Chaque proxy a ses propres biais, à documenter.
 - **Sources et colonnes :** selon le proxy.
 - **Divergences :** les décisions « approximer » du journal (D006 à D012) reposent souvent sur un proxy.
-- **Règle retenue :** chaque proxy est signalé, avec ses biais, dans la fiche indicateur, en disant le **sens** de chaque biais : surestimation ou sous-estimation de ce qu'on veut mesurer (consigne du dossier KPI, partie C). Par exemple, au seuil de 21,3, l'IFM compte plus de jours de danger élevé que le niveau orange de la Météo des forêts (fiche de l'indicateur 2).
+- **Règle retenue :** chaque proxy est signalé, avec ses biais, dans la fiche indicateur, en disant le **sens** de chaque biais : surestimation ou sous-estimation de ce qu'on veut mesurer (consigne du dossier KPI, partie C). Par exemple, l'IFM 21,3 (plutôt jaune) compte bien plus de jours que le niveau orange de la Météo des forêts : il surestime les jours orange (D031) (fiche de l'indicateur 2).
 - **Unité ou granularité :** selon le proxy.
 - **Exemple :** la population de chaque commune (Admin Express) pour approcher les enjeux menacés par un feu (D011).
 - **Statut :** proposé.
@@ -702,7 +702,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** trois sens possibles dans le projet : (1) le seuil d'alerte du cours de KPI, retenu ici ; (2) le **seuil de déclenchement** du dispositif renforcé, niveau de l'indice que cherche P1 (voir « Seuil actuel ») ; (3) l'ancien « Seuil d'alerte » des fiches, devenu **critère de confirmation** (#237).
 - **Règle retenue :** « seuil d'alerte » au sens du cours seulement ; « seuil de déclenchement » pour le niveau d'indice du dispositif ; « critère de confirmation » pour le test de l'hypothèse.
 - **Unité ou granularité :** celle de l'indicateur.
-- **Exemple :** un été avec au moins 63 jours de danger élevé (seuil de 21,3) dépasserait la tendance de plus que l'écart le plus fort des 30 derniers étés (+46 jours en 2019) : le SDIS revoit alors le nombre de jours de dispositif (fiche de l'indicateur 2).
+- **Exemple :** un été avec au moins 63 jours à IFM 21,3 ou plus (plutôt jaune) dépasserait la tendance de plus que l'écart le plus fort des 30 derniers étés (+46 jours en 2019) : le SDIS revoit alors le nombre de jours de dispositif (fiche de l'indicateur 2).
 - **Utilisé dans :** fiches indicateur (ligne Seuil d'alerte).
 - **Statut :** proposé.
 - **Origine de la définition :** cours de KPI, séance 3 ; consigne du dossier KPI, partie D.
@@ -715,7 +715,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** s'il y a une tendance, la moyenne des années passées sous-estime la valeur attendue ; la référence est alors la valeur de la tendance pour l'année.
 - **Règle retenue :** ligne « Référence » de chaque fiche, avec la saison et la date du choix.
 - **Unité ou granularité :** celle de l'indicateur.
-- **Exemple :** pour l'indicateur 2, l'été 2025 (21 jours de danger élevé) est comparé à la moyenne des étés de juin à septembre 1996-2025 (13,2 jours), et non à une année entière.
+- **Exemple :** pour l'indicateur 2, l'été 2025 (21 jours à IFM 21,3 ou plus, plutôt jaune) est comparé à la moyenne des étés de juin à septembre 1996-2025 (13,2 jours), et non à une année entière.
 - **Utilisé dans :** fiches indicateur (ligne Référence) ; plan d'attribution ; dossier de ROI.
 - **Statut :** proposé.
 - **Origine de la définition :** cours de KPI, séance 3 ; consigne du dossier KPI, partie D.
@@ -760,11 +760,11 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 ## Tendance
 
 - **Définition :** évolution moyenne d'une mesure au fil des années, dite en unités gagnées ou perdues par an (ou par décennie). Elle répond à « est-ce que ça augmente ? », et non à « est-ce que la dernière année était haute ? ».
-- **Sources et colonnes :** calculée sur les résultats d'un indicateur année par année (par exemple, les jours de danger élevé de chaque été).
+- **Sources et colonnes :** calculée sur les résultats d'un indicateur année par année (par exemple, les jours à IFM 21,3 ou plus (plutôt jaune) de chaque été).
 - **Divergences :** une moyenne des écarts serait tirée par un été exceptionnel (2003, 2019, 2020) ; la pente de Sen, une médiane, ne l'est presque pas.
 - **Règle retenue :** pente de Sen (médiane des pentes entre toutes les paires d'années), confirmée par le test de Mann-Kendall unilatéral au seuil de 5 % (fiche de l'indicateur 2).
 - **Unité ou granularité :** unités de la mesure par an.
-- **Exemple :** au seuil de 21,3, les jours de danger élevé en Côte-d'Or augmentent de 0,5 jour par été (5 jours par décennie) sur 1996-2025 (fiche de l'indicateur 2).
+- **Exemple :** au seuil IFM 21,3 (plutôt jaune), les jours au-dessus du seuil en Côte-d'Or augmentent de 0,5 jour par été (5 jours par décennie) sur 1996-2025 (fiche de l'indicateur 2).
 - **Statut :** proposé.
 - **Origine de la définition :** fiche de l'indicateur 2 (G11, H9).
 - **Ajouté par :** Jane, 2026-12-08
