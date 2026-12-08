@@ -406,15 +406,16 @@ Toutes les stations sont en Côte-d'Or : ces mesures ne servent qu'à la Côte-d
 #### A1 : comment se répartit la population des 698 communes ?
 
 - **Pourquoi :** l'indicateur 7 (G10) coupe les communes à la médiane de la population.
-- **Calcul :** statistiques de `population` (Côte-d'Or) ; histogramme en échelle logarithmique.
+- **Calcul :** statistiques de `population` (Côte-d'Or) ; nombre de communes par classe de taille (moins de 100, 100 à 199, 200 à 499, 500 à 999, 1 000 à 4 999, 5 000 habitants et plus).
 - **Résultat :** 540 100 habitants ; médiane 197, moyenne 774 ; 356 communes de moins de 200 habitants ; Dijon 161 830 ; aucune commune sans habitant en Côte-d'Or. Surface médiane 10,3 km², totale 8 788 km².
-- **Décision :** répartition très asymétrique : la **médiane** décrit la commune typique et coupe les communes en deux moitiés, comme le demande le test de Fisher (G10) ; graphiques de population en échelle logarithmique.
+- **Décision :** répartition très asymétrique : la **médiane** décrit la commune typique et coupe les communes en deux moitiés, comme le demande le test de Fisher (G10) ; la population se montre par classes de taille, sinon Dijon écrase toutes les autres communes.
 - **Code :** notebook Admin Express.
 
 ### 4.6 BD Forêt V2 (colonnes de forêt de `dim_commune`)
 
 #### F1 : comment se répartit la forêt ?
 
+- **Pourquoi :** l'indicateur 5 (H1) rapporte les feux aux km² de forêt et ne garde que les communes ayant au moins 1 km² de forêt : il faut savoir combien de communes ce seuil écarte.
 - **Calcul :** somme de `surface_foret_km2`, médiane de `part_foret`, communes avec au moins 1 km² de forêt (seuil de H1).
 - **Résultat :** 3 377,6 km² (38 % du département) ; part médiane 31 % ; 566 communes sur 698 au-dessus de 1 km².
 - **Décision :** le seuil de H1 est peu sélectif ; attention aux communes avec peu de forêt et un feu (taux par km² très élevé sur un petit nombre).
@@ -422,7 +423,8 @@ Toutes les stations sont en Côte-d'Or : ces mesures ne servent qu'à la Côte-d
 
 #### F2 : la forêt et les habitants sont-ils aux mêmes endroits ? (R1, G10)
 
-- **Calcul :** communes rangées par part de forêt (0-10 %, 10-25 %, 25-50 %, 50 % et plus) avec leur forêt et leurs habitants ; nombre de communes au-dessus des deux médianes (part de forêt et population), comparé aux 175 attendues (25 % de 698) si les deux étaient indépendantes.
+- **Pourquoi :** un feu fait plus de dégâts là où la forêt touche des habitants ; l'indicateur 7 (G10) compte les communes à la fois très boisées et habitées.
+- **Calcul :** communes rangées par part de forêt (0-10 %, 10-25 %, 25-50 %, 50 % et plus) avec leur forêt et leurs habitants ; nombre de communes au-dessus des deux médianes (part de forêt et population), comparé aux 175 attendues (25 % de 698) si les deux étaient indépendantes ; nuage de points avec les deux médianes tracées.
 - **Résultat :** les 173 communes boisées à plus de 50 % ont 53 % de la forêt et 11 % des habitants ; les 89 boisées à moins de 10 % ont 45 % des habitants. **157 communes** au-dessus des deux médianes, contre 175 attendues.
 - **Décision :** forêt et habitants plutôt séparés, avec un écart au hasard faible : le test de Fisher de G10 dira s'il est réel. Le croisement avec les lieux des feux se fera à la section 7.
 - **Code :** notebook BD Forêt, étape 2.
