@@ -19,6 +19,7 @@ Projet de modélisation et pipeline de données (UE01 – Stratégie business da
 | Le calcul de chaque indicateur | Fiches indicateur : `kpi/indicateurs/` |
 | La qualité de chaque source et les règles de nettoyage | Profils qualité : `docs/qualite/` |
 | Les tables de l'entrepôt | [Schéma de l'entrepôt](docs/schema-entrepot.md) |
+| Le chemin de chaque donnée, de la source au tableau de bord, et les tables lues par chaque indicateur | [Catalogue des données](docs/catalogue.md) |
 | Le code (chargement, couche silver, profils qualité) | `src/`, et la partie « Charger les données » ci-dessous |
 | Les graphiques du tableau de bord | `dataviz/` |
 
