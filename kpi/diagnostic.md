@@ -22,13 +22,13 @@ Chaque hypothèse de la spec et chaque indicateur répond à l'une des deux :
 | P1, le moment | H2 : plus l'indice est élevé, plus il y a de feux | 3 : taux de jours avec au moins un feu, par classe d'indice |
 | P1 | H3 : l'indice déclenche souvent pour rien | 6 : part des jours de feu couverts et jours de dispositif par an, pour chaque seuil |
 | P1 | H5 : des feux partent par temps chaud et sec, même quand l'indice est bas | 4 : part des feux partis par indice bas |
-| P1 | H9 : les jours de danger élevé augmentent d'un été à l'autre | 2 : jours de danger élevé du dernier été |
+| P1 | H9 : les jours à IFM ≥ 21,3 (plutôt jaune) augmentent d'un été à l'autre | 2 : jours à IFM ≥ 21,3 (plutôt jaune) du dernier été |
 | P2, le lieu et la période | H1 : les feux se concentrent sur quelques secteurs boisés | 5 : feux par 100 km² de forêt |
 | P2 | H8 : les communes à la fois boisées et habitées sont peu nombreuses | 7 : part des communes à fort enjeu |
 | P2 | H4 : une part importante des feux a lieu hors juin-septembre | 1 : part des feux hors juin-septembre |
 | P2 | H7 (secondaire) : les feux partent surtout le week-end et les jours fériés | Fiche H7 : part des feux partis un week-end ou un jour férié |
 
-La problématique a été écrite **après** les hypothèses et les indicateurs : une étape sautée, relevée par le formateur le 08/12 et rattrapée ici (D032). Les hypothèses et les indicateurs n'ont pas changé : chacun se range sous P1 ou P2.
+La problématique a été écrite **après** les hypothèses et les indicateurs : une étape sautée, relevée par le formateur le 08/12 et rattrapée ici (D032). Les hypothèses et les indicateurs n'ont pas changé : chacun se range sous P1 ou P2. Les questions analytiques qui en découlent, et les objectifs du SDIS qu'elles servent, sont dans les [objectifs](objectifs.md) (partie B).
 
 ## 2. Les quatre niveaux
 
@@ -69,7 +69,7 @@ Elle porte sur **P1**, la décision centrale de la commande : le seuil de décle
 Résultats déjà connus, qui ne tranchent pas l'hypothèse mais l'entourent :
 - **H4 non confirmée** : 35 feux sur 118 hors juin-septembre (29,7 %, p = 0,144), pas nettement au-dessus de 25 % (fiche de l'indicateur 1) ;
 - **H7 non confirmée** : pas plus de feux le week-end ou les jours fériés que le hasard (fiche de H7) ;
-- **hausse confirmée** des jours de danger élevé sur les 30 étés 1996-2025, aux deux seuils (fiche de l'indicateur 2) ;
+- **hausse confirmée** des jours à IFM ≥ 21,3 (plutôt jaune) sur les 30 étés 1996-2025, aux deux seuils (fiche de l'indicateur 2) ;
 - en mars, l'IFM de la Côte-d'Or est presque toujours inférieur à 11,2 alors que c'est une saison de feux (fiche de l'indicateur 4) : un premier signe que l'indice ne voit pas tous les feux.
 
 ## 5. Les limites du diagnostic
