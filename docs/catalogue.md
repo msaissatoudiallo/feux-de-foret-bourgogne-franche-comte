@@ -59,7 +59,7 @@ Les colonnes sont celles de la couche silver. Les noms des colonnes des fichiers
 | Indicateur | Hypothèse | Tables et colonnes silver | Table gold prévue |
 |---|---|---|---|
 | [1 : part des feux hors juin-septembre](../kpi/indicateurs/fiche-kpi-h4.md) | H4 (P2) | `fait_feu` (`date_alerte`, `code_departement`, `doublon_possible`) ; `dim_date` (`est_ete`, `mois`) | Aucune (calcul direct) |
-| [2 : jours de danger élevé d'un été à l'autre](../kpi/indicateurs/fiche-kpi-g11.md) | H9 (P1) | `fait_ifm_jour` (`id_maille`, `date`, `ifm`) ; `dim_maille` (`code_departement`) ; `fait_mdf_jour` (`date`, `niveau`) pour le contrôle | `gold_ete_departement` |
+| [2 : jours à IFM 21,3 ou plus (plutôt jaune), d'un été à l'autre](../kpi/indicateurs/fiche-kpi-g11.md) | H9 (P1) | `fait_ifm_jour` (`id_maille`, `date`, `ifm`) ; `dim_maille` (`code_departement`) ; `fait_mdf_jour` (`date`, `niveau`) pour le contrôle | `gold_ete_departement` |
 | [3 : taux de jours avec un feu, par classe d'indice](../kpi/indicateurs/fiche-kpi-h2.md) | H2 (P1) | `fait_feu` (`date_alerte`, `code_departement`) ; `fait_ifm_jour` (`ifm`) ; `dim_maille` (`code_departement`) ; `dim_departement` (`est_bfc`) | `gold_departement_jour` |
 | [4 : part des feux partis par indice bas](../kpi/indicateurs/fiche-kpi-h5.md) | H5 (P1) | `fait_feu` (`date_alerte`, `code_departement`, `nature`) ; `fait_ifm_jour` (`ifm`) ; `dim_maille` ; `fait_meteo_jour` (`rr_mm`, `tx_c`, `q_rr`, `q_tx`) ; `dim_station` | `gold_departement_jour` |
 | [5 : feux pour 100 km² de forêt](../kpi/indicateurs/fiche-kpi-h1.md) | H1 (P2) | `fait_feu` (`code_insee`, `date_alerte`) ; `dim_commune` (`surface_foret_km2`) ; **EPCI : colonne absente du silver** (voir partie 6) | `gold_commune` |
