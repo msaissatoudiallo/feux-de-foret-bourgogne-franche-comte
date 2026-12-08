@@ -91,6 +91,10 @@ CREATE TABLE fait_feu (
     precision_surfaces   VARCHAR CHECK (precision_surfaces IN ('Estimées', 'Mesurées')),
     nature               VARCHAR,               -- cause du feu ; vide pour 100 feux sur 120 en Côte-d'Or
     ancien_formulaire    BOOLEAN  NOT NULL,     -- feux de 2022 et avant : définitions des surfaces différentes
+    -- vrai si ce feu appartient à un groupe à la même commune et à la même minute, dont toutes
+    -- les colonnes sont identiques sauf le numéro (double saisie possible, profil #42, D028) ;
+    -- le feu est gardé tel quel (donnée brute, D005), à filtrer au cas par cas dans les indicateurs
+    doublon_possible     BOOLEAN  NOT NULL,
     UNIQUE (annee, numero)
 );
 
