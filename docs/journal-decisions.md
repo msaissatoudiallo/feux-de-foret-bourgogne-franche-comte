@@ -437,6 +437,32 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 
 ---
 
+## D031 – Un seuil d'IFM se nomme par sa valeur et sa couleur de la Météo des forêts
+
+- **Date :** 2026-12-08
+- **Contexte :** D008 traduit l'IFM de Copernicus en classes d'EFFIS (faible < 11,2 ; modéré 11,2 à 21,3 ; élevé 21,3 à 38 ; très élevé ≥ 38) et prévoyait de vérifier cette traduction avec les niveaux officiels de la Météo des forêts, que lit le SDIS (1 vert, 2 jaune, 3 orange, 4 rouge). Le contrôle a été fait sur tous les jours publiés du 4 juin 2024 au 31 août 2026 (dernier jour d'IFM chargé), soit 24 600 départements-jours dans 93 départements, en comparant l'IFM moyen de chaque département au niveau du même jour (exploration de la Météo des forêts, `notebooks/exploration_meteo_des_forets.ipynb`, Melvyn ; même constat de Jane sur la Côte-d'Or en 2026) :
+
+  | IFM du jour | Jours comparés (France) | Jaune ou plus | Orange ou plus | Côte-d'Or : jaune ou plus, orange ou plus |
+  |---|---|---|---|---|
+  | < 11,2 | 15 030 | 2 % | 0 % | 0 %, 0 % (204 jours) |
+  | 11,2 à 21,3 | 4 973 | 25 % | 1 % | 11 %, 0 % (56 jours) |
+  | **21,3 à 30** | 2 384 | **76 %** | **4 %** | 73 %, 2 % (41 jours) |
+  | 30 à 38 | 1 297 | 98 % | 21 % | 94 %, 6 % (16 jours) |
+  | ≥ 38 | 916 | 100 % | 66 % | 100 %, 78 % (18 jours) |
+
+  La classe « élevé » d'EFFIS commence donc à un jour **jaune**, pas orange : seuls 4 % des jours à IFM de 21,3 à 30 sont orange. L'orange ne devient majoritaire qu'à partir de 38.
+- **Décision :**
+  1. Dans les fiches, le gold, le tableau de bord et la présentation, un seuil s'écrit **par sa valeur d'IFM et la couleur la plus fréquente** de la Météo des forêts : « IFM 21,3 (plutôt jaune) », « IFM 30 (jaune, parfois orange) », « IFM 38 (plutôt orange) ». On n'écrit jamais « danger élevé » ou « élevé » seul pour 21,3.
+  2. L'« indice bas » (IFM < 11,2) s'affiche avec la mention « (vert) ».
+  3. Le gold prévoit au moins les seuils **21,3, 30 et 38** et garde l'IFM brut, pour que le tableau des seuils (indicateur 6) puisse les comparer.
+  4. Les classes d'EFFIS restent la référence de calcul (D008) ; seule leur présentation change.
+- **Raison :** le SDIS raisonne en couleurs. Lui recommander de déclencher le dispositif « à partir du danger élevé » lui ferait comprendre « à partir de l'orange », alors que l'IFM de 21,3 correspond à des jours jaunes : il déclencherait beaucoup plus tard que ce que l'analyse recommande.
+- **Ce que la décision coûte :** les fiches indicateur et les visuels qui écrivent « danger élevé » pour 21,3 sont à reprendre (indicateurs 2, 3 et 6). La correspondance repose sur deux étés et demi (la Météo des forêts n'existe que depuis 2024, de juin à octobre, et l'IFM chargé s'arrête au 31 août 2026) et sur peu de jours en Côte-d'Or (16 à 56 jours par classe) : c'est une tendance, pas une équivalence exacte, d'où « plutôt » dans les libellés.
+- **Auteurs :** Melvyn, à la demande d'Aissatou, à partir de son contrôle sur la France et de celui de Jane sur la Côte-d'Or.
+- **Ticket :** #220
+
+---
+
 ## D032 – La problématique est écrite après les hypothèses et les indicateurs
 
 - **Date :** 2026-12-08
