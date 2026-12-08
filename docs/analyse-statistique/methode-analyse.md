@@ -367,12 +367,14 @@ Toutes les stations sont en Côte-d'Or : ces mesures ne servent qu'à la Côte-d
 
 #### C2 : la météo de la Côte-d'Or, jour par jour
 
+- **Pourquoi :** la fiche H5 compare les jours de feu par indice bas aux autres jours sur la chaleur et la sécheresse ; il faut une série quotidienne fiable de la Côte-d'Or, et savoir quelle mesure de la pluie distingue les saisons.
 - **Calcul :**
   1. pour chaque jour de 2015-2025, moyenne de `tx_c` (température maximale) et de `rr_mm` (pluie) des 12 stations du panel ;
   2. **jour sans pluie** : moins de 1 mm en moyenne sur le panel (1 mm plutôt que 0, car une seule averse locale rend la moyenne non nulle ; la fiche H5 prévoit les deux valeurs) ;
   3. **jours consécutifs sans pluie**, en comptant le jour lui-même (le compteur repart à 0 à chaque jour de pluie) ;
   4. **pluie des 30 derniers jours** (somme glissante, jour compris).
 - **Résultat :** température maximale de 5,8 °C (janvier) à 26,6 °C (juillet-août) ; pluie de 49 à 83 mm par mois.
+- **Décision :** la pluie du mois varie peu et ne distingue pas les saisons de feu ; pour H5, on garde des mesures de **sécheresse récente** (jours consécutifs sans pluie, pluie des 30 derniers jours) plutôt que la pluie du mois.
 - **Code :** notebook climatologie, étape 2.
 
 #### C3 : les mois de feux exceptionnels étaient-ils hors norme ?
