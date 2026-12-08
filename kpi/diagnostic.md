@@ -1,7 +1,7 @@
 # Diagnostic
 
 - **Rédigé par :** Aissatou, le 2026-12-08
-- **Statut :** verdict de l'hypothèse stratégique en attente des résultats de l'indicateur 6 et du modèle (09/12)
+- **Statut :** verdict de l'hypothèse stratégique écrit le 2026-12-08 (partiellement confirmée), à compléter avec le modèle de l'analyse
 - **Ticket :** #224
 - **Pour lire ce dossier :** le sens des mots (IFM, jour de feu, seuil…) est dans le [glossaire](../docs/glossaire.md), et chaque choix du groupe dans le [journal des décisions](../docs/journal-decisions.md). Les deux restent dans `docs/`, pour tout le projet.
 
@@ -64,19 +64,34 @@ Elle porte sur **P1**, la décision centrale de la commande : le seuil de décle
 
 ## 4. Le verdict
 
-**En attente** : les conditions 2 et 3 dépendent du modèle et de l'indicateur 6, attendus le 09/12. Le verdict sera écrit ici : confirmée, infirmée, ou « les données ne permettent pas de trancher », avec la limite en cause.
+**Partiellement confirmée** (2026-12-08, à compléter avec le modèle) : l'indice annonce bien les jours de feu, même à saison égale ; mais **aucun seuil, à lui seul**, ne couvre l'essentiel des jours de feu pour un nombre de jours de dispositif que le budget peut payer.
 
-Résultats déjà connus, qui ne tranchent pas l'hypothèse mais l'entourent :
-- **H4 non confirmée** : 35 feux sur 118 hors juin-septembre (29,7 %, p = 0,144), pas nettement au-dessus de 25 % (fiche de l'indicateur 1) ;
-- **H7 non confirmée** : pas plus de feux le week-end ou les jours fériés que le hasard (fiche de H7) ;
-- **hausse confirmée** des jours à IFM ≥ 21,3 (plutôt jaune) sur les 30 étés 1996-2025, aux deux seuils (fiche de l'indicateur 2) ;
-- en mars, l'IFM de la Côte-d'Or est presque toujours inférieur à 11,2 alors que c'est une saison de feux (fiche de l'indicateur 4) : un premier signe que l'indice ne voit pas tous les feux.
+| Condition | Résultat | Verdict |
+|---|---|---|
+| 1. Le taux de jours de feu monte avec la classe d'indice | En Côte-d'Or : 0,8 % des jours à IFM < 11,2 (vert), 5,2 % de 11,2 à 21,3, 15,1 % de 21,3 à 38 (plutôt jaune), 34,8 % à 38 et plus (plutôt orange) ; test de Cochran-Armitage : z = 18,9, p < 0,001. Même hausse dans le reste de la région et dans le reste de la France (indicateur 3) | **Remplie** |
+| 2. Le lien tient à saison égale | Dans chaque mois de février à septembre, les jours au-dessus de l'IFM médian du mois ont 5 à 40 fois plus de jours de feu que les autres (région, analyse X2) ; une fois le calendrier retiré, la moitié de la variation des feux suit celle de l'IFM (R² = 0,51, analyse X3) | **Remplie** par ces deux contrôles ; le modèle (mois, année, département) doit le confirmer |
+| 3. Un seuil couvre une part utile des jours de feu, et tient sur des années non utilisées | Aucun seuil ne couvre 70 % des jours de feu avec moins de 30 jours de dispositif par an. Sous 30 jours, le meilleur seuil (IFM 21,3, plutôt jaune) couvre 45 % des jours de feu sur 2015-2022, mais 31 % sur 2023-2025, et 6,5 % hors de juin-septembre (indicateur 6, analyse X5) | **Non remplie** |
+
+**Ce que cela veut dire pour le SDIS :**
+- **Les deux groupes de chefs de centre ont en partie raison.** L'indice « alerte pour rien » : au seuil IFM 21,3 (plutôt jaune), il déclencherait 26 jours par an en Côte-d'Or, pour environ 9 jours de feu par an (97 en 11 ans) ; c'est inévitable, même avec le meilleur seuil. Et il « rate des feux » : au printemps, il est vert presque tous les jours, et 29 des 118 feux sont partis un jour à IFM < 11,2 (vert) (indicateur 4).
+- **L'indice reste la bonne base pour déclencher l'été** (objectif O1), mais le seuil est un **compromis** entre jours de feu couverts et jours de dispositif, que le SDIS choisit sur le tableau des seuils. C'est un élément de l'analyse croisée que fait déjà la préfecture (arrêté préfectoral n° 1018, voir l'[étude externe](../docs/etude-externe.md)), pas une règle automatique.
+- **Le printemps ne peut pas dépendre de l'indice** : la prévention s'y décide au calendrier (objectif O2). Les objectifs O1 à O4 sont dans les [objectifs](objectifs.md).
+
+**Ce qui pourrait encore changer le verdict :** le modèle de l'analyse (`docs/analyse-statistique/methode-analyse.md`, partie 8). Si l'IFM n'apporte plus rien une fois le mois, l'année et le département pris en compte, l'hypothèse devient **infirmée**, et le dispositif se planifie au calendrier.
+
+**Les autres hypothèses, à ce jour :**
+- **H2 confirmée** (condition 1) ; **H9 confirmée** : hausse des jours d'été à IFM ≥ 21,3 (plutôt jaune) sur 1996-2025 (indicateur 2) ;
+- **H3** : traitée par l'indicateur 6 (condition 3) ;
+- **H5** : critère de confirmation atteint (29 feux à IFM < 11,2, pour au moins 11 attendus) ; les jours de ces feux sont plus secs que les autres jours des mêmes mois (analyse X6), test de Mann-Whitney à faire (indicateur 4) ;
+- **H4 non confirmée** : 35 feux sur 118 hors juin-septembre (29,7 %, p = 0,144), pas nettement au-dessus de 25 % (indicateur 1) ;
+- **H7 non confirmée** : pas plus de feux le week-end ou les jours fériés qu'attendu (fiche H7) ;
+- **H1 et H8** : tests de Poisson et de Fisher à faire (indicateurs 5 et 7).
 
 ## 5. Les limites du diagnostic
 
 1. **Peu de feux** : 118 en Côte-d'Or sur 2015-2025. Les taux sont calculés sur la région (601 feux) puis appliqués à la Côte-d'Or (D007), ce qui suppose que la Côte-d'Or réagit comme la région.
 2. **Causes inconnues** : la cause est inconnue pour 98 des 118 feux de Côte-d'Or sur 2015-2025, et pour 461 des 601 feux de la région (77 %) (BDIFF, `docs/analyse-statistique/methode-analyse.md`, B9). Le facteur humain, qui pèse sur les départs de feu, reste invisible dans nos données.
-3. **L'indice utilisé n'est pas celui du SDIS** : l'IFM de Copernicus remplace le niveau de la Météo des forêts, publié seulement depuis 2024 (D008). D'après les contrôles de l'analyse, l'IFM de 21,3 (classe « élevé » d'EFFIS) correspond plutôt au **jaune** de la Météo des forêts, pas à l'orange (décision D031, en cours, #220).
-4. **Seuil actuel et coût inconnus** : la commande ne donne ni la valeur du seuil actuel, ni le coût d'une journée de dispositif (D009). On ne peut donc pas comparer notre proposition à la pratique actuelle, ni la chiffrer en euros sans hypothèse.
+3. **L'indice utilisé n'est pas celui du SDIS** : l'IFM de Copernicus remplace le niveau de la Météo des forêts, publié seulement depuis 2024 (D008). D'après les contrôles de l'analyse, l'IFM de 21,3 (classe « élevé » d'EFFIS) correspond plutôt au **jaune** de la Météo des forêts, pas à l'orange (D031).
+4. **Seuil actuel et coût inconnus** : la commande ne donne ni la valeur du seuil actuel, ni le coût d'une journée de dispositif (D009). On ne peut donc pas comparer notre proposition à la pratique actuelle, ni la chiffrer en euros sans hypothèse. L'arrêté préfectoral n° 1018 du 15 juin 2026 ne le donne pas non plus : le niveau de risque y est décidé par la préfecture, par une analyse croisée dont la Météo des forêts n'est qu'un élément (étude externe).
 5. **Pas d'échange avec le SDIS** : ce qu'il juge acceptable (part de feux couverts, nombre de jours de dispositif) reste supposé.
 6. **Feux de forêt seulement** : les autres feux de végétation (landes, cultures) ne sont pas comptés (BDIFF, filtre « forêt »).
