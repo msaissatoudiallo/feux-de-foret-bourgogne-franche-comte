@@ -425,6 +425,18 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 
 ---
 
+## D030 – Les dates des objectifs SMART suivent ce dont chaque hypothèse dépend
+
+- **Date :** 2026-12-08
+- **Contexte :** les objectifs SMART de la spec (partie 3) avaient des dates dépassées : 27/11/2026 pour H4 et H7, 04/12/2026 pour les autres. Le 02/12, le groupe a décalé la couche silver et ses tests de V1 à V2, et avec eux les objectifs SMART : 06/12 pour H4 et H7, 08/12 pour les autres. Le 08/12, seules H4 et H7 étaient calculées (PR #193 et #195) : H2, H3 et H5 attendent le modèle de l'analyse et l'indicateur 6, H1, H8 et H9 attendent la couche gold, pas encore commencée.
+- **Décision :** les dates sont fixées selon ce dont chaque hypothèse dépend : **06/12** pour H4 et H7 (dates tenues) ; **09/12** pour H2, H3 et H5 (modèle de l'analyse) ; **10/12** pour H1, H8 et H9 (couche gold). La spec (partie 3 et planning) porte ces dates.
+- **Raison :** un objectif SMART dont on sait déjà que la date ne sera pas tenue n'est plus réaliste (le « R » de SMART), et ne permet plus de dire à la fin si l'objectif est atteint ou non.
+- **Ce que la décision coûte :** il ne reste qu'un jour entre les dernières dates (10/12) et le rendu (11/12) pour écrire les recommandations et le ROI à partir de H1, H8 et H9. Si la couche gold prend du retard, ces trois hypothèses ne seront pas tranchées à temps : la recommandation le dira comme une limite, sans avancer de résultat non calculé.
+- **Auteurs :** décalage de V1 à V2 décidé par le groupe le 02/12 ; nouvelles dates proposées par Aissatou le 08/12.
+- **Ticket :** #188
+
+---
+
 ## D032 – La problématique est écrite après les hypothèses et les indicateurs
 
 - **Date :** 2026-12-08
