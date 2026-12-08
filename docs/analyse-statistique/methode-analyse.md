@@ -15,7 +15,7 @@ La direction du SDIS 21 doit décider, pour l'été 2027 (spec, partie 1) :
 1. **où concentrer les moyens** contre les départs de feu ;
 2. **à partir de quel niveau de danger** déclencher le dispositif renforcé (patrouilles, guet).
 
-Le problème signalé : l'indice annonce souvent un danger élevé sans qu'aucun feu ne parte, et des feux partent des jours où l'indice est au plus bas.
+Le problème signalé : l'indice annonce souvent « un danger élevé » (mots du SDIS) sans qu'aucun feu ne parte, et des feux partent des jours où l'indice est au plus bas.
 
 Les 6 questions analytiques retenues (`docs/perimetre-retenu.md`, D020) :
 
@@ -494,7 +494,7 @@ Les parts ne font pas exactement 100 % (99 % et 105 % pour les feux) : les trois
 
 En gras : hors de la bande ± 2 σ_R. **Tous les mois de feux exceptionnels ont aussi un IFM hors de sa bande.**
 
-En juillet 2022, la Côte-d'Or n'a **pas** de résidu de feux, alors que son IFM était exceptionnel et qu'il n'a presque pas plu (C3) : un danger élevé n'est pas toujours suivi de feux. C'est la plainte du SDIS (« l'indice annonce un danger sans feu »), et un cas à garder pour les croisements.
+En juillet 2022, la Côte-d'Or n'a **pas** de résidu de feux, alors que son IFM était exceptionnel et qu'il n'a presque pas plu (C3) : un IFM exceptionnel n'est pas toujours suivi de feux. C'est la plainte du SDIS (« l'indice annonce un danger sans feu »), et un cas à garder pour les croisements.
 
 **Vrai événement ou artefact ?** Avant d'expliquer un résidu, on vérifie qu'il ne vient pas de la saisie :
 - le pic régional de 2020 vient pour près de moitié de la Haute-Saône et de l'Yonne, qui ne saisissent presque rien les autres années (B3) : une partie pourrait être un **artefact de saisie** (à confirmer) ;
