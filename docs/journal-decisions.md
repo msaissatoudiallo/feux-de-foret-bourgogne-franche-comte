@@ -434,3 +434,15 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Ce que la décision coûte :** la démarche n'a pas suivi l'ordre attendu (problématique, puis hypothèses) ; c'est dit dans le diagnostic plutôt que caché. Si un indicateur ne s'était rangé sous aucune des deux questions, il aurait fallu le justifier ou le retirer tard : ce n'est pas arrivé.
 - **Auteurs :** Aissatou, à partir d'une proposition d'Audrey, suite à la remarque du formateur.
 - **Ticket :** #229
+
+---
+
+## D033 – Le dossier KPI est rangé dans `kpi/`, le glossaire et le journal restent dans `docs/`
+
+- **Date :** 2026-12-08
+- **Contexte :** la consigne du dossier KPI demande un dossier `kpi/` à la racine du dépôt, et que chaque information n'y soit écrite qu'une seule fois. Une partie de ce qu'elle demande existait déjà ailleurs : les 8 fiches indicateur dans `docs/indicateurs/`, le glossaire et le journal des décisions dans `docs/`. Le groupe a demandé à la formatrice où les ranger (08/12/2026).
+- **Décision :** tout ce qui concerne les indicateurs, les KPI, le ROI et le classement des objectifs va dans `kpi/`. Les 8 fiches indicateur sont **déplacées** de `docs/indicateurs/` vers `kpi/indicateurs/` (avec `git mv`, sans changer leur contenu), et non recopiées. Le glossaire et le journal **restent dans `docs/`**, car ils servent à tout le projet ; le diagnostic ([`kpi/diagnostic.md`](../kpi/diagnostic.md)) fait un lien vers eux, sans `README` dans `kpi/`. Les décisions liées au dossier KPI continuent d'être écrites dans ce journal. Le `README` à la racine reste la porte d'entrée du dépôt et pointe vers `kpi/`.
+- **Raison :** c'est la réponse de la formatrice ; déplacer plutôt que recopier respecte la règle « chaque information s'écrit une seule fois » et garde l'historique de chaque fiche.
+- **Ce que la décision coûte :** les liens vers `docs/indicateurs/` ont été mis à jour (`README.md`, spec, fiche de cadrage) ; une ligne de la spec (partie 3) sera mise à jour avec les dates SMART (#188), pour éviter un conflit. Une branche qui modifiait une fiche dans l'ancien dossier devrait être reprise : aucune n'était ouverte au moment du déplacement.
+- **Auteurs :** Aissatou, d'après la réponse de la formatrice.
+- **Ticket :** #223

@@ -15,7 +15,8 @@ Projet de modélisation et pipeline de données (UE01 – Stratégie business da
 | Pourquoi le groupe a fait tel choix | [Journal des décisions](docs/journal-decisions.md) |
 | Le sens d'un mot (IFM, jour de feu, grain…) | [Glossaire](docs/glossaire.md) |
 | Les sources, leur licence et leurs fichiers | [Page des sources](docs/sources.md), puis les fiches de `docs/sources/` |
-| Le calcul de chaque indicateur | Fiches indicateur : `docs/indicateurs/` |
+| Le dossier KPI (diagnostic, indicateurs) | [Dossier `kpi/`](kpi/), en commençant par le [diagnostic](kpi/diagnostic.md) |
+| Le calcul de chaque indicateur | Fiches indicateur : `kpi/indicateurs/` |
 | La qualité de chaque source et les règles de nettoyage | Profils qualité : `docs/qualite/` |
 | Les tables de l'entrepôt | [Schéma de l'entrepôt](docs/schema-entrepot.md) |
 | Le code (chargement, couche silver, profils qualité) | `src/`, et la partie « Charger les données » ci-dessous |
@@ -48,7 +49,6 @@ Le groupe travaille en deux équipes (D004) : **Modélisation** (Audrey, Aissato
 ```
 docs/
 ├── analyse/                 # Analyses individuelles de la commande (commande-prenom-nom.md)
-├── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)
 ├── qualite/                 # Profils qualité des sources et règles de nettoyage (profil-*.md)
 ├── sources/                 # Fiches d'identité des sources (fiche-*.md), inventaire.md, matrice.md
 ├── cadrage_technique.md     # Rendu du cadrage technique : sources prévues, outils, risques (20/11)
@@ -59,6 +59,9 @@ docs/
 ├── schema-entrepot.md       # Tables de l'entrepôt (couches bronze, silver, gold)
 ├── sources.md               # Page de synthèse des 6 sources retenues
 └── spec.md                  # Spécification du projet (point d'entrée pour comprendre le projet)
+kpi/                         # Dossier KPI du rendu final (consigne du dossier KPI)
+├── diagnostic.md            # Problématique, 4 niveaux, hypothèse stratégique, limites
+└── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)
 ```
 
 Pour comprendre le projet, commencer par la [spécification](docs/spec.md).

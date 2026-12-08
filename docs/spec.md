@@ -15,7 +15,7 @@ Ce document décrit le projet de bout en bout : la demande, le raisonnement, les
 | `docs/sources/matrice.md` | La matrice questions × sources |
 | `docs/journal-decisions.md` | Toutes les décisions du groupe (D001, D002…) |
 | `docs/glossaire.md` | Le sens précis des termes du projet |
-| `docs/indicateurs/fiche-kpi-*.md` | Une fiche indicateur par KPI (calcul, paramètres, source précise, biais, décision éclairée) |
+| `kpi/indicateurs/fiche-kpi-*.md` | Une fiche indicateur par KPI (calcul, paramètres, source précise, biais, décision éclairée) |
 
 ## 1. Contexte et commande
 
