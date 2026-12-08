@@ -3,6 +3,7 @@
 - **Rédigé par :** Aissatou, le 2026-12-08
 - **Statut :** verdict de l'hypothèse stratégique en attente des résultats de l'indicateur 6 et du modèle (09/12)
 - **Ticket :** #224
+- **Pour lire ce dossier :** le sens des mots (IFM, jour de feu, seuil…) est dans le [glossaire](../docs/glossaire.md), et chaque choix du groupe dans le [journal des décisions](../docs/journal-decisions.md). Les deux restent dans `docs/`, pour tout le projet.
 
 Partie A de la consigne du dossier KPI (séance S1). Chaque niveau est dit **établi** (une citation de la commande du SDIS 21, ou un résultat de notre analyse) ou **supposé** (ce que nous pensons, sans preuve). Les citations viennent de la commande « Saison feux 2027 » de la direction du SDIS 21 (exercice 1).
 
