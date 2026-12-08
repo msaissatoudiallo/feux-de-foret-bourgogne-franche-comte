@@ -2,9 +2,48 @@
 
 Dernière mise à jour : 2026-12-08
 
-Version 0. Les termes viennent des termes inconnus des quatre analyses de la commande (`docs/analyse/`), des termes rencontrés en ouvrant les sources (`docs/sources/`) et du cours sur les KPI (19/11/2026), puis du schéma de l'entrepôt (`docs/schema-entrepot.md`, ticket #146), puis des termes jugés difficiles par la critique RACER des fiches indicateur (critère Facile, ticket #214). Les entrées sont classées par ordre alphabétique. Un terme écarté est listé à la fin, avec la raison.
+Version 0. Les termes viennent des termes inconnus des quatre analyses de la commande (`docs/analyse/`), des termes rencontrés en ouvrant les sources (`docs/sources/`) et du cours sur les KPI (19/11/2026), puis du schéma de l'entrepôt (`docs/schema-entrepot.md`, ticket #146), puis des termes jugés difficiles par la critique RACER des fiches indicateur (critère Facile, ticket #214), puis des termes du cours de KPI (séances 3 et 4, 07/12/2026), des nouvelles rubriques des fiches indicateur et de la problématique (ticket #242). Depuis le ticket #242, chaque nouvelle entrée dit où le terme est utilisé (ligne « Utilisé dans »). Les entrées sont classées par ordre alphabétique. Un terme écarté est listé à la fin, avec la raison.
 
 Statuts : **validé** (définition confirmée par la documentation d'un producteur ou par une décision du groupe consignée dans le journal), **proposé** (définition du groupe, non encore confirmée), **à vérifier** (une information manque), **obsolète**.
+
+## Attribution
+
+- **Définition :** raisonnement qui sépare, dans une variation observée après une action, la part vraiment due à cette action de la part due au contexte (un été plus humide, moins de départs de feu) ou à un changement de la mesure (périmètre, définition, saisie de la source). Une variation qui suit une action dans le temps ne prouve pas que l'action l'a causée.
+- **Sources et colonnes :** cours de KPI du 07/12/2026 (séance 3) ; se calcule sur les résultats d'un indicateur, pas sur une colonne d'une source.
+- **Divergences :** aucune.
+- **Règle retenue :** comparer le territoire où l'action a lieu à des territoires comparables où elle n'a pas lieu (même région, même niveau de risque météo, même couvert végétal, tendances passées proches) : effet attribuable = évolution du territoire traité − évolution des territoires comparables. Le groupe de comparaison et la période sont choisis **avant** de regarder les résultats.
+- **Unité ou granularité :** celle de l'indicateur évalué.
+- **Exemple :** si, en 2027, la part des jours de feu couverts augmente en Côte-d'Or après un changement de seuil, il faut vérifier qu'elle n'a pas augmenté autant dans les autres départements de la région, avec le même seuil qu'avant : sinon, c'est l'été qui a changé, pas le seuil.
+- **Utilisé dans :** plan d'attribution du dossier KPI (partie E de la consigne, à écrire) ; journal des décisions (groupe de comparaison, période).
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 3 (« Mesurer un indicateur »).
+- **Ajouté par :** Jane, 2026-12-08
+
+## Baseline
+
+- **Définition :** mot anglais employé dans le cours de KPI pour la **situation de référence** (voir cette entrée). Dans le dossier de ROI, c'est aussi la situation sans l'action, à laquelle on compare les bénéfices.
+- **Sources et colonnes :** cours de KPI du 07/12/2026 (séance 3 : « la situation de référence (baseline) »).
+- **Divergences :** aucune ; les deux mots désignent la même chose.
+- **Règle retenue :** le dossier écrit « situation de référence », ou « référence » dans les fiches indicateur (ligne Référence).
+- **Unité ou granularité :** celle de l'indicateur.
+- **Exemple :** voir « Situation de référence ».
+- **Utilisé dans :** voir « Situation de référence ».
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 3.
+- **Ajouté par :** Jane, 2026-12-08
+
+## Bruit
+
+- **Définition :** variation habituelle d'un indicateur d'une année à l'autre, qui ne veut rien dire en elle-même. Une variation qui est déjà arrivée dans l'historique est « dans le bruit » ; une variation jamais vue est « au-delà du bruit » et demande une explication.
+- **Sources et colonnes :** calculé sur l'historique d'un indicateur (par exemple, les jours de danger élevé de chaque été, couche silver).
+- **Divergences :** s'il y a une tendance, mesurer le bruit autour de la moyenne compte la tendance comme du bruit et le surestime.
+- **Règle retenue :** vérifier d'abord s'il y a une tendance ; s'il y en a une, mesurer le bruit comme l'écart de chaque année à la tendance. L'historique retenu et la raison de ce choix sont écrits dans la fiche (ligne Bruit). Si l'historique est trop court, on écrit « non estimable », avec la raison.
+- **Unité ou granularité :** celle de l'indicateur, par année.
+- **Exemple :** au seuil de 21,3, un été s'écarte en général de 5 jours de la tendance, au plus de +46 jours (2019), sur les 30 étés 1996-2025 (fiche de l'indicateur 2).
+- **Utilisé dans :** fiches indicateur (ligne Bruit) ; journal des décisions (historique retenu).
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 3 ; consigne du dossier KPI, partie D.
+- **Ajouté par :** Jane, 2026-12-08
 
 ## Chef de centre
 
@@ -66,17 +105,30 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Origine de la définition :** architecture dite « médaillon », appliquée dans le schéma v0.
 - **Ajouté par :** Aissatou Diallo, 2026-11-23
 
+## Critère de confirmation
+
+- **Définition :** règle, écrite avant le calcul, qui dit quel résultat confirme l'hypothèse d'un indicateur (par exemple, un test statistique et un écart minimal). À ne pas confondre avec le seuil d'alerte, qui surveille une valeur dans le temps.
+- **Sources et colonnes :** fiches indicateur.
+- **Divergences :** dans les premières versions des fiches, cette règle s'appelait « Seuil d'alerte » ; elle a été renommée quand le cours de KPI a donné un autre sens à ce mot (#237).
+- **Règle retenue :** ligne « Critère de confirmation » dans chaque fiche ; le mot « seuil d'alerte » est réservé au sens du cours.
+- **Unité ou granularité :** selon l'indicateur.
+- **Exemple :** H9 est confirmée si le test de Mann-Kendall unilatéral confirme la hausse au seuil de 5 % **et** si la tendance pour 2027 dépasse la moyenne des 30 étés d'au moins 1 jour de dispositif (fiche de l'indicateur 2).
+- **Utilisé dans :** fiches indicateur (ligne Critère de confirmation).
+- **Statut :** proposé.
+- **Origine de la définition :** définition du groupe, ticket #237.
+- **Ajouté par :** Jane, 2026-12-08
+
 ## Danger élevé
 
 - **Définition :** niveau de danger de feu où les conditions météorologiques et l'état de la végétation rendent un départ et une propagation de feu probables. Dans la Météo des forêts, c'est le niveau 3 (orange) sur 4.
 - **Sources et colonnes :** Météo des forêts (`niveau_j1` = 3) ; classes de danger d'EFFIS pour l'IFM (« High » : 21,3 à 38,0) ; guide de Copernicus EWDS (IFM supérieur à 30).
-- **Divergences :** trois définitions chiffrées : niveau 3 de la Météo des forêts, IFM de 21,3 à 38,0 pour EFFIS, IFM supérieur à 30 pour le guide de Copernicus EWDS. On ne sait pas quel niveau les chefs de centre désignent quand ils disent que l'indice « annonce un danger élevé ».
+- **Divergences :** trois définitions chiffrées : niveau 3 de la Météo des forêts, IFM de 21,3 à 38,0 pour EFFIS, IFM supérieur à 30 pour le guide de Copernicus EWDS. On ne sait pas quel niveau les chefs de centre désignent quand ils disent que l'indice « annonce un danger élevé ». Une quatrième vient de Météo-France : un IFM supérieur à 20 pour compter les jours propices aux feux (rapport du Sénat n° 856 de 2022, p. 33, voir l'étude externe), proche de notre 21,3. Le contrôle sur la Côte-d'Or en 2026 montre que l'IFM de 21,3 correspond plutôt au **jaune** de la Météo des forêts, et celui de 30 se rapproche de l'**orange** (fiche de l'indicateur 2 ; décision D031 en cours, #220).
 - **Règle retenue :** classe « élevé » d'EFFIS (IFM à partir de 21,3), vérifiée avec la Météo des forêts sur 2024-2026 (D008).
 - **Unité ou granularité :** un département et un jour (Météo des forêts) ; une maille et un jour (IFM).
 - **Exemple :** 16 jours au niveau 3 en Côte-d'Or en 2026 (fiche Météo des forêts).
 - **Statut :** à vérifier (sens exact pour les chefs de centre).
 - **Origine de la définition :** PDF de présentation de la Météo des forêts (Météo-France) ; page « Fire danger forecast » d'EFFIS.
-- **Ajouté par :** Aissatou Diallo, Audrey, 2026-11-17
+- **Ajouté par :** Aissatou Diallo, Audrey, 2026-11-17 ; mis à jour par Jane, 2026-12-08 (seuil de Météo-France et contrôle, #242)
 
 ## Délai d'intervention
 
@@ -113,6 +165,19 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Statut :** validé (définition) ; format à décider.
 - **Origine de la définition :** Code officiel géographique de l'INSEE (fiche Admin Express) ; fiches des sources.
 - **Ajouté par :** Audrey, 2026-11-17
+
+## Détournement
+
+- **Définition :** façon dont quelqu'un peut faire bouger un indicateur dans le sens qui l'arrange, sans que la réalité mesurée change.
+- **Sources et colonnes :** consigne du dossier KPI, partie C.
+- **Divergences :** aucune.
+- **Règle retenue :** chaque fiche dit par qui, comment et avec quel effet l'indicateur peut être détourné, et lui associe un garde-fou.
+- **Unité ou granularité :** sans objet.
+- **Exemple :** choisir après coup le seuil d'IFM de 21,3 plutôt que 30 fait passer la tendance pour 2027 de 2,2 à 16,8 jours de danger élevé, soit environ 15 jours de dispositif en plus au budget (fiche de l'indicateur 2).
+- **Utilisé dans :** fiches indicateur (ligne Détournement).
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 2 ; consigne du dossier KPI, partie C.
+- **Ajouté par :** Jane, 2026-12-08
 
 ## Dimension et table de faits
 
@@ -162,6 +227,19 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Origine de la définition :** compréhension du groupe ; PDF de présentation de la Météo des forêts.
 - **Ajouté par :** Melvyn, 2026-11-17
 
+## EPCI
+
+- **Définition :** établissement public de coopération intercommunale : groupement de communes voisines qui exercent ensemble certaines compétences (communauté de communes, communauté d'agglomération, métropole). La Côte-d'Or en compte 19.
+- **Sources et colonnes :** Admin Express (colonne `codes_siren_des_epci` de la couche des communes).
+- **Divergences :** la préfecture découpe la Côte-d'Or autrement pour le risque de feu : en 8 zones (21-1 Auxois à 21-8 Morvan, arrêté préfectoral n° 1018 du 15 juin 2026, voir l'étude externe).
+- **Règle retenue :** l'EPCI, pour regrouper les communes de l'indicateur 5, car il est présent dans Admin Express ; les 8 zones de la préfecture sont proposées comme autre découpage, plus proche de celui qu'utilisent la préfecture et le SDIS (étude externe).
+- **Unité ou granularité :** un groupement de communes (le plus petit en Côte-d'Or en compte 12).
+- **Exemple :** les 118 feux de 2015-2025 en Côte-d'Or touchent 84 communes et 17 EPCI : regroupés par EPCI, 5 seulement ont 2 feux ou moins, au lieu de 62 communes à un seul feu (fiche de l'indicateur 5).
+- **Utilisé dans :** fiche de l'indicateur 5 (H1) ; étude externe.
+- **Statut :** validé.
+- **Origine de la définition :** Admin Express (IGN) ; fiche de l'indicateur 5.
+- **Ajouté par :** Jane, 2026-12-08
+
 ## Feu de forêt
 
 - **Définition :** incendie qui démarre en forêt ou qui se propage en forêt ou au sein de terres boisées.
@@ -186,6 +264,32 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Origine de la définition :** fiche Interventions SDIS ; compréhension du groupe.
 - **Ajouté par :** Melvyn, 2026-11-17
 
+## Forêt
+
+- **Définition :** surface couverte d'arbres, au sens de la BD Forêt V2 : les zones classées « forêt fermée » ou « forêt ouverte » (8 libellés de la colonne `TFV_G11`), sans les peupleraies.
+- **Sources et colonnes :** BD Forêt V2 (`TFV_G11`) ; couche silver (`dim_commune.surface_foret_km2`) ; arrêté préfectoral de la Côte-d'Or n° 1018 du 15 juin 2026 (article 3).
+- **Divergences :** l'arrêté préfectoral définit la forêt par la taille (au moins 50 ares, une largeur moyenne d'au moins 20 m, des arbres de plus de 5 m à maturité, un couvert de plus de 10 %) et **inclut les peupleraies** ; notre définition les **exclut** (D027).
+- **Règle retenue :** sans les peupleraies (D027). L'écart est faible : 26 km² de peupleraies, soit 0,8 % de la forêt de Côte-d'Or ; la part de forêt du département passe de 38,4 % à 38,7 % avec elles, et les deux valeurs rejoignent les « près de 40 % » de l'arrêté. Il faut le dire si l'on compare nos surfaces à celles de la préfecture.
+- **Unité ou granularité :** km² de forêt par commune.
+- **Exemple :** 3 377,6 km² de forêt dans les 698 communes de Côte-d'Or, pour 8 787,7 km² de surface totale (couche silver, 2026-12-08).
+- **Utilisé dans :** fiches des indicateurs 5 (H1) et 7 (H8) ; journal (D027) ; étude externe.
+- **Statut :** validé (D027).
+- **Origine de la définition :** BD Forêt V2 (IGN) ; D027.
+- **Ajouté par :** Jane, 2026-12-08
+
+## Garde-fou
+
+- **Définition :** mesure ou règle qui empêche un indicateur d'être détourné ou mal lu. Elle ne doit pas mesurer la même chose que l'indicateur, sinon elle serait détournée en même temps que lui.
+- **Sources et colonnes :** consigne du dossier KPI, partie C.
+- **Divergences :** aucune.
+- **Règle retenue :** un garde-fou par indicateur, d'un de ces types : indicateur contrepoids, volume, seuil plancher, contrôle par échantillon, règle fixée à l'avance.
+- **Unité ou granularité :** sans objet.
+- **Exemple :** pour l'indicateur 2, les paramètres sont fixés à l'avance dans la fiche, et les jours au niveau orange de la Météo des forêts servent de contrepoids : c'est le niveau officiel de Météo-France, et non un calcul du groupe sur l'IFM.
+- **Utilisé dans :** fiches indicateur (ligne Garde-fou) ; pré-mortem du jeu d'indicateurs.
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 2 ; consigne du dossier KPI, partie C.
+- **Ajouté par :** Jane, 2026-12-08
+
 ## Grain
 
 - **Définition :** ce que représente une ligne d'une table.
@@ -209,6 +313,19 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Statut :** à vérifier.
 - **Origine de la définition :** compréhension du groupe.
 - **Ajouté par :** Jane, Melvyn, 2026-11-17
+
+## Hypothèse critique
+
+- **Définition :** dans un calcul de ROI, le chiffre posé comme hypothèse (ni sourcé, ni estimé) dont la variation fait basculer la décision. C'est le point que le comité attaquera en premier, et donc celui qu'il faudra vérifier en priorité.
+- **Sources et colonnes :** cours de KPI du 07/12/2026 (séance 4).
+- **Divergences :** à ne pas confondre avec l'**hypothèse stratégique** du diagnostic, qui porte sur ce que l'on croit vrai du problème, pas sur un chiffre du ROI.
+- **Règle retenue :** on la trouve en faisant varier un seul chiffre à la fois (sensibilité) dans le dossier de ROI.
+- **Unité ou granularité :** celle du chiffre en cause.
+- **Exemple :** probable ici : le coût d'une journée de dispositif renforcé, inconnu, car le SDIS 21 ne l'a pas communiqué (D009) ; à confirmer par le calcul de sensibilité.
+- **Utilisé dans :** dossier de ROI (partie G de la consigne, à écrire).
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 4 (« Chiffrer une recommandation »).
+- **Ajouté par :** Jane, 2026-12-08
 
 ## IFM (Indice Forêt Météo)
 
@@ -318,6 +435,19 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Origine de la définition :** cours du 19/11/2026 (KPI, indicateurs et critères RACER).
 - **Ajouté par :** Melvyn, 2026-11-19
 
+## Lignes utilisables
+
+- **Définition :** part des lignes d'une source où tous les champs dont la formule d'un indicateur a besoin sont renseignés. Elle dit sur combien de données l'indicateur est vraiment calculé.
+- **Sources et colonnes :** calculée sur la couche silver, pour les colonnes de la formule.
+- **Divergences :** si la couche silver retire déjà les lignes vides, il faut compter les lignes présentes contre les lignes attendues, sinon la part paraît toujours de 100 %.
+- **Règle retenue :** une ligne « Lignes utilisables » par fiche, en %, avec le nombre de lignes et la date du calcul.
+- **Unité ou granularité :** % des lignes.
+- **Exemple :** 100 % pour l'indicateur 2 : 58 560 lignes d'IFM sur 58 560 attendues (16 mailles × 122 jours × 30 étés).
+- **Utilisé dans :** fiches indicateur (ligne Lignes utilisables).
+- **Statut :** proposé.
+- **Origine de la définition :** consigne du dossier KPI, partie C (rubrique 6).
+- **Ajouté par :** Jane, 2026-12-08
+
 ## Maille
 
 - **Définition :** carré de 0,25° de côté (environ 530 km² en Côte-d'Or), sur lequel Copernicus calcule une valeur d'IFM chaque jour.
@@ -402,6 +532,31 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Origine de la définition :** PDF de présentation de la Météo des forêts (Météo-France).
 - **Ajouté par :** Jane, Aissatou Diallo, 2026-11-19
 
+## p-valeur
+
+- **Définition :** probabilité d'obtenir un résultat au moins aussi marqué que celui observé si, en réalité, il n'y avait aucun effet (seul le hasard jouerait). Plus elle est petite, moins le hasard suffit à expliquer le résultat.
+- **Sources et colonnes :** calculée par les tests statistiques des fiches (binomial, Fisher, Mann-Kendall, Mann-Whitney).
+- **Divergences :** une petite p-valeur ne dit pas que l'effet est grand ; c'est pourquoi chaque fiche donne aussi l'écart réel (en feux, en jours ou en communes).
+- **Règle retenue :** un résultat est retenu si la p-valeur est inférieure à 0,05 (seuil de 5 %), dans un test unilatéral quand l'hypothèse ne regarde qu'un sens.
+- **Unité ou granularité :** un nombre entre 0 et 1.
+- **Exemple :** indicateur 1 : 35 feux sur 118 hors juin-septembre, p = 0,144 : supérieur à 0,05, donc pas nettement au-dessus des 25 % attendus.
+- **Statut :** proposé.
+- **Origine de la définition :** définition statistique usuelle ; usage dans les fiches indicateur.
+- **Ajouté par :** Jane, 2026-12-08
+
+## P1, P2
+
+- **Définition :** les deux parties de la problématique, une par question de la commande. **P1, le moment** : à partir de quel niveau d'indice déclencher le dispositif renforcé. **P2, le lieu et la période** : sur quels secteurs et à quelles périodes concentrer la prévention et la surveillance.
+- **Sources et colonnes :** diagnostic du dossier KPI (`kpi/diagnostic.md`, section 1).
+- **Divergences :** aucune.
+- **Règle retenue :** chaque hypothèse et chaque indicateur est rattaché à P1 ou à P2 (tableau du diagnostic, spec).
+- **Unité ou granularité :** sans objet.
+- **Exemple :** l'indicateur 2 (jours de danger élevé) répond à P1 ; l'indicateur 5 (feux par 100 km² de forêt) répond à P2.
+- **Utilisé dans :** diagnostic ; spec ; étude externe.
+- **Statut :** proposé.
+- **Origine de la définition :** diagnostic (Aissatou, #224).
+- **Ajouté par :** Jane, 2026-12-08
+
 ## Paramètre
 
 - **Définition :** valeur qu'on peut faire varier dans le calcul d'un KPI, pour observer son effet sur le résultat.
@@ -414,28 +569,94 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Origine de la définition :** cours du 19/11/2026 (KPI, indicateurs et critères RACER).
 - **Ajouté par :** Melvyn, 2026-11-19
 
+## Pente de Sen
+
+- **Définition :** méthode pour mesurer une tendance : on calcule la pente entre toutes les paires d'années, puis on garde la médiane. Elle dit combien une mesure gagne ou perd par an.
+- **Sources et colonnes :** calculée sur les résultats d'un indicateur année par année.
+- **Divergences :** une droite des moindres carrés serait tirée par une année exceptionnelle ; la pente de Sen, une médiane, ne l'est presque pas.
+- **Règle retenue :** pente de Sen, confirmée par le test de Mann-Kendall unilatéral au seuil de 5 % (voir « Tendance »).
+- **Unité ou granularité :** unités de la mesure par an.
+- **Exemple :** +0,5 jour de danger élevé par été en Côte-d'Or sur 1996-2025, au seuil de 21,3 (fiche de l'indicateur 2).
+- **Utilisé dans :** fiche de l'indicateur 2 (Calcul, Bruit, Seuil d'alerte).
+- **Statut :** proposé.
+- **Origine de la définition :** méthode statistique usuelle (Sen, 1968).
+- **Ajouté par :** Jane, 2026-12-08
+
+## Pré-mortem
+
+- **Définition :** exercice qui imagine que l'indicateur a échoué dans un an et cherche pourquoi : trois raisons plausibles, classées par probabilité et par gravité, avec un garde-fou pour les deux premières.
+- **Sources et colonnes :** consigne du dossier KPI, partie C (jeu d'indicateurs v0).
+- **Divergences :** aucune.
+- **Règle retenue :** un pré-mortem pour le jeu d'indicateurs du groupe.
+- **Unité ou granularité :** le jeu d'indicateurs.
+- **Exemple :** l'indicateur 2 pourrait échouer faute de nouvelles données : les mises à jour de Copernicus EWDS sont arrêtées depuis le 16/11/2026, et l'été 2026 n'est disponible que jusqu'au 31/08.
+- **Utilisé dans :** jeu d'indicateurs v0 du dossier KPI (partie C, à écrire).
+- **Statut :** proposé.
+- **Origine de la définition :** consigne du dossier KPI, partie C.
+- **Ajouté par :** Jane, 2026-12-08
+
+## Problématique
+
+- **Définition :** la question centrale que pose la commande, en une phrase : ce que l'organisation veut faire, ce qui l'en empêche, et la décision à prendre. Les hypothèses et les indicateurs en découlent.
+- **Sources et colonnes :** diagnostic du dossier KPI (`kpi/diagnostic.md`, section 1) ; commande « Saison feux 2027 ».
+- **Divergences :** la nôtre a été écrite après les hypothèses et les indicateurs, une étape sautée puis rattrapée (D032).
+- **Règle retenue :** une problématique, découpée en P1 et P2 (voir cette entrée).
+- **Unité ou granularité :** sans objet.
+- **Exemple :** « Avec un budget qui ne permet pas de renforcer le dispositif partout et tout l'été, comment le SDIS 21 peut-il choisir, pour 2027, les jours et les secteurs où le renforcer, alors que l'indice actuel le fait déclencher certains jours sans feu et rate des feux d'autres jours ? »
+- **Utilisé dans :** diagnostic ; journal (D032).
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 1 ; diagnostic (Aissatou, #224).
+- **Ajouté par :** Jane, 2026-12-08
+
 ## Proxy
 
 - **Définition :** mesure indirecte, utilisée quand ce qu'on veut mesurer n'est dans aucune colonne ou ne se mesure pas directement. Chaque proxy a ses propres biais, à documenter.
 - **Sources et colonnes :** selon le proxy.
 - **Divergences :** les décisions « approximer » du journal (D006 à D012) reposent souvent sur un proxy.
-- **Règle retenue :** chaque proxy est signalé, avec ses biais, dans la fiche indicateur.
+- **Règle retenue :** chaque proxy est signalé, avec ses biais, dans la fiche indicateur, en disant le **sens** de chaque biais : surestimation ou sous-estimation de ce qu'on veut mesurer (consigne du dossier KPI, partie C). Par exemple, au seuil de 21,3, l'IFM compte plus de jours de danger élevé que le niveau orange de la Météo des forêts (fiche de l'indicateur 2).
 - **Unité ou granularité :** selon le proxy.
 - **Exemple :** la population de chaque commune (Admin Express) pour approcher les enjeux menacés par un feu (D011).
 - **Statut :** proposé.
 - **Origine de la définition :** cours du 19/11/2026 (KPI, indicateurs et critères RACER).
-- **Ajouté par :** Melvyn, 2026-11-19
+- **Ajouté par :** Melvyn, 2026-11-19 ; mis à jour par Jane, 2026-12-08 (sens du biais, #242)
 
-## p-valeur
+## Question analytique
 
-- **Définition :** probabilité d'obtenir un résultat au moins aussi marqué que celui observé si, en réalité, il n'y avait aucun effet (seul le hasard jouerait). Plus elle est petite, moins le hasard suffit à expliquer le résultat.
-- **Sources et colonnes :** calculée par les tests statistiques des fiches (binomial, Fisher, Mann-Kendall, Mann-Whitney).
-- **Divergences :** une petite p-valeur ne dit pas que l'effet est grand ; c'est pourquoi chaque fiche donne aussi l'écart réel (en feux, en jours ou en communes).
-- **Règle retenue :** un résultat est retenu si la p-valeur est inférieure à 0,05 (seuil de 5 %), dans un test unilatéral quand l'hypothèse ne regarde qu'un sens.
-- **Unité ou granularité :** un nombre entre 0 et 1.
-- **Exemple :** indicateur 1 : 35 feux sur 118 hors juin-septembre, p = 0,144 : supérieur à 0,05, donc pas nettement au-dessus des 25 % attendus.
+- **Définition :** question à laquelle les données peuvent répondre, et dont la réponse change une décision. Le test : si la réponse est X, la direction fait A ; si elle est Y, elle fait B ; si A et B sont identiques, la question n'est pas utile.
+- **Sources et colonnes :** analyses de la commande (`docs/analyse/`) ; consigne du dossier KPI, partie B (« le n° de la question analytique (Q…) »).
+- **Divergences :** la consigne les numérote Q… ; le projet les a numérotées Q1 à Q4 par personne dans les analyses de la commande, puis G1 à G11 pour le groupe, puis R1 à R6 après leur réduction (D020).
+- **Règle retenue :** dans le dossier KPI, le numéro R1 à R6 tient lieu de Q… ; chaque objectif dit à quelle question R il répond.
+- **Unité ou granularité :** sans objet.
+- **Exemple :** R6 (ancienne G11) : « le nombre de jours de danger élevé augmente-t-il d'un été à l'autre ? » ; si oui, le SDIS prévoit plus de jours de dispositif au budget 2027 ; sinon, il se base sur la moyenne (fiche de l'indicateur 2).
+- **Utilisé dans :** analyses de la commande ; journal (D020) ; fiches indicateur (ligne Rattachement).
 - **Statut :** proposé.
-- **Origine de la définition :** définition statistique usuelle ; usage dans les fiches indicateur.
+- **Origine de la définition :** modèle d'analyse de la commande (`docs/analyse/_modele-analyse-commande.md`).
+- **Ajouté par :** Jane, 2026-12-08
+
+## Risque résiduel
+
+- **Définition :** ce que le garde-fou d'un indicateur ne voit pas : le détournement ou l'erreur qui peut encore passer malgré lui.
+- **Sources et colonnes :** consigne du dossier KPI, partie C.
+- **Divergences :** aucune.
+- **Règle retenue :** une ligne « Risque résiduel » par fiche, juste après le garde-fou.
+- **Unité ou granularité :** sans objet.
+- **Exemple :** pour l'indicateur 2, le contrepoids de la Météo des forêts ne couvre que les étés 2024 à 2026 : il vérifie le niveau des derniers étés, pas la tendance sur 30 étés.
+- **Utilisé dans :** fiches indicateur (ligne Risque résiduel).
+- **Statut :** proposé.
+- **Origine de la définition :** consigne du dossier KPI, partie C.
+- **Ajouté par :** Jane, 2026-12-08
+
+## ROI (retour sur investissement)
+
+- **Définition :** rapport entre ce qu'une action rapporte et ce qu'elle coûte : ROI = (bénéfices − coûts) / coûts, sur un horizon écrit (2, 3 ou 5 ans). Le coût compté est le coût total sur l'horizon : coût initial + (coût récurrent + coût caché) × nombre d'années. C'est un ratio, pas un montant : 200 % sur 5 000 € rapportent 10 000 €, 40 % sur 200 000 € en rapportent 80 000.
+- **Sources et colonnes :** cours de KPI du 07/12/2026 (séance 4).
+- **Divergences :** notre budget se compte en jours de dispositif, pas en euros, car le coût d'une journée n'est pas connu (D009) : un ROI en euros repose donc sur une hypothèse.
+- **Règle retenue :** chaque chiffre du ROI a un statut (sourcé, estimé ou hypothèse) ; le ROI est **prévisionnel** : la recommandation n'est pas mise en œuvre, il dit ce qui doit être vrai pour qu'elle vaille son coût.
+- **Unité ou granularité :** % sur l'horizon.
+- **Exemple :** voir le dossier de ROI de l'objectif de rang 1 (à écrire).
+- **Utilisé dans :** dossier de ROI (partie G de la consigne, à écrire) ; classement des objectifs (partie F).
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 4 (« Chiffrer une recommandation »).
 - **Ajouté par :** Jane, 2026-12-08
 
 ## Saison des feux
@@ -473,6 +694,32 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Statut :** à vérifier.
 - **Origine de la définition :** commande.
 - **Ajouté par :** Audrey, Jane, 2026-11-17
+
+## Seuil d'alerte
+
+- **Définition :** valeur d'un indicateur au-delà de laquelle la variation n'est plus du bruit et déclenche une décision écrite à l'avance. Il est placé au-delà de la plus forte variation observée dans l'historique, à la même période de l'année. Ce n'est pas la cible de l'objectif.
+- **Sources et colonnes :** calculé sur l'historique d'un indicateur.
+- **Divergences :** trois sens possibles dans le projet : (1) le seuil d'alerte du cours de KPI, retenu ici ; (2) le **seuil de déclenchement** du dispositif renforcé, niveau de l'indice que cherche P1 (voir « Seuil actuel ») ; (3) l'ancien « Seuil d'alerte » des fiches, devenu **critère de confirmation** (#237).
+- **Règle retenue :** « seuil d'alerte » au sens du cours seulement ; « seuil de déclenchement » pour le niveau d'indice du dispositif ; « critère de confirmation » pour le test de l'hypothèse.
+- **Unité ou granularité :** celle de l'indicateur.
+- **Exemple :** un été avec au moins 63 jours de danger élevé (seuil de 21,3) dépasserait la tendance de plus que l'écart le plus fort des 30 derniers étés (+46 jours en 2019) : le SDIS revoit alors le nombre de jours de dispositif (fiche de l'indicateur 2).
+- **Utilisé dans :** fiches indicateur (ligne Seuil d'alerte).
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 3 ; consigne du dossier KPI, partie D.
+- **Ajouté par :** Jane, 2026-12-08
+
+## Situation de référence
+
+- **Définition :** situation à laquelle on compare la valeur d'un indicateur pour dire si elle est haute ou basse. Elle compare des périodes équivalentes, pour tenir compte de la saison (moins de feux en juin qu'en août), et elle est choisie **avant** de regarder les résultats. En anglais : *baseline*.
+- **Sources et colonnes :** cours de KPI du 07/12/2026 (séance 3).
+- **Divergences :** s'il y a une tendance, la moyenne des années passées sous-estime la valeur attendue ; la référence est alors la valeur de la tendance pour l'année.
+- **Règle retenue :** ligne « Référence » de chaque fiche, avec la saison et la date du choix.
+- **Unité ou granularité :** celle de l'indicateur.
+- **Exemple :** pour l'indicateur 2, l'été 2025 (21 jours de danger élevé) est comparé à la moyenne des étés de juin à septembre 1996-2025 (13,2 jours), et non à une année entière.
+- **Utilisé dans :** fiches indicateur (ligne Référence) ; plan d'attribution ; dossier de ROI.
+- **Statut :** proposé.
+- **Origine de la définition :** cours de KPI, séance 3 ; consigne du dossier KPI, partie D.
+- **Ajouté par :** Jane, 2026-12-08
 
 ## Station météo
 
