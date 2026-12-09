@@ -142,7 +142,7 @@ def graphique(r: dict) -> go.Figure:
     )
     figure.update_layout(
         title={"text": titre, "x": 0, "xanchor": "left", "font": {"size": 18, "color": TEXTE}},
-        template="plotly_white", height=640, margin={"l": 70, "r": 30, "t": 120, "b": 150},
+        template="plotly_white", height=640, margin={"l": 70, "r": 30, "t": 120, "b": 170},
         legend={"x": 0.01, "y": 0.99, "bgcolor": "rgba(255,255,255,0.85)"},
         font={"family": "Arial, sans-serif", "color": TEXTE},
     )
@@ -153,7 +153,7 @@ def graphique(r: dict) -> go.Figure:
         f"Lecture : les {r['nb_enjeu']} communes en rouge sont au-dessus des deux médianes ; elles sont {nb(part_communes)} % des communes, "
         f"mais {nb(part_feux)} % des feux de {DEBUT}-{FIN} y sont partis. Survoler un point donne le nom de la commune.<br>"
         f"Communes attendues sans lien : {r['boisees']} plus boisées × {r['habitees']} plus peuplées / {r['n']} = {nb(r['attendues'])}. "
-        f"Une commune égale à la médiane n'est pas comptée au-dessus ({r['egales_pop']} pour la population) ; communes retirées faute de données : {r['retirees']}. "
+        f"Une commune égale à la médiane n'est pas comptée au-dessus ({r['egales_pop']} pour la population) ; communes retirées faute de données : {r['retirees']}.<br>"
         "Pour les feux, seuls les totaux sont montrés, jamais le détail d'une commune (D005).<br>"
         "Sources : Admin Express (population, contours), BD Forêt V2 (forêts fermées et ouvertes, état 2014), BDIFF (feux de forêt), "
         "couche silver ; calcul du groupe. Fiche : kpi/indicateurs/fiche-kpi-g10.md."
