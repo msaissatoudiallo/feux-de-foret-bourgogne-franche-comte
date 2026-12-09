@@ -84,5 +84,5 @@ Les deux premières raisons sont aussi probables et aussi graves ; la première 
 ## 5. Ce que ce jeu ne dit pas
 
 - Les valeurs viennent des calculs d'exploration des fiches, sur la couche silver ; elles seront refaites sur la couche gold.
-- Le rôle de l'indicateur 3 dépend du modèle de l'analyse (ticket #264) : si l'IFM n'apporte rien une fois le mois, l'année et le département pris en compte, l'indicateur 3 ne fait que suivre la saison, et l'indicateur 6 perd son fondement (diagnostic, verdict).
+- Le rôle de l'indicateur 3 a été vérifié par le modèle de l'analyse (#264) : l'IFM garde un effet une fois le mois, l'année et le département pris en compte, donc l'indicateur 3 ne fait pas que suivre la saison, et l'indicateur 6 garde son fondement (diagnostic, verdict, condition 2).
 - Les rôles sont à valider avec la direction du SDIS 21, comme les objectifs.
