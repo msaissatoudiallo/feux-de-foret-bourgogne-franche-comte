@@ -56,7 +56,7 @@ Partie H de la consigne du dossier KPI. Cette page est une **table des matières
 
 | Terme | Où il sert |
 |---|---|
-| [Dispositif renforcé](../docs/glossaire.md#dispositif-renforcé), [jour de dispositif](../docs/glossaire.md#jour-de-dispositif), [seuil actuel](../docs/glossaire.md#seuil-actuel) | Indicateurs 2 et 6, objectifs O1 et O4 |
+| [Dispositif renforcé](../docs/glossaire.md#dispositif-renforcé), [jour de dispositif](../docs/glossaire.md#jour-de-dispositif), [seuil actuel](../docs/glossaire.md#seuil-actuel) | Indicateurs 2 et 6, objectifs O1 et O2 |
 | [Forêt](../docs/glossaire.md#forêt), [EPCI](../docs/glossaire.md#epci) | Indicateur 5 |
 | [Commune à fort enjeu](../docs/glossaire.md#commune-à-fort-enjeu), [enjeux](../docs/glossaire.md#enjeux) | Indicateur 7 |
 | [Territoire national](../docs/glossaire.md#territoire-national) | Indicateur 3 (comparaison avec la France) |
