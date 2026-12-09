@@ -43,9 +43,10 @@ SEUILS = sorted(set(range(1, 61)) | {11.2, 21.3, 38.0, 50.0})
 # Seuils mis en évidence, avec leur couleur de la Météo des forêts (D031).
 SEUILS_NOMMES = {21.3: "plutôt jaune", 30.0: "jaune, parfois orange", 38.0: "plutôt orange"}
 
-COULEUR_COURBE = "#1f5fa8"
+COULEUR_COURBE = "#1f5fa8"        # ce qui rapporte (jours de feu couverts) : bleu
 COULEUR_VERIF = "#9e9e9e"
-COULEUR_ZONE = "#2e9d5b"
+COULEUR_ZONE = "#1f5fa8"          # zone de l'objectif : bleu clair (gain)
+COULEUR_COUT = "#c92a2a"          # ce qui coûte : rouge ; ce qui rapporte : bleu
 COULEURS_SEUILS = {21.3: "#e0b000", 30.0: "#f08c00", 38.0: "#e8590c"}
 TEXTE, TEXTE_SECONDAIRE = "#191919", "#666666"
 
@@ -129,6 +130,11 @@ def graphique(principale: list[dict], verif: list[dict]) -> go.Figure:
     # Zone de l'objectif O1 : au plus 30 jours, au moins 45 % couverts.
     figure.add_shape(type="rect", x0=0, x1=OBJECTIF_JOURS, y0=OBJECTIF_COUVERTURE * 100, y1=100,
                      fillcolor=COULEUR_ZONE, opacity=0.10, line_width=0, layer="below")
+    # Plafond de l'objectif O1 : ce que le SDIS accepte de payer, en rouge comme tout ce qui coûte.
+    figure.add_shape(type="line", x0=OBJECTIF_JOURS, x1=OBJECTIF_JOURS, y0=0, y1=100,
+                     line={"color": COULEUR_COUT, "width": 1.5, "dash": "dash"}, layer="below")
+    figure.add_annotation(x=OBJECTIF_JOURS, y=3, xanchor="left", showarrow=False, text=" plafond : 30 jours par an",
+                          font={"size": 11, "color": COULEUR_COUT})
     figure.add_annotation(x=OBJECTIF_JOURS / 2, y=97, showarrow=False, align="center",
                           text="<b>Objectif O1</b><br>au moins 45 % couverts<br>au plus 30 jours par an",
                           font={"size": 12, "color": COULEUR_ZONE})
@@ -167,10 +173,13 @@ def graphique(principale: list[dict], verif: list[dict]) -> go.Figure:
     figure.update_layout(
         title={"text": titre, "x": 0, "xanchor": "left", "font": {"size": 19, "color": TEXTE}},
         template="plotly_white", height=620, margin={"l": 70, "r": 30, "t": 110, "b": 150},
-        xaxis={"title": "Jours de dispositif par an en Côte-d'Or (coût)", "range": [0, x_max],
-               "gridcolor": "#ececec", "zeroline": False},
-        yaxis={"title": "Part des jours de feu de la région couverts (%)", "range": [0, 100],
-               "gridcolor": "#ececec", "zeroline": False, "ticksuffix": " %"},
+        xaxis={"title": {"text": "<b>Ce que ça coûte</b> : jours de dispositif par an en Côte-d'Or",
+                         "font": {"color": COULEUR_COUT}},
+               "range": [0, x_max], "gridcolor": "#ececec", "zeroline": False, "tickfont": {"color": COULEUR_COUT}},
+        yaxis={"title": {"text": "<b>Ce que ça rapporte</b> : part des jours de feu de la région couverts",
+                         "font": {"color": COULEUR_COURBE}},
+               "range": [0, 100], "gridcolor": "#ececec", "zeroline": False, "ticksuffix": " %",
+               "tickfont": {"color": COULEUR_COURBE}},
         legend={"x": 0.99, "y": 0.02, "xanchor": "right", "yanchor": "bottom", "bgcolor": "rgba(255,255,255,0.8)"},
         font={"family": "Arial, sans-serif", "color": TEXTE},
     )
