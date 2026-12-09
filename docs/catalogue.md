@@ -18,24 +18,24 @@ Ce catalogue suit chaque donnée **de la source au tableau de bord** : d'où ell
 |---|---|---|
 | **Bronze** | `data/raw/`, hors de Git | Les fichiers des sources, **tels qu'ils sont publiés** : jamais modifiés ni décompressés (D005). Un script `src/charger_*.py` par source. |
 | **Silver** | `entrepot.duckdb`, tables `dim_*` et `fait_*` | Les données nettoyées au grain le plus fin (une maille et un jour, un feu…), pour pouvoir faire varier les paramètres des indicateurs (D024). Construit par `src/construire_silver.py`. |
-| **Gold** | `entrepot.duckdb`, tables `gold_*` (prévues) | Les tables prêtes pour les indicateurs et le tableau de bord, recalculées depuis le silver avec les paramètres choisis (seuil d'IFM, période, moyenne ou maximum des mailles). |
+| **Gold** | `entrepot.duckdb`, tables `gold_*` | Les tables prêtes pour les indicateurs et le tableau de bord. Elles ne figent aucun paramètre (seuil d'IFM, définition de l'été, moyenne ou maximum des mailles…) : chaque script d'indicateur choisit le sien en les lisant (D024). En cours (#269, PR #292) par `src/construire_gold.py`. |
 
 ## 2. Les tables de l'entrepôt, de la source à la couche gold
 
-| Table silver | Source | Fichiers bruts (`data/raw/`) | Transformation en silver | Table gold prévue |
+| Table silver | Source | Fichiers bruts (`data/raw/`) | Transformation en silver | Table(s) gold qui la lisent |
 |---|---|---|---|---|
-| `dim_date` | Aucune (calculée) | – | Un jour de 1996 à 2026 ; week-end, 11 jours fériés calculés par règle, été (juin à septembre) | Toutes |
-| `dim_departement` | Admin Express | `admin_express/departements_AAAA.geojson` | 96 départements de métropole, outre-mer écarté (D022) ; repère la Bourgogne-Franche-Comté (`est_bfc`) | `gold_departement_jour`, `gold_ete_departement` |
-| `dim_commune` | Admin Express ; BD Forêt V2 | `admin_express/communes_AAAA_DD.geojson` ; `bd_foret/BDFORET_2-0__SHP_LAMB93_D021_2017-10-04.7z` | Communes de l'édition la plus récente (D023) ; surface calculée en Lambert 93 ; surface de forêt sans les peupleraies, Côte-d'Or seulement (D027) | `gold_commune` |
+| `dim_date` | Aucune (calculée) | – | Un jour de 1996 à 2026 ; week-end, 11 jours fériés calculés par règle, été (juin à septembre) | `gold_feu` |
+| `dim_departement` | Admin Express | `admin_express/departements_AAAA.geojson` | 96 départements de métropole, outre-mer écarté (D022) ; repère la Bourgogne-Franche-Comté (`est_bfc`) | `gold_departement_jour`, `gold_commune`, `gold_feu` |
+| `dim_commune` | Admin Express ; BD Forêt V2 | `admin_express/communes_AAAA_DD.geojson` ; `bd_foret/BDFORET_2-0__SHP_LAMB93_D021_2017-10-04.7z` | Communes de l'édition la plus récente (D023) ; surface calculée en Lambert 93 ; surface de forêt sans les peupleraies, Côte-d'Or seulement (D027) ; EPCI (`code_epci`, pour l'indicateur 5, en cours #269, PR #292) | `gold_commune`, `gold_feu` |
 | `passage_commune` | Admin Express | `admin_express/communes_2017_DD.geojson` et édition récente | Ancien code de commune fusionnée → code actuel (D023) | Par `fait_feu` |
-| `dim_maille` | Copernicus EWDS ; Admin Express | `copernicus/ifm_*.nc` ; `departements_AAAA.geojson` | Une maille de 0,25°, rattachée au département qui contient son centre ; vide en mer ou à l'étranger | `gold_departement_jour`, `gold_ete_departement` |
-| `dim_station` | Données climatologiques ; Admin Express | `climatologie/Q_21_*.csv.gz` | Stations de Côte-d'Or, rattachées à leur commune | Lue directement (indicateur 4) |
-| `fait_feu` | BDIFF | `bdiff/bdiff_AAAA.zip` (2006-2025, `Incendies.csv`) | Feux de métropole (D022) ; identifiant `AAAA-numéro` ; code de commune actuel par `passage_commune` (vide pour 281 feux, D026) ; ancien formulaire marqué (feux de 2022 et avant) ; doubles saisies possibles marquées, pas retirées (`doublon_possible`, D028, branche `modelisation`) | `gold_departement_jour`, `gold_commune` |
-| `fait_ifm_jour` | Copernicus EWDS | `copernicus/ifm_region_AAAA.nc` (1996-2026), `ifm_france_AAAA.nc` (2015-2025) | Valeur `fwinx` par maille et par jour ; mailles en mer retirées (pas d'IFM) ; la zone France n'ajoute que les mailles hors de la zone région. La classe de danger n'est **pas** stockée : elle dépend du seuil, calculée en gold | `gold_departement_jour`, `gold_ete_departement` |
-| `fait_mdf_jour` | Météo des forêts | `meteo_des_forets/mdf_AAAA.csv.gz` (2024-2026) | Séparateurs et codes de département harmonisés ; date du bulletin passée de UTC à l'heure française ; le jour J reçoit le `niveau_j1` du bulletin de J-1 (D008) | `gold_departement_jour`, `gold_ete_departement` |
-| `fait_meteo_jour` | Données climatologiques | `climatologie/Q_21_*_RR-T-Vent.csv.gz`, `Q_21_*_autres-parametres.csv.gz` | Pluie, températures, vent, humidité par station et par jour, avec les codes qualité de Météo-France ; une valeur vide avec un code rempli devient vide | Lue directement (indicateur 4) |
+| `dim_maille` | Copernicus EWDS ; Admin Express | `copernicus/ifm_*.nc` ; `departements_AAAA.geojson` | Une maille de 0,25°, rattachée au département qui contient son centre ; vide en mer ou à l'étranger | `gold_departement_jour` |
+| `dim_station` | Données climatologiques ; Admin Express | `climatologie/Q_21_*.csv.gz` | Stations de Côte-d'Or, rattachées à leur commune | `gold_departement_jour` (panel de 12 stations, #269) |
+| `fait_feu` | BDIFF | `bdiff/bdiff_AAAA.zip` (2006-2025, `Incendies.csv`) | Feux de métropole (D022) ; identifiant `AAAA-numéro` ; code de commune actuel par `passage_commune` (vide pour 281 feux, D026) ; ancien formulaire marqué (feux de 2022 et avant) ; doubles saisies possibles marquées, pas retirées (`doublon_possible`, D028) | `gold_departement_jour`, `gold_commune`, `gold_feu` |
+| `fait_ifm_jour` | Copernicus EWDS | `copernicus/ifm_region_AAAA.nc` (1996-2026), `ifm_france_AAAA.nc` (2015-2025) | Valeur `fwinx` par maille et par jour ; mailles en mer retirées (pas d'IFM) ; la zone France n'ajoute que les mailles hors de la zone région. La classe de danger n'est **pas** stockée : elle dépend du seuil, calculée hors de la gold (D024) | `gold_departement_jour` |
+| `fait_mdf_jour` | Météo des forêts | `meteo_des_forets/mdf_AAAA.csv.gz` (2024-2026) | Séparateurs et codes de département harmonisés ; date du bulletin passée de UTC à l'heure française ; le jour J reçoit le `niveau_j1` du bulletin de J-1 (D008) | Lue directement, pour le contrôle des indicateurs 2 et 6 (pas dans une table gold) |
+| `fait_meteo_jour` | Données climatologiques | `climatologie/Q_21_*_RR-T-Vent.csv.gz`, `Q_21_*_autres-parametres.csv.gz` | Pluie, températures, vent, humidité par station et par jour, avec les codes qualité de Météo-France ; une valeur vide avec un code rempli devient vide | `gold_departement_jour` (moyenne du panel, Côte-d'Or) |
 
-Les tables gold sont décrites dans le [schéma de l'entrepôt](schema-entrepot.md), partie 5. Elles ne sont pas encore construites : les résultats des fiches viennent de calculs d'exploration sur la couche silver.
+Les tables gold sont décrites dans le [schéma de l'entrepôt](schema-entrepot.md), partie 5 (en cours, PR #292) : `gold_departement_jour`, `gold_commune`, `gold_feu`, construites par `src/construire_gold.py` (#269, en cours, PR #292). Le plan initial prévoyait une table `gold_ete_departement` à la place de `gold_feu` : elle n'a pas été gardée, un été se calculant depuis `gold_departement_jour` sans figer le seuil d'IFM (D024, D036).
 
 ## 3. Les sources concurrentes et le choix retenu
 
@@ -56,16 +56,16 @@ Les tables gold sont décrites dans le [schéma de l'entrepôt](schema-entrepot.
 
 Les colonnes sont celles de la couche silver. Les noms des colonnes des fichiers bruts sont dans la ligne « Source précise » de chaque fiche.
 
-| Indicateur | Hypothèse | Tables et colonnes silver | Table gold prévue |
+| Indicateur | Hypothèse | Tables et colonnes silver (avant la gold) | Table gold lue |
 |---|---|---|---|
-| [1 : part des feux hors juin-septembre](../kpi/indicateurs/fiche-kpi-h4.md) | H4 (P2) | `fait_feu` (`date_alerte`, `code_departement`, `doublon_possible`) ; `dim_date` (`est_ete`, `mois`) | Aucune (calcul direct) |
-| [2 : jours à IFM 21,3 ou plus (plutôt jaune), d'un été à l'autre](../kpi/indicateurs/fiche-kpi-g11.md) | H9 (P1) | `fait_ifm_jour` (`id_maille`, `date`, `ifm`) ; `dim_maille` (`code_departement`) ; `fait_mdf_jour` (`date`, `niveau`) pour le contrôle | `gold_ete_departement` |
-| [3 : taux de jours avec un feu, par classe d'indice](../kpi/indicateurs/fiche-kpi-h2.md) | H2 (P1) | `fait_feu` (`date_alerte`, `code_departement`) ; `fait_ifm_jour` (`ifm`) ; `dim_maille` (`code_departement`) ; `dim_departement` (`est_bfc`) | `gold_departement_jour` |
-| [4 : part des feux partis par indice bas](../kpi/indicateurs/fiche-kpi-h5.md) | H5 (P1) | `fait_feu` (`date_alerte`, `code_departement`, `nature`) ; `fait_ifm_jour` (`ifm`) ; `dim_maille` ; `fait_meteo_jour` (`rr_mm`, `tx_c`, `q_rr`, `q_tx`) ; `dim_station` | `gold_departement_jour` |
-| [5 : feux pour 100 km² de forêt](../kpi/indicateurs/fiche-kpi-h1.md) | H1 (P2) | `fait_feu` (`code_insee`, `date_alerte`) ; `dim_commune` (`surface_foret_km2`) ; **EPCI : colonne absente du silver** (voir partie 6) | `gold_commune` |
-| [6 : jours de feu couverts et jours de dispositif par seuil](../kpi/indicateurs/fiche-kpi-h3.md) | H3 (P1) | `fait_feu` (`date_alerte`, `code_departement`) ; `fait_ifm_jour` (`ifm`) ; `dim_maille` ; `fait_mdf_jour` (`niveau`) | `gold_departement_jour` |
-| [7 : part des communes à fort enjeu](../kpi/indicateurs/fiche-kpi-g10.md) | H8 (P2) | `dim_commune` (`population`, `surface_foret_km2`, `part_foret`, `code_departement`) | `gold_commune` |
-| [H7 : feux du week-end et des jours fériés](../kpi/indicateurs/fiche-kpi-g3.md) (secondaire) | H7 (P2) | `fait_feu` (`date_alerte`, `code_departement`) ; `dim_date` (`est_weekend`, `est_ferie`) | Aucune (calcul direct) |
+| [1 : part des feux hors juin-septembre](../kpi/indicateurs/fiche-kpi-h4.md) | H4 (P2) | `fait_feu` (`date_alerte`, `code_departement`, `doublon_possible`) ; `dim_date` (`est_ete`, `mois`) | `gold_feu` (`est_ete`, `mois`) |
+| [2 : jours à IFM 21,3 ou plus (plutôt jaune), d'un été à l'autre](../kpi/indicateurs/fiche-kpi-g11.md) | H9 (P1) | `fait_ifm_jour` (`id_maille`, `date`, `ifm`) ; `dim_maille` (`code_departement`) ; `fait_mdf_jour` (`date`, `niveau`) pour le contrôle | `gold_departement_jour` (`ifm_moyen`), été calculé en filtrant juin-septembre |
+| [3 : taux de jours avec un feu, par classe d'indice](../kpi/indicateurs/fiche-kpi-h2.md) | H2 (P1) | `fait_feu` (`date_alerte`, `code_departement`) ; `fait_ifm_jour` (`ifm`) ; `dim_maille` (`code_departement`) ; `dim_departement` (`est_bfc`) | `gold_departement_jour` (`ifm_moyen`, `est_jour_de_feu`) |
+| [4 : part des feux partis par indice bas](../kpi/indicateurs/fiche-kpi-h5.md) | H5 (P1) | `fait_feu` (`date_alerte`, `code_departement`, `nature`) ; `fait_ifm_jour` (`ifm`) ; `dim_maille` ; `fait_meteo_jour` (`rr_mm`, `tx_c`, `q_rr`, `q_tx`) ; `dim_station` | `gold_feu` (`ifm_jour`) ; `gold_departement_jour` (`tx_moyenne_c`, `rr_moyenne_mm`, panel de 12 stations, Côte-d'Or) |
+| [5 : feux pour 100 km² de forêt](../kpi/indicateurs/fiche-kpi-h1.md) | H1 (P2) | `fait_feu` (`code_insee`, `date_alerte`) ; `dim_commune` (`surface_foret_km2`, `code_epci`) | `gold_commune` (`nb_feux_2015_2025`, `surface_foret_km2`, `code_epci`) |
+| [6 : jours de feu couverts et jours de dispositif par seuil](../kpi/indicateurs/fiche-kpi-h3.md) | H3 (P1) | `fait_feu` (`date_alerte`, `code_departement`) ; `fait_ifm_jour` (`ifm`) ; `dim_maille` ; `fait_mdf_jour` (`niveau`) | `gold_departement_jour` (`ifm_moyen`, `est_jour_de_feu`) |
+| [7 : part des communes à fort enjeu](../kpi/indicateurs/fiche-kpi-g10.md) | H8 (P2) | `dim_commune` (`population`, `surface_foret_km2`, `part_foret`, `code_departement`) | `gold_commune` (`population`, `part_foret`) |
+| [H7 : feux du week-end et des jours fériés](../kpi/indicateurs/fiche-kpi-g3.md) (secondaire) | H7 (P2) | `fait_feu` (`date_alerte`, `code_departement`) ; `dim_date` (`est_weekend`, `est_ferie`) | `gold_feu` (`est_weekend_ferie`) |
 
 ## 5. Licences et données personnelles
 
@@ -80,8 +80,8 @@ Les colonnes sont celles de la couche silver. Les noms des colonnes des fichiers
 
 Aucune source ne contient de donnée personnelle au sens du RGPD. Les fichiers bruts restent hors du dépôt, qui est public (`data/raw/` est exclu de Git) : c'est une condition de la licence de la BDIFF (D005), et chaque membre télécharge les sources avec les scripts de `src/`.
 
-## 6. Écarts relevés en écrivant ce catalogue
+## 6. Écarts relevés en écrivant ce catalogue, et leur suite
 
-- **L'EPCI n'est pas dans la couche silver.** L'indicateur 5 regroupe les communes par EPCI (colonne `codes_siren_des_epci` d'Admin Express), mais `dim_commune` n'a pas de colonne EPCI : à ajouter avant de construire `gold_commune` (équipe Modélisation).
-- **La colonne `doublon_possible`** (D028) est sur la branche `modelisation`, pas encore sur `dev`.
-- **Les tables gold ne sont pas construites** : les résultats des fiches viennent de calculs d'exploration sur la couche silver, à refaire en gold.
+- **L'EPCI n'était pas dans la couche silver.** En cours (#269, PR #292) : `dim_commune.code_epci` ajouté, rempli depuis Admin Express ; pas encore fusionné dans `modelisation`.
+- **La colonne `doublon_possible`** (D028) était sur la branche `modelisation`, pas encore sur `dev`. Toujours pas résolu : la PR #208 a fusionné la colonne dans `modelisation`, mais `modelisation` n'a pas encore été remontée dans `dev` ; la colonne n'est donc pas sur `dev`.
+- **Les tables gold n'étaient pas construites.** En cours (#269, PR #292, `src/construire_gold.py`) : les chiffres des fiches, obtenus par des calculs d'exploration sur la couche silver, sont retrouvés à l'identique depuis la gold (vérifié pour les 8 fiches) ; en attente de fusion dans `modelisation`.
