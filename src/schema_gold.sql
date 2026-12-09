@@ -34,8 +34,10 @@ CREATE TABLE gold_departement_jour (
     date             DATE    NOT NULL REFERENCES dim_date (date),
     ifm_moyen        DOUBLE,                     -- moyenne des mailles dont le centre est dans le département
     ifm_max          DOUBLE,                     -- maximum des mailles (paramètre testé par plusieurs fiches)
-    est_jour_de_feu  BOOLEAN NOT NULL,           -- au moins un feu de forêt ce jour dans ce département (glossaire)
-    nb_feux          INTEGER NOT NULL,           -- nombre de feux ce jour (doublons possibles compris, D028)
+    -- vide hors de 2006-2025 (la BDIFF n'est chargée que sur ces années, #39) : un jour sans
+    -- donnée de feu n'est pas un jour sans feu (relevé par Melvyn, PR #292)
+    est_jour_de_feu  BOOLEAN,                    -- au moins un feu de forêt ce jour dans ce département (glossaire)
+    nb_feux          INTEGER,                    -- nombre de feux ce jour (doublons possibles compris, D028)
     tx_moyenne_c     DOUBLE,                     -- Côte-d'Or seulement : moyenne du panel de stations (indicateur 4)
     rr_moyenne_mm    DOUBLE,                     -- Côte-d'Or seulement : idem, pluie de 6 h à 6 h UTC (indicateur 4)
     PRIMARY KEY (code_departement, date)
