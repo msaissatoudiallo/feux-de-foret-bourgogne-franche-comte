@@ -75,7 +75,7 @@ Elle porte sur **P1**, la décision centrale de la commande : le seuil de décle
 **Ce que cela veut dire pour le SDIS :**
 - **Les deux groupes de chefs de centre ont en partie raison.** L'indice « alerte pour rien » : au seuil IFM 21,3 (plutôt jaune), il déclencherait 26 jours par an en Côte-d'Or, pour environ 9 jours de feu par an (97 en 11 ans) ; c'est inévitable, même avec le meilleur seuil. Et il « rate des feux » : au printemps, il est vert presque tous les jours, et 29 des 118 feux sont partis un jour à IFM < 11,2 (vert) (indicateur 4).
 - **L'indice reste la bonne base pour déclencher l'été** (objectif O1), mais le seuil est un **compromis** entre jours de feu couverts et jours de dispositif, que le SDIS choisit sur le tableau des seuils. C'est un élément de l'analyse croisée que fait déjà la préfecture (arrêté préfectoral n° 1018, voir l'[étude externe](../docs/etude-externe.md)), pas une règle automatique.
-- **Le printemps ne peut pas dépendre de l'indice** : la prévention s'y décide au calendrier (objectif O2). Les objectifs O1 à O4 sont dans les [objectifs](objectifs.md).
+- **Le printemps ne peut pas dépendre de l'indice** : la prévention s'y décide au calendrier (objectif O4). Les objectifs O1 à O4 sont dans les [objectifs](objectifs.md).
 
 **Ce qui pourrait encore changer le verdict :** le modèle de l'analyse (`docs/analyse-statistique/methode-analyse.md`, partie 8). Si l'IFM n'apporte plus rien une fois le mois, l'année et le département pris en compte, l'hypothèse devient **infirmée**, et le dispositif se planifie au calendrier.
 
