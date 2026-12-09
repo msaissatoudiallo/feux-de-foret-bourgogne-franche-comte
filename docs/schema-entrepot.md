@@ -75,17 +75,19 @@ Une flèche va de la table qui porte la clé étrangère vers la table qu'elle d
 
 ## 5. Les tables gold (pour les KPI)
 
-| Table | Une ligne = | Clé primaire | Construite depuis | Questions et hypothèses |
+Construites par `src/construire_gold.py` (ticket #269), en lecture de la couche silver, jamais modifiée. **3 tables**, qui remplacent le plan v0 ci-dessous : `gold_ete_departement` n'existe plus (un été se calcule depuis `gold_departement_jour`, pour garder le choix du seuil d'IFM, D024) ; `gold_feu` est nouveau (plusieurs fiches indicateur repartent d'un feu enrichi des mêmes champs : mois, jour férié, IFM du département ce jour-là). Choix du groupe, journal.
+
+| Table | Une ligne = | Clé primaire | Construite depuis | Indicateurs |
 |---|---|---|---|---|
-| `gold_departement_jour` | un département pour un jour (2015-2025, D021) | (`code_departement`, `date`) | `fait_feu`, `fait_ifm_jour`, `dim_maille`, `fait_mdf_jour` | R3, R4, R5 (H2, H3, H5) |
-| `gold_commune` | une commune de Côte-d'Or | `code_insee` | `dim_commune`, `fait_feu` | R1 (H1, H8) |
-| `gold_ete_departement` | un département pour un été (1996-2025, D025) | (`code_departement`, `annee`) | `fait_ifm_jour`, `dim_maille`, `fait_mdf_jour` | R6 (H9) |
+| `gold_departement_jour` | un département pour un jour (couverture de `fait_ifm_jour`) | (`code_departement`, `date`) | `fait_ifm_jour`, `dim_maille`, `fait_feu`, `fait_meteo_jour` | 2, 3, 4, 6 |
+| `gold_commune` | une commune de métropole | `code_insee` | `dim_commune`, `fait_feu` | 5, 7 |
+| `gold_feu` | un feu de forêt | `id_feu` | `fait_feu`, `dim_date`, `dim_commune`, `gold_departement_jour` | 1, 4, 5, G3 (H7) |
 
-- **`gold_departement_jour`** : nombre de feux, IFM moyen et maximal des mailles du département, classe de danger selon le seuil choisi, niveau de la Météo des forêts (depuis 2024). C'est la base des taux de jours avec feu par classe (H2), de la part des jours de feu couverts et des jours de dispositif (H3, D021), pour chaque seuil (R5).
-- **`gold_commune`** : nombre de feux de 2015-2025, surface de forêt, population, feux par 100 km² de forêt (H1, D021), commune à fort enjeu (H8).
-- **`gold_ete_departement`** : nombre de jours de danger élevé par été (H9), et jours au niveau 3 ou plus de la Météo des forêts pour le contrôle sur 2024-2026.
+- **`gold_departement_jour`** : IFM moyen et maximal des mailles du département, nombre de feux et jour de feu ou non, et, pour la Côte-d'Or seulement, la météo moyenne d'un panel de 12 stations (température maximale, pluie), utile à l'indicateur 4. La classe de danger et un seuil d'IFM ne sont **pas** stockés ici : chaque fiche choisit son seuil en lisant `ifm_moyen` (ou `ifm_max`).
+- **`gold_commune`** : surface de forêt, population, EPCI (D023, règle de regroupement de l'indicateur 5) et nombre de feux de 2015-2025.
+- **`gold_feu`** : un feu enrichi du mois, du jour de la semaine, de l'été ou non, du week-end ou jour férié ou non, de l'EPCI de sa commune (si connue, #168, D026) et de l'IFM du département ce jour-là. `doublon_possible` (D028) est repris tel quel : aucun feu n'est retiré en gold.
 
-Les R2 (mois, jours, heures) se calculent directement depuis `fait_feu` et `dim_date`, sans table gold dédiée.
+Les classements par communes à fort enjeu (H8) ou par EPCI (H1) se calculent depuis `gold_commune`, pas en gold : la médiane et le seuil de surface minimale sont des paramètres que chaque fiche fait varier.
 
 **Hors schéma :** les Interventions SDIS servent seulement au contrôle de la complétude de la BDIFF (#42). Elles restent en bronze.
 
