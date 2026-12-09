@@ -68,7 +68,7 @@ feux, foret = con.execute(
 ).fetchone()
 verifier("Indicateur 5 : taux de référence (/100 km²)", round(feux / foret * 100, 2), 3.49)
 
-# Indicateur 2 (G11) : 13,2 jours de danger élevé par été en moyenne, 1996-2025, seuil 21,3.
+# Indicateur 2 (G11) : 13,2 jours d'été à IFM ≥ 21,3 (plutôt jaune) en moyenne, 1996-2025.
 moyenne = con.execute(
     """
     SELECT avg(jours) FROM (
@@ -79,24 +79,26 @@ moyenne = con.execute(
     )
     """
 ).fetchone()[0]
-verifier("Indicateur 2 : jours de danger élevé par été (moyenne)", round(moyenne, 1), 13.2)
+verifier("Indicateur 2 : jours d'été à IFM >= 21,3 (plutôt jaune), par été (moyenne)", round(moyenne, 1), 13.2)
 
 # Indicateur 3 (H2) : taux de jours de feu par classe d'indice, Côte-d'Or, 2015-2025.
+# Bornes exclusives à droite (comme le seuil >= 21,3 de l'indicateur 6) pour qu'un jour
+# ne compte que dans une seule classe.
 faible, modere, eleve = con.execute(
     """
     SELECT
         100.0 * sum((ifm_moyen < 11.2)::INT) FILTER (WHERE est_jour_de_feu) / sum((ifm_moyen < 11.2)::INT),
-        100.0 * sum((ifm_moyen BETWEEN 11.2 AND 21.3)::INT) FILTER (WHERE est_jour_de_feu)
-            / sum((ifm_moyen BETWEEN 11.2 AND 21.3)::INT),
-        100.0 * sum((ifm_moyen BETWEEN 21.3 AND 38)::INT) FILTER (WHERE est_jour_de_feu)
-            / sum((ifm_moyen BETWEEN 21.3 AND 38)::INT)
+        100.0 * sum((ifm_moyen >= 11.2 AND ifm_moyen < 21.3)::INT) FILTER (WHERE est_jour_de_feu)
+            / sum((ifm_moyen >= 11.2 AND ifm_moyen < 21.3)::INT),
+        100.0 * sum((ifm_moyen >= 21.3 AND ifm_moyen < 38)::INT) FILTER (WHERE est_jour_de_feu)
+            / sum((ifm_moyen >= 21.3 AND ifm_moyen < 38)::INT)
     FROM gold_departement_jour
     WHERE code_departement = '21' AND date BETWEEN '2015-01-01' AND '2025-12-31'
     """
 ).fetchone()
-verifier("Indicateur 3 : taux de jours de feu, classe faible (%)", round(faible, 1), 0.8)
-verifier("Indicateur 3 : taux de jours de feu, classe modérée (%)", round(modere, 1), 5.2)
-verifier("Indicateur 3 : taux de jours de feu, classe élevée (%)", round(eleve, 1), 15.1)
+verifier("Indicateur 3 : taux de jours de feu, IFM < 11,2 (%)", round(faible, 1), 0.8)
+verifier("Indicateur 3 : taux de jours de feu, IFM de 11,2 à 21,3 (%)", round(modere, 1), 5.2)
+verifier("Indicateur 3 : taux de jours de feu, IFM de 21,3 à 38 (%)", round(eleve, 1), 15.1)
 
 # Indicateur 6 (H3) : seuil 21,3, 2015-2025 : 42,8 % des jours de feu de la région couverts,
 # 25,9 jours de dispositif par an en Côte-d'Or.
