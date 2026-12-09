@@ -17,7 +17,7 @@ Vous nous avez posé deux questions pour l'été 2027 : **à partir de quel nive
 
 | | Ce que vous faites | Ce que vous obtenez | Ce que ça coûte par été | Sommes-nous sûrs du résultat ? |
 |---|---|---|---|---|
-| **1** | Lancer le dispositif renforcé dès que l'indice atteint **21,3 (le jaune, le plus souvent)** | Vos équipes sont déjà sur le terrain **4 jours de feu sur 10** | **26 jours** de dispositif, environ **22 000 €** | **Oui**, c'est calculé sur 11 étés |
+| **1** | Lancer le dispositif renforcé dès que l'indice atteint **21,3 (le jaune, le plus souvent)** | Vos équipes sont déjà sur le terrain **4 jours de feu sur 10** | **26 jours** de dispositif, environ **22 000 €** | **Oui**, c'est calculé sur 11 années (2015 à 2025) |
 | **2** | Prévoir au budget 2027 **22 jours** de dispositif d'été, et décider au 22ᵉ jour | Un budget fondé sur la hausse du danger, et une règle écrite pour les étés chauds | Environ **18 700 €**, plus la rallonge des étés chauds | **Oui** pour la hausse ; mais les derniers étés ont souvent dépassé 22 jours |
 | **3** | Faire passer les patrouilles de ces jours-là par **157 communes** à la fois boisées et habitées | Une surveillance là où sont partis **près de la moitié des feux** | Presque rien en plus : les patrouilles ont lieu de toute façon | **Non** : on ne sait pas combien de feux elles éviteront |
 | **4** | Mener chaque année une **campagne de prévention en mars-avril**, quelle que soit la couleur | Une action sur les feux de printemps, que l'indice ne voit pas | À chiffrer par vous (sensibilisation, contrôles) | **Non** : aucune étude n'en mesure l'effet |
@@ -32,10 +32,10 @@ Les euros reposent sur un prix de **850 € la journée de dispositif**, que nou
 
 **Ce que ça coûte.** Environ **22 000 € par été** pour 26 jours, au prix supposé. Si vous lancez aujourd'hui le dispositif à l'orange, notre proposition ajoute environ **23 jours, soit 20 000 €** par été. Elle est **rentable si elle évite environ 3 hectares de forêt brûlée par an**, à peu près un feu moyen.
 
-**Sommes-nous sûrs du résultat ?** Oui : plus l'indice monte, plus les feux sont fréquents, en Côte-d'Or comme ailleurs en France. Et nous l'avons vérifié : ce n'est pas seulement parce que l'indice est haut en été. En comparant des jours du même mois, l'indice annonce toujours les feux. Sur les étés 2023 à 2025, que notre calcul n'avait pas utilisés, des dates fixes auraient couvert **près de 4 fois moins** de jours de feu que l'indice, pour le même nombre de jours de dispositif.
+**Sommes-nous sûrs du résultat ?** Oui : plus l'indice monte, plus les feux sont fréquents, en Côte-d'Or comme ailleurs en France. Et nous l'avons vérifié : ce n'est pas seulement parce que l'indice est haut en été. En comparant des jours du même mois, l'indice annonce toujours les feux. Sur les années 2023 à 2025, que notre calcul n'avait pas utilisés, des dates fixes auraient couvert **près de 4 fois moins** de jours de feu que l'indice, pour le même nombre de jours de dispositif.
 
 **Ce qui peut ne pas marcher.**
-- Sur les trois derniers étés, le dispositif n'aurait été en place que **3 jours de feu sur 10**, au lieu de 4.
+- Sur les trois dernières années (2023 à 2025), le dispositif n'aurait été en place que **3 jours de feu sur 10**, au lieu de 4.
 - **4 jours de dispositif sur 5 se passent sans aucun feu.** C'est le prix d'un dispositif de prévention, pas une erreur : on ne sait pas d'avance quel jour un feu partira.
 
 **Ce qu'il faut pour le suivre.** Tenir dès 2027 **la liste des jours où vous lancez réellement le dispositif**. Avec elle et les feux des étés 2027 à 2029, nous pourrons dire en **2030** si le dispositif a fait baisser les feux.
@@ -99,7 +99,7 @@ Par ordre d'importance :
 
 - **Renforcer le dispositif le week-end et les jours fériés** : il n'y part pas plus de feux que les autres jours.
 - **Juger la rapidité d'arrivée des secours** : nous n'avons pas eu l'heure d'arrivée des secours sur les feux.
-- **Lancer le dispositif d'été à dates fixes**, sans regarder l'indice : nous l'avons vérifié, des dates fixes auraient couvert près de 4 fois moins de jours de feu que l'indice, pour le même nombre de jours de dispositif (étés 2023 à 2025).
+- **Lancer le dispositif d'été à dates fixes**, sans regarder l'indice : nous l'avons vérifié, des dates fixes auraient couvert près de 4 fois moins de jours de feu que l'indice, pour le même nombre de jours de dispositif (années 2023 à 2025).
 
 ## Pour aller plus loin
 
