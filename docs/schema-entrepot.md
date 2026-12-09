@@ -1,6 +1,6 @@
 # Schéma de l'entrepôt v0
 
-Ticket #41 (équipe Modélisation : Audrey, Aissatou). Dernière mise à jour : 2026-11-20.
+Ticket #41 (équipe Modélisation : Audrey, Aissatou). Dernière mise à jour : 2026-12-09 (diagramme de la couche silver, #277).
 
 Ce schéma part des **6 questions retenues** (R1 à R6) et des **6 sources retenues** (D020, `docs/perimetre-retenu.md`). L'entrepôt est une base DuckDB (D018), reconstruite par les scripts de `src/`. Le SQL des tables silver est dans [`src/schema_silver.sql`](../src/schema_silver.sql).
 
@@ -18,19 +18,118 @@ Ce schéma part des **6 questions retenues** (R1 à R6) et des **6 sources reten
 
 ## 2. Vue d'ensemble
 
-```
-fait_feu ───────────► dim_date, dim_commune, dim_departement
-fait_ifm_jour ──────► dim_date, dim_maille
-fait_mdf_jour ──────► dim_date, dim_departement
-fait_meteo_jour ────► dim_date, dim_station
+Le diagramme ci-dessous montre les 10 tables de la couche silver, leurs colonnes et les liens entre elles, d'après [`src/schema_silver.sql`](../src/schema_silver.sql). GitHub l'affiche directement.
 
-dim_commune ────────► dim_departement
-passage_commune ────► dim_commune
-dim_maille ─────────► dim_departement
-dim_station ────────► dim_departement, dim_commune
+```mermaid
+erDiagram
+    dim_departement ||--o{ dim_commune : code_departement
+    dim_commune ||--o{ passage_commune : code_insee_actuel
+    dim_departement |o--o{ dim_maille : code_departement
+    dim_departement ||--o{ dim_station : code_departement
+    dim_commune |o--o{ dim_station : code_insee
+    dim_date ||--o{ fait_feu : date_alerte
+    dim_commune |o--o{ fait_feu : code_insee
+    dim_departement ||--o{ fait_feu : code_departement
+    dim_maille ||--o{ fait_ifm_jour : id_maille
+    dim_date ||--o{ fait_ifm_jour : date
+    dim_departement ||--o{ fait_mdf_jour : code_departement
+    dim_date ||--o{ fait_mdf_jour : date
+    dim_station ||--o{ fait_meteo_jour : num_poste
+    dim_date ||--o{ fait_meteo_jour : date
+    dim_date {
+        DATE date PK
+        SMALLINT annee
+        TINYINT mois
+        TINYINT jour_semaine
+        BOOLEAN est_weekend
+        BOOLEAN est_ferie
+        VARCHAR nom_ferie
+        BOOLEAN est_ete
+    }
+    dim_departement {
+        VARCHAR code_departement PK
+        VARCHAR nom
+        VARCHAR code_region
+        BOOLEAN est_bfc
+    }
+    dim_commune {
+        VARCHAR code_insee PK
+        VARCHAR nom
+        VARCHAR code_departement FK
+        INTEGER population
+        DOUBLE surface_km2
+        DOUBLE surface_foret_km2
+        DOUBLE part_foret
+    }
+    passage_commune {
+        VARCHAR code_insee_ancien PK
+        VARCHAR code_insee_actuel FK
+    }
+    dim_maille {
+        VARCHAR id_maille PK
+        DOUBLE latitude
+        DOUBLE longitude
+        VARCHAR code_departement FK
+    }
+    dim_station {
+        VARCHAR num_poste PK
+        VARCHAR nom
+        DOUBLE latitude
+        DOUBLE longitude
+        INTEGER altitude_m
+        VARCHAR code_departement FK
+        VARCHAR code_insee FK
+    }
+    fait_feu {
+        VARCHAR id_feu PK
+        SMALLINT annee
+        INTEGER numero
+        DATE date_alerte FK
+        TIME heure_alerte
+        VARCHAR code_insee_bdiff
+        VARCHAR code_insee FK
+        VARCHAR code_departement FK
+        BIGINT surface_parcourue_m2
+        BIGINT surface_foret_m2
+        VARCHAR precision_surfaces
+        VARCHAR nature
+        BOOLEAN ancien_formulaire
+        BOOLEAN doublon_possible
+    }
+    fait_ifm_jour {
+        VARCHAR id_maille PK,FK
+        DATE date PK,FK
+        DOUBLE ifm
+    }
+    fait_mdf_jour {
+        VARCHAR code_departement PK,FK
+        DATE date PK,FK
+        DATE date_bulletin
+        TINYINT niveau
+    }
+    fait_meteo_jour {
+        VARCHAR num_poste PK,FK
+        DATE date PK,FK
+        DOUBLE rr_mm
+        DOUBLE tx_c
+        DOUBLE tn_c
+        DOUBLE ffm_ms
+        DOUBLE un_pct
+        TINYINT q_rr
+        TINYINT q_tx
+        TINYINT q_tn
+        TINYINT q_ffm
+        TINYINT q_un
+    }
 ```
 
-Une flèche va de la table qui porte la clé étrangère vers la table qu'elle désigne.
+**Comment le lire :**
+- chaque boîte est une table : `dim_*` pour les dimensions (ce qui décrit : dates, lieux, stations), `fait_*` pour les faits (ce qui est mesuré : feux, IFM, niveaux de la Météo des forêts, météo) ;
+- **PK** (clé primaire) : la ou les colonnes qui identifient une ligne ; **FK** (clé étrangère) : une colonne qui renvoie à la clé primaire d'une autre table ;
+- un trait relie la table qui porte la clé étrangère à la table qu'elle désigne ; le nom écrit sur le trait est la colonne de jointure ;
+- `||--o{` : une ligne de la table de gauche correspond à zéro, une ou plusieurs lignes de la table de droite (un département a plusieurs communes) ; `|o--o{` : la clé étrangère peut être vide (une maille en mer n'a pas de département, D029 ; un feu dont la commune est introuvable n'a pas de `code_insee`, D026).
+
+Les tables gold, calculées à partir de ces tables, sont décrites dans la partie 5.
 
 ## 3. Les dimensions (silver)
 
