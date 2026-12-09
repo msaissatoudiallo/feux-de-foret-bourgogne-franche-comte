@@ -41,11 +41,11 @@ for debut, fin in ((2015, 2025), (2015, 2022), (2023, 2025)):
         SELECT 100 * avg((i.ifm >= {SEUIL})::INT), count(*)
         FROM jours_feu j JOIN ifm_dep i USING (code_departement, date)
         WHERE j.annee BETWEEN {debut} AND {fin}
-    """).fetchone()
+    """).fetchall()[0]
     jours = con.sql(f"""
         SELECT count(*) / ({fin} - {debut} + 1) FROM ifm_dep
         WHERE code_departement = '21' AND ifm >= {SEUIL} AND year(date) BETWEEN {debut} AND {fin}
-    """).fetchone()[0]
+    """).fetchall()[0][0]
     print(f"  {debut}-{fin} : {couv:.1f} % des {n} jours de feu de la région couverts ; {jours:.1f} jours de dispositif par an en Côte-d'Or")
 par_an = con.sql(f"""
     SELECT j.annee, 100 * avg((i.ifm >= {SEUIL})::INT) AS couv, count(*) AS n
