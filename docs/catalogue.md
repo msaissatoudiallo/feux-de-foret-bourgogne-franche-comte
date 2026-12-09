@@ -18,7 +18,7 @@ Ce catalogue suit chaque donnée **de la source au tableau de bord** : d'où ell
 |---|---|---|
 | **Bronze** | `data/raw/`, hors de Git | Les fichiers des sources, **tels qu'ils sont publiés** : jamais modifiés ni décompressés (D005). Un script `src/charger_*.py` par source. |
 | **Silver** | `entrepot.duckdb`, tables `dim_*` et `fait_*` | Les données nettoyées au grain le plus fin (une maille et un jour, un feu…), pour pouvoir faire varier les paramètres des indicateurs (D024). Construit par `src/construire_silver.py`. |
-| **Gold** | `entrepot.duckdb`, tables `gold_*` | Les tables prêtes pour les indicateurs et le tableau de bord. Elles ne figent aucun paramètre (seuil d'IFM, définition de l'été, moyenne ou maximum des mailles…) : chaque script d'indicateur choisit le sien en les lisant (D024). Construites par `src/construire_gold.py` (#269). |
+| **Gold** | `entrepot.duckdb`, tables `gold_*` | Les tables prêtes pour les indicateurs et le tableau de bord. Elles ne figent aucun paramètre (seuil d'IFM, définition de l'été, moyenne ou maximum des mailles…) : chaque script d'indicateur choisit le sien en les lisant (D024). En cours (#269, PR #292) par `src/construire_gold.py`. |
 
 ## 2. Les tables de l'entrepôt, de la source à la couche gold
 
@@ -26,7 +26,7 @@ Ce catalogue suit chaque donnée **de la source au tableau de bord** : d'où ell
 |---|---|---|---|---|
 | `dim_date` | Aucune (calculée) | – | Un jour de 1996 à 2026 ; week-end, 11 jours fériés calculés par règle, été (juin à septembre) | `gold_feu` |
 | `dim_departement` | Admin Express | `admin_express/departements_AAAA.geojson` | 96 départements de métropole, outre-mer écarté (D022) ; repère la Bourgogne-Franche-Comté (`est_bfc`) | `gold_departement_jour`, `gold_commune`, `gold_feu` |
-| `dim_commune` | Admin Express ; BD Forêt V2 | `admin_express/communes_AAAA_DD.geojson` ; `bd_foret/BDFORET_2-0__SHP_LAMB93_D021_2017-10-04.7z` | Communes de l'édition la plus récente (D023) ; surface calculée en Lambert 93 ; surface de forêt sans les peupleraies, Côte-d'Or seulement (D027) ; EPCI (`code_epci`, ajouté pour l'indicateur 5, #269) | `gold_commune`, `gold_feu` |
+| `dim_commune` | Admin Express ; BD Forêt V2 | `admin_express/communes_AAAA_DD.geojson` ; `bd_foret/BDFORET_2-0__SHP_LAMB93_D021_2017-10-04.7z` | Communes de l'édition la plus récente (D023) ; surface calculée en Lambert 93 ; surface de forêt sans les peupleraies, Côte-d'Or seulement (D027) ; EPCI (`code_epci`, pour l'indicateur 5, en cours #269, PR #292) | `gold_commune`, `gold_feu` |
 | `passage_commune` | Admin Express | `admin_express/communes_2017_DD.geojson` et édition récente | Ancien code de commune fusionnée → code actuel (D023) | Par `fait_feu` |
 | `dim_maille` | Copernicus EWDS ; Admin Express | `copernicus/ifm_*.nc` ; `departements_AAAA.geojson` | Une maille de 0,25°, rattachée au département qui contient son centre ; vide en mer ou à l'étranger | `gold_departement_jour` |
 | `dim_station` | Données climatologiques ; Admin Express | `climatologie/Q_21_*.csv.gz` | Stations de Côte-d'Or, rattachées à leur commune | `gold_departement_jour` (panel de 12 stations, #269) |
@@ -35,7 +35,7 @@ Ce catalogue suit chaque donnée **de la source au tableau de bord** : d'où ell
 | `fait_mdf_jour` | Météo des forêts | `meteo_des_forets/mdf_AAAA.csv.gz` (2024-2026) | Séparateurs et codes de département harmonisés ; date du bulletin passée de UTC à l'heure française ; le jour J reçoit le `niveau_j1` du bulletin de J-1 (D008) | Lue directement, pour le contrôle des indicateurs 2 et 6 (pas dans une table gold) |
 | `fait_meteo_jour` | Données climatologiques | `climatologie/Q_21_*_RR-T-Vent.csv.gz`, `Q_21_*_autres-parametres.csv.gz` | Pluie, températures, vent, humidité par station et par jour, avec les codes qualité de Météo-France ; une valeur vide avec un code rempli devient vide | `gold_departement_jour` (moyenne du panel, Côte-d'Or) |
 
-Les tables gold sont décrites dans le [schéma de l'entrepôt](schema-entrepot.md), partie 5, et construites par [`src/construire_gold.py`](../src/construire_gold.py) (#269) : `gold_departement_jour`, `gold_commune`, `gold_feu`. Le plan initial prévoyait une table `gold_ete_departement` à la place de `gold_feu` : elle n'a pas été gardée, un été se calculant depuis `gold_departement_jour` sans figer le seuil d'IFM (D024, D036).
+Les tables gold sont décrites dans le [schéma de l'entrepôt](schema-entrepot.md), partie 5 (en cours, PR #292) : `gold_departement_jour`, `gold_commune`, `gold_feu`, construites par `src/construire_gold.py` (#269, en cours, PR #292). Le plan initial prévoyait une table `gold_ete_departement` à la place de `gold_feu` : elle n'a pas été gardée, un été se calculant depuis `gold_departement_jour` sans figer le seuil d'IFM (D024, D036).
 
 ## 3. Les sources concurrentes et le choix retenu
 
@@ -82,6 +82,6 @@ Aucune source ne contient de donnée personnelle au sens du RGPD. Les fichiers b
 
 ## 6. Écarts relevés en écrivant ce catalogue, et leur suite
 
-- **L'EPCI n'était pas dans la couche silver.** Résolu (#269) : `dim_commune.code_epci` existe, rempli depuis Admin Express.
-- **La colonne `doublon_possible`** (D028) était sur la branche `modelisation`, pas encore sur `dev`. Résolu : fusionnée dans `dev` (PR #208).
-- **Les tables gold n'étaient pas construites.** Résolu (#269, `src/construire_gold.py`) : les chiffres des fiches, obtenus par des calculs d'exploration sur la couche silver, sont retrouvés à l'identique depuis la gold (vérifié pour les 8 fiches).
+- **L'EPCI n'était pas dans la couche silver.** En cours (#269, PR #292) : `dim_commune.code_epci` ajouté, rempli depuis Admin Express ; pas encore fusionné dans `modelisation`.
+- **La colonne `doublon_possible`** (D028) était sur la branche `modelisation`, pas encore sur `dev`. Toujours pas résolu : la PR #208 a fusionné la colonne dans `modelisation`, mais `modelisation` n'a pas encore été remontée dans `dev` ; la colonne n'est donc pas sur `dev`.
+- **Les tables gold n'étaient pas construites.** En cours (#269, PR #292, `src/construire_gold.py`) : les chiffres des fiches, obtenus par des calculs d'exploration sur la couche silver, sont retrouvés à l'identique depuis la gold (vérifié pour les 8 fiches) ; en attente de fusion dans `modelisation`.
