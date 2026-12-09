@@ -1,4 +1,4 @@
-"""Indicateur 2 (H9) : évolution des jours d'été à IFM élevé en Côte-d'Or (ticket #272).
+"""Indicateur 2 (H9) : évolution des jours d'été à IFM 21,3 ou plus (plutôt jaune) en Côte-d'Or (ticket #272).
 
 Fiche : kpi/indicateurs/fiche-kpi-g11.md. C'est l'indicateur de l'objectif O2 (kpi/objectifs.md) :
 prévoir au budget le bon nombre de jours de dispositif. Le script lit l'entrepôt (entrepot.duckdb,
@@ -7,7 +7,8 @@ donne le même IFM par département et par jour. Il enregistre le graphique dans
 dataviz/indicateur_2_jours_ete.html. Le graphique ne contient que des nombres de jours par été.
 
 - IFM de la Côte-d'Or pour un jour : moyenne des mailles dont le centre est dans le département.
-- Jour d'été à IFM élevé : du 1er juin au 30 septembre, IFM d'au moins 21,3 (plutôt jaune, D031).
+- Jour compté : du 1er juin au 30 septembre, IFM d'au moins 21,3 (plutôt jaune) ; le seuil est toujours
+  nommé par sa valeur et sa couleur de la Météo des forêts, jamais « IFM élevé » seul (D031).
 - Les 30 étés de 1996 à 2025 (D025). Tendance : pente de Sen, confirmée par le test de
   Mann-Kendall unilatéral (on ne cherche qu'une hausse), au seuil de 5 %.
 - Repères : moyenne des 30 étés, tendance pour 2027, budget de l'objectif O2 (22 jours :
@@ -56,6 +57,12 @@ def nom_seuil(s: float) -> str:
     """IFM 21,3 (plutôt jaune) : valeur et couleur de la Météo des forêts (D031)."""
     valeur = nb(s) if s != int(s) else str(int(s))
     return f"IFM {valeur} ({NOMS_SEUILS[s]})" if s in NOMS_SEUILS else f"IFM {valeur}"
+
+
+def nom_jours(s: float) -> str:
+    """« IFM 21,3 ou plus (plutôt jaune) » : le seuil nommé par sa valeur et sa couleur (D031)."""
+    nom = nom_seuil(s)
+    return nom.replace(" (", " ou plus (", 1) if "(" in nom else nom + " ou plus"
 
 
 def jours_par_ete(con: duckdb.DuckDBPyConnection, seuil: float) -> tuple[list[tuple[int, int]], str]:
@@ -117,7 +124,7 @@ def graphique(etes: list[tuple[int, int]], r: dict, seuil: float, source: str) -
     """Une barre par été, dernier été mis en évidence, tendance, moyenne, budget O2 et alerte."""
     annees, jours = [a for a, _ in etes], [j for _, j in etes]
     figure = go.Figure(go.Bar(
-        x=annees, y=jours, marker_line_width=0, name="Jours d'été à IFM élevé",
+        x=annees, y=jours, marker_line_width=0, name=f"Jours d'été à {nom_jours(seuil)}",
         marker_color=[COULEUR_DERNIER if a == FIN else COULEUR_BARRE for a in annees],
         hovertemplate="Été %{x} : %{y} jours<extra></extra>",
     ))
@@ -148,10 +155,10 @@ def graphique(etes: list[tuple[int, int]], r: dict, seuil: float, source: str) -
 
     hausse = r["p"] < SEUIL_TEST and r["pente"] > 0
     titre = (
-        f"<b>Les étés à IFM élevé {'augmentent' if hausse else 'n’augmentent pas nettement'} en Côte-d'Or : "
+        f"<b>Les jours d'été à {nom_jours(seuil)} {'augmentent' if hausse else 'n’augmentent pas nettement'} en Côte-d'Or : "
         f"{'+' if r['pente'] >= 0 else ''}{nb(r['pente'] * 10)} jours par décennie</b>"
         f"<br><span style='font-size:14px;color:{TEXTE_SECONDAIRE}'>"
-        f"Jours de juin à septembre à {nom_seuil(seuil)}, étés {DEBUT}-{FIN} · "
+        f"Jours de juin à septembre à {nom_jours(seuil)}, étés {DEBUT}-{FIN} · "
         f"dernier été ({FIN}) : {etes[-1][1]} jours · "
         f"test de Mann-Kendall unilatéral : p = {nb(r['p'], 3)}, "
         f"hausse {'confirmée' if hausse else 'non confirmée'} au seuil de 5 %</span>"
@@ -160,7 +167,7 @@ def graphique(etes: list[tuple[int, int]], r: dict, seuil: float, source: str) -
         title={"text": titre, "x": 0, "xanchor": "left", "font": {"size": 19, "color": TEXTE}},
         template="plotly_white", height=600, bargap=0.2, margin={"l": 70, "r": 30, "t": 110, "b": 140},
         xaxis={"title": None, "range": [DEBUT - 0.8, ANNEE_BUDGET + 0.8], "dtick": 2},
-        yaxis={"title": "Jours d'été à IFM élevé", "gridcolor": "#ececec", "zeroline": False,
+        yaxis={"title": f"Jours d'été à {nom_jours(seuil)}", "gridcolor": "#ececec", "zeroline": False,
                "range": [0, max(max(jours), r["alerte"]) * 1.12]},
         legend={"x": 0.01, "y": 0.99, "bgcolor": "rgba(255,255,255,0.8)"},
         font={"family": "Arial, sans-serif", "color": TEXTE},
