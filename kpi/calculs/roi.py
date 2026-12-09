@@ -12,6 +12,8 @@ sensibilité (un paramètre à la fois) et le point de bascule de chaque paramè
 Les montants en euros reposent sur les paramètres de PARAMETRES, chacun avec son statut
 (sourcé, estimé ou hypothèse) : le coût d'une journée de dispositif n'est pas connu (D009).
 
+Seuls des agrégats sont affichés : aucun feu de la BDIFF n'est montré en détail (D005).
+
 Utilisation, depuis la racine du dépôt, environnement activé :
     python kpi/calculs/roi.py
     python kpi/calculs/roi.py --seuil 30 --seuil-actuel 38
@@ -73,7 +75,7 @@ def charger(entrepot: Path, seuil: float, seuil_actuel: float) -> dict:
     return {
         "jours_seuil": jours[0], "jours_actuel": jours[1], "jours_ajoutes": jours[0] - jours[1],
         "feux": nb, "feux_an": nb / n, "ha_an": ha / n, "ha_an_sans_max": (ha - ha_max) / n,
-        "ha_max": ha_max, "estimees": estimees, "feux_tous": tous[0], "ha_tous": tous[1],
+        "estimees": estimees, "feux_tous": tous[0], "ha_tous": tous[1],
     }
 
 
@@ -135,7 +137,7 @@ def main():
           f"soit {b['jours_ajoutes']:.1f} jours ajoutés")
     print(f"Plafond du bénéfice (jours ajoutés) : {b['feux']} feux sur {b['feux_tous']} ({b['feux_an']:.1f} par an), "
           f"{b['ha_an']:.1f} ha de forêt brûlés par an (sur {b['ha_tous'] / len(ANNEES):.1f} ha par an en tout) ; "
-          f"{b['ha_an_sans_max']:.1f} ha par an sans le plus grand feu ({b['ha_max']:.1f} ha) ; "
+          f"{b['ha_an_sans_max']:.1f} ha par an sans le plus grand feu ; "
           f"surfaces estimées et non mesurées pour {b['estimees']} de ces feux")
     print(f"Plafond en euros : {euros(b['ha_an'] * PARAMETRES['valeur_ha'][1])} par an si tout était évité\n")
 

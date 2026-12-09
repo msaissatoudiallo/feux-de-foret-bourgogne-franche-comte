@@ -54,7 +54,7 @@ C'est pour couvrir ces écarts que le scénario prudent double le prix (1 700 �
 
 **La part évitée.** Le dispositif ne supprime pas tous les feux : il en évite certains (présence dissuasive) et en arrête d'autres plus tôt (détection). Le bénéfice compté est une **part** du plafond : **25 %** dans le scénario central. Aucune étude ne chiffre cette part pour une patrouille en forêt de feuillus : c'est une **hypothèse**.
 
-**Un plafond fragile.** Sur les 13,1 hectares par an, plus de la moitié vient d'**un seul feu** : le feu de Chenôve du 21 juillet 2015, un jour à IFM 23,0 : 106,2 ha parcourus, dont 73,7 ha de forêt, surfaces mesurées. Sans lui, le plafond tombe à **6,4 ha par an**. Les surfaces de 21 des 44 feux sont estimées et non mesurées (colonne `precision_surfaces`).
+**Un plafond fragile.** Sur les 13,1 hectares par an, plus de la moitié vient d'**un seul feu de 2015**. Sans lui, le plafond tombe à **6,4 ha par an**. Les surfaces de 21 des 44 feux sont estimées et non mesurées (colonne `precision_surfaces`).
 
 **La première saison.** La procédure est neuve en 2027 : le bénéfice n'est compté qu'à **50 %** cette saison-là (hypothèse), puis en entier en 2028 et 2029.
 
@@ -105,7 +105,7 @@ C'est pour couvrir ces écarts que le scénario prudent double le prix (1 700 �
 | Prix d'une journée | 1 700 € → −44 % | 400 € → +104 % | 908 € | +7 % |
 | Jours ajoutés par an (baseline) | — | IFM 30 au lieu de 38 : 16,9 jours → +13 % | 25,1 jours | +7 % |
 | Part du bénéfice en 2027 | 25 % → −4 % | 75 % → +17 % | 35 % | −29 % |
-| Hectares par an | sans le feu de 2015 : 6,4 ha → **−48 %** | — | 12,3 ha | −6 % |
+| Hectares par an | sans le plus grand feu : 6,4 ha → **−48 %** | — | 12,3 ha | −6 % |
 
 **L'hypothèse critique est la part des hectares évitée.** Elle fait basculer la décision pour la plus petite variation (de 25 % à 23,5 %), et c'est le chiffre le moins sourcé : aucune étude ne la donne. Le prix d'une journée vient juste après (+7 %), mais il peut être **connu** : il suffit que le SDIS réponde à la question posée (D009). Le vrai risque est donc dans le bénéfice, comme le dit le cours.
 
