@@ -65,6 +65,7 @@ kpi/                         # Dossier KPI du rendu final (consigne du dossier K
 ├── objectifs.md             # Questions analytiques Q1 à Q9, objectifs du SDIS (SMART)
 ├── classement.md            # Objectifs classés par impact et coût
 ├── attribution.md           # Plan d'attribution de l'objectif de rang 1 (O1)
+├── roi.md                   # Dossier de ROI de l'objectif de rang 1 (O1)
 ├── glossaire-et-decisions.md # Termes et décisions, avec les liens vers docs/
 ├── calculs/                 # Scripts des chiffres du dossier, sur la couche silver
 └── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)
