@@ -250,9 +250,10 @@ python src/construire_gold.py
 
 - **À lancer après** `python src/construire_silver.py` : la couche gold est en lecture de la couche silver, jamais modifiée par ce script.
 - **Ce que fait le script :** il supprime puis recrée 3 tables dans `entrepot.duckdb` (`src/schema_gold.sql`) : `gold_departement_jour` (IFM et feux par département et par jour, plus la météo moyenne de Côte-d'Or), `gold_commune` (forêt, population, EPCI et feux de 2015-2025 par commune) et `gold_feu` (un feu enrichi du mois, du jour férié, de l'EPCI et de l'IFM du jour). **Relancer le script ne crée donc jamais de doublons.**
-- **Aucun paramètre n'est choisi à la place d'une fiche indicateur** : ni seuil d'IFM, ni définition de l'été, ni moyenne ou maximum des mailles. Chaque script d'indicateur (`kpi/calculs/`) lit la gold et applique son propre paramètre (D024).
+- **Aucun paramètre n'est choisi à la place d'une fiche indicateur** : ni seuil d'IFM, ni définition de l'été, ni moyenne ou maximum des mailles. C'est pensé pour que chaque script d'indicateur (`kpi/calculs/`) lise la gold et applique son propre paramètre (D024) ; **les 3 scripts actuels lisent encore la couche silver directement** (calculs d'exploration antérieurs à cette PR) et n'ont pas encore été basculés sur la gold (aucun ticket ouvert pour l'instant, relevé par Melvyn, PR #292).
 - **Durée :** quelques secondes.
-- **Résultat attendu :** 546 066 lignes dans `gold_departement_jour` (93 départements ayant une maille d'IFM, panel de 12 stations pour la météo de Côte-d'Or), 34 746 communes dans `gold_commune`, 51 433 feux dans `gold_feu`.
+- **Résultat attendu :** 546 066 lignes dans `gold_departement_jour` (93 départements ayant une maille d'IFM, panel de 12 stations pour la météo de Côte-d'Or ; 93 504 lignes hors de 2006-2025 ont `est_jour_de_feu` et `nb_feux` vides, faute de donnée de feu sur ces années), 34 746 communes dans `gold_commune`, 51 433 feux dans `gold_feu`.
+- **Vérification :** `python src/verifier_gold.py` recalcule depuis la gold les chiffres déjà publiés dans les 8 fiches indicateur (`kpi/indicateurs/`) et signale un écart s'il ne retrouve pas la même valeur.
 
 ## Règles de travail
 

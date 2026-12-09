@@ -83,7 +83,7 @@ Construites par `src/construire_gold.py` (ticket #269), en lecture de la couche 
 | `gold_commune` | une commune de métropole | `code_insee` | `dim_commune`, `fait_feu` | 5, 7 |
 | `gold_feu` | un feu de forêt | `id_feu` | `fait_feu`, `dim_date`, `dim_commune`, `gold_departement_jour` | 1, 4, 5, G3 (H7) |
 
-- **`gold_departement_jour`** : IFM moyen et maximal des mailles du département, nombre de feux et jour de feu ou non, et, pour la Côte-d'Or seulement, la météo moyenne d'un panel de 12 stations (température maximale, pluie), utile à l'indicateur 4. La classe de danger et un seuil d'IFM ne sont **pas** stockés ici : chaque fiche choisit son seuil en lisant `ifm_moyen` (ou `ifm_max`).
+- **`gold_departement_jour`** : IFM moyen et maximal des mailles du département, nombre de feux et jour de feu ou non, et, pour la Côte-d'Or seulement, la météo moyenne d'un panel de 12 stations (température maximale, pluie), utile à l'indicateur 4. La classe de danger et un seuil d'IFM ne sont **pas** stockés ici : chaque fiche choisit son seuil en lisant `ifm_moyen` (ou `ifm_max`). `nb_feux` et `est_jour_de_feu` restent **vides hors de 2006-2025** (la BDIFF n'est chargée que sur ces années) : un jour sans donnée de feu n'est pas compté comme un jour sans feu.
 - **`gold_commune`** : surface de forêt, population, EPCI (D023, règle de regroupement de l'indicateur 5) et nombre de feux de 2015-2025.
 - **`gold_feu`** : un feu enrichi du mois, du jour de la semaine, de l'été ou non, du week-end ou jour férié ou non, de l'EPCI de sa commune (si connue, #168, D026) et de l'IFM du département ce jour-là. `doublon_possible` (D028) est repris tel quel : aucun feu n'est retiré en gold.
 
