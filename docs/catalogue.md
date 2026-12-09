@@ -35,7 +35,7 @@ Ce catalogue suit chaque donnée **de la source au tableau de bord** : d'où ell
 | `fait_mdf_jour` | Météo des forêts | `meteo_des_forets/mdf_AAAA.csv.gz` (2024-2026) | Séparateurs et codes de département harmonisés ; date du bulletin passée de UTC à l'heure française ; le jour J reçoit le `niveau_j1` du bulletin de J-1 (D008) | Lue directement, pour le contrôle des indicateurs 2 et 6 (pas dans une table gold) |
 | `fait_meteo_jour` | Données climatologiques | `climatologie/Q_21_*_RR-T-Vent.csv.gz`, `Q_21_*_autres-parametres.csv.gz` | Pluie, températures, vent, humidité par station et par jour, avec les codes qualité de Météo-France ; une valeur vide avec un code rempli devient vide | `gold_departement_jour` (moyenne du panel, Côte-d'Or) |
 
-Les tables gold sont décrites dans le [schéma de l'entrepôt](schema-entrepot.md), partie 5, et construites par [`src/construire_gold.py`](../src/construire_gold.py) (#269) : `gold_departement_jour`, `gold_commune`, `gold_feu`. Le plan initial prévoyait une table `gold_ete_departement` à la place de `gold_feu` : elle n'a pas été gardée, un été se calculant depuis `gold_departement_jour` sans figer le seuil d'IFM (D024, D035).
+Les tables gold sont décrites dans le [schéma de l'entrepôt](schema-entrepot.md), partie 5, et construites par [`src/construire_gold.py`](../src/construire_gold.py) (#269) : `gold_departement_jour`, `gold_commune`, `gold_feu`. Le plan initial prévoyait une table `gold_ete_departement` à la place de `gold_feu` : elle n'a pas été gardée, un été se calculant depuis `gold_departement_jour` sans figer le seuil d'IFM (D024, D036).
 
 ## 3. Les sources concurrentes et le choix retenu
 
