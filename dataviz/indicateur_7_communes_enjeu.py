@@ -91,6 +91,8 @@ def calculer(communes: list[tuple]) -> dict:
         "retirees": len(retirees), "med_pop": med_pop, "med_foret": med_foret,
         "egales_pop": sum(c[1] == med_pop for c in communes), "nb_enjeu": a,
         "p": fisher_unilateral(a, b, c_, d), "feux_total": feux_total, "feux_enjeu": feux_enjeu,
+        # communes à fort enjeu attendues sans lien : (communes boisées × communes habitées) / communes
+        "attendues": (a + b) * (a + c_) / n, "boisees": a + b, "habitees": a + c_,
     }
 
 
@@ -121,17 +123,21 @@ def graphique(r: dict) -> go.Figure:
     figure.add_trace(go.Bar(
         x=["Communes", "Feux de forêt"], y=[part_communes, part_feux], marker_color=COULEUR_ENJEU, showlegend=False,
         text=[f"{nb(part_communes)} %<br>({r['nb_enjeu']} sur {r['n']})", f"{nb(part_feux)} %<br>({r['feux_enjeu']} sur {r['feux_total']})"],
-        textposition="outside", textfont={"size": 12, "color": TEXTE}, hoverinfo="skip",
+        textposition="inside", insidetextanchor="end", textfont={"size": 12, "color": "white"}, hoverinfo="skip",
     ), row=1, col=2)
-    figure.add_hline(y=PART_ATTENDUE * 100, line={"color": TEXTE_SECONDAIRE, "dash": "dot", "width": 1}, row=1, col=2)
-    figure.add_annotation(x=1, xref="x2 domain", y=PART_ATTENDUE * 100, xanchor="right", yanchor="bottom", showarrow=False,
-                          text="25 % : part attendue sans lien", font={"size": 11, "color": TEXTE_SECONDAIRE}, row=1, col=2)
+    # Chaque barre a son propre repère : 25 % pour les communes, leur part des communes pour les feux.
+    for x, y, texte in [(0, PART_ATTENDUE * 100, "25 % attendu<br>sans lien"),
+                        (1, part_communes, f"{nb(part_communes)} % : leur part<br>des communes")]:
+        figure.add_shape(type="line", x0=x - 0.45, x1=x + 0.45, y0=y, y1=y, xref="x2", yref="y2",
+                         line={"color": TEXTE, "dash": "dot", "width": 1.5})
+        figure.add_annotation(x=x, y=y, xref="x2", yref="y2", yanchor="bottom", showarrow=False, yshift=2,
+                              text=texte, font={"size": 11, "color": TEXTE})
 
     titre = (
         f"<b>{r['nb_enjeu']} communes à fort enjeu ({nb(part_communes)} % des communes) "
         f"regroupent {nb(part_feux)} % des feux de forêt de Côte-d'Or</b>"
         f"<br><span style='font-size:14px;color:{TEXTE_SECONDAIRE}'>Communes à la fois plus boisées et plus peuplées que la médiane · "
-        f"{r['nb_enjeu']} au lieu des {round(PART_ATTENDUE * r['n'])} attendues sans lien entre forêt et population "
+        f"{r['nb_enjeu']} au lieu d'environ {round(r['attendues'])} attendues sans lien entre forêt et population "
         f"(test de Fisher unilatéral : p = {nb(r['p'], 3)}, écart {'significatif' if r['p'] < SEUIL_TEST else 'non significatif'})</span>"
     )
     figure.update_layout(
@@ -142,10 +148,11 @@ def graphique(r: dict) -> go.Figure:
     )
     figure.update_xaxes(title="Part de la commune couverte de forêt (%)", ticksuffix=" %", gridcolor="#ececec", row=1, col=1)
     figure.update_yaxes(title="Habitants (échelle logarithmique)", type="log", gridcolor="#ececec", row=1, col=1)
-    figure.update_yaxes(title="Part du total (%)", ticksuffix=" %", range=[0, max(part_feux, 25) * 1.3], gridcolor="#ececec", row=1, col=2)
+    figure.update_yaxes(title="Part du total (%)", ticksuffix=" %", range=[0, max(part_feux, 25) * 1.15], gridcolor="#ececec", row=1, col=2)
     note = (
         f"Lecture : les {r['nb_enjeu']} communes en rouge sont au-dessus des deux médianes ; elles sont {nb(part_communes)} % des communes, "
         f"mais {nb(part_feux)} % des feux de {DEBUT}-{FIN} y sont partis. Survoler un point donne le nom de la commune.<br>"
+        f"Communes attendues sans lien : {r['boisees']} plus boisées × {r['habitees']} plus peuplées / {r['n']} = {nb(r['attendues'])}. "
         f"Une commune égale à la médiane n'est pas comptée au-dessus ({r['egales_pop']} pour la population) ; communes retirées faute de données : {r['retirees']}. "
         "Pour les feux, seuls les totaux sont montrés, jamais le détail d'une commune (D005).<br>"
         "Sources : Admin Express (population, contours), BD Forêt V2 (forêts fermées et ouvertes, état 2014), BDIFF (feux de forêt), "
@@ -167,7 +174,8 @@ def main() -> None:
     r = calculer(lire(con))
     print(f"Indicateur 7 (H8), Côte-d'Or : {r['n']} communes ({r['retirees']} retirées)")
     print(f"  médianes : {nb(r['med_foret'] * 100)} % de forêt, {r['med_pop']} habitants ({r['egales_pop']} communes égales)")
-    print(f"  communes à fort enjeu : {r['nb_enjeu']} ({nb(r['nb_enjeu'] / r['n'] * 100)} %), Fisher unilatéral p = {r['p']:.3g}")
+    print(f"  communes à fort enjeu : {r['nb_enjeu']} ({nb(r['nb_enjeu'] / r['n'] * 100)} %) au lieu de {nb(r['attendues'])} attendues "
+          f"({r['boisees']} × {r['habitees']} / {r['n']}), Fisher unilatéral p = {r['p']:.3g}")
     print(f"  feux {DEBUT}-{FIN} : {r['feux_enjeu']} sur {r['feux_total']} ({nb(r['feux_enjeu'] / r['feux_total'] * 100)} %)")
     graphique(r).write_html(SORTIE, include_plotlyjs="cdn", full_html=True)
     print(f"Graphique : {SORTIE}")
