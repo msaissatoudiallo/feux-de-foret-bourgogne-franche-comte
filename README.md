@@ -15,7 +15,8 @@ Projet de modélisation et pipeline de données (UE01 – Stratégie business da
 | Pourquoi le groupe a fait tel choix | [Journal des décisions](docs/journal-decisions.md) |
 | Le sens d'un mot (IFM, jour de feu, grain…) | [Glossaire](docs/glossaire.md) |
 | Les sources, leur licence et leurs fichiers | [Page des sources](docs/sources.md), puis les fiches de `docs/sources/` |
-| Le dossier KPI (diagnostic, objectifs, classement, attribution, indicateurs) | [Dossier `kpi/`](kpi/), en commençant par le [diagnostic](kpi/diagnostic.md) |
+| Le dossier KPI (diagnostic, objectifs, jeu d'indicateurs, classement, attribution, indicateurs) | [Dossier `kpi/`](kpi/), en commençant par le [diagnostic](kpi/diagnostic.md) |
+| Nos recommandations au SDIS 21 | [Réponse à la direction](kpi/recommandations.md) |
 | Le calcul de chaque indicateur | Fiches indicateur : `kpi/indicateurs/` |
 | La qualité de chaque source et les règles de nettoyage | Profils qualité : `docs/qualite/` |
 | Les tables de l'entrepôt | [Schéma de l'entrepôt](docs/schema-entrepot.md) |
@@ -63,8 +64,11 @@ docs/
 kpi/                         # Dossier KPI du rendu final (consigne du dossier KPI)
 ├── diagnostic.md            # Problématique, 4 niveaux, hypothèse stratégique, limites
 ├── objectifs.md             # Questions analytiques Q1 à Q9, objectifs du SDIS (SMART)
+├── jeu-indicateurs.md       # Rôle de chaque indicateur, test du doublement, pré-mortem
 ├── classement.md            # Objectifs classés par impact et coût
 ├── attribution.md           # Plan d'attribution de l'objectif de rang 1 (O1)
+├── roi.md                   # Dossier de ROI de l'objectif de rang 1 (O1)
+├── recommandations.md       # Réponse à la direction du SDIS 21 : les recommandations, dans l'ordre du classement
 ├── glossaire-et-decisions.md # Termes et décisions, avec les liens vers docs/
 ├── calculs/                 # Scripts des chiffres du dossier, sur la couche silver
 └── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)

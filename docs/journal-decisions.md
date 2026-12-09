@@ -503,7 +503,22 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 
 ---
 
-## D035 – La couche gold compte 3 tables ; `gold_ete_departement` n'existe pas
+## D035 – Les recommandations écartées ou abandonnées
+
+- **Date :** 2026-12-09
+- **Contexte :** la réponse à la direction ([`kpi/recommandations.md`](../kpi/recommandations.md)) retient quatre recommandations, une par objectif (O1 à O4). D'autres pistes venaient de la commande, des questions de départ ou des hypothèses ; la réponse doit dire pourquoi elles ne sont pas proposées au SDIS 21.
+- **Décision :**
+  1. **Renforcer le dispositif le week-end et les jours fériés : écartée.** L'hypothèse H7 n'est pas confirmée : sur 2015-2025, 26,3 % des feux de Côte-d'Or sont partis un week-end ou un jour férié, plutôt moins que les 29,6 % attendus avec le calendrier et la saison (fiche H7). Aucun objectif n'en découle (objectifs, Q7).
+  2. **Juger la rapidité d'arrivée des secours (question G9) : abandonnée.** L'heure d'arrivée des secours n'est pas dans les sources ouvertes ; demandée au SDIS 21, elle n'a pas été fournie avant le milestone V1 (D010).
+  3. **Déclencher le dispositif d'été au seul calendrier, sans l'indice : écartée tant que le modèle (#264) n'a pas conclu.** L'indice annonce les jours de feu (condition 1 du verdict, remplie) et le lien tient probablement à saison égale (condition 2, probable). Si le modèle montre que l'IFM n'apporte plus rien une fois le mois, l'année et le département pris en compte, cette piste remplace la recommandation 1, et la réponse à la direction est revue.
+- **Raison :** une recommandation n'est proposée au SDIS que si elle repose sur un résultat (hypothèse confirmée ou indicateur calculé) ; une piste sans donnée ou contredite par les données serait une action sans fondement.
+- **Ce que la décision coûte :** le SDIS ne reçoit aucune recommandation sur les week-ends ni sur la rapidité des secours ; la piste du calendrier reste ouverte jusqu'au modèle, et la recommandation 1 peut encore changer.
+- **Auteurs :** Jane, à partir du diagnostic, des objectifs et du classement (Aissatou, Melvyn, Audrey, Jane).
+- **Ticket :** #280
+
+---
+
+## D036 – La couche gold compte 3 tables ; `gold_ete_departement` n'existe pas
 
 - **Date :** 2026-12-09
 - **Contexte :** le schéma v0 (#41) prévoyait 3 tables gold : `gold_departement_jour`, `gold_commune` et `gold_ete_departement`. En construisant la couche gold (#269), ce plan a été revu : les 8 fiches indicateur, écrites depuis, font toutes varier au moins un paramètre (seuil d'IFM, définition de l'été, moyenne ou maximum des mailles…), et plusieurs (1, 4, 5, la fiche G3 pour H7) repartent d'un feu enrichi des mêmes champs (mois, jour férié, EPCI, IFM du département ce jour-là), que chaque script recalculait à sa façon dans les notebooks d'exploration.
