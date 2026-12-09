@@ -29,6 +29,10 @@ ENTREPOT = RACINE / "entrepot.duckdb"
 SCHEMA = Path(__file__).resolve().parent / "schema_gold.sql"
 
 COTE_D_OR = "21"
+# Années couvertes par la BDIFF chargée (src/charger_bdiff.py, #39) : hors de cette période,
+# l'absence de feu dans fait_feu ne veut rien dire (pas de donnée, pas « aucun feu ») ; est_jour_de_feu
+# et nb_feux restent vides (relevé par Melvyn, PR #292).
+PREMIERE_ANNEE_BDIFF, DERNIERE_ANNEE_BDIFF = 2006, 2025
 # Panel de stations utilisé pour la météo moyenne de Côte-d'Or (indicateur 4) : stations dont
 # la température et la pluie sont connues au moins ce nombre de jours sur les 4 018 de 2015-2025
 # (quelques stations manquent 1 jour isolé ; le seuil, sous 4 018, les garde sans admettre les
@@ -66,26 +70,35 @@ def construire_gold_departement_jour(con: duckdb.DuckDBPyConnection) -> None:
         )
         SELECT
             ifm.code_departement, ifm.date, ifm.ifm_moyen, ifm.ifm_max,
-            coalesce(feux.nb_feux, 0) > 0 AS est_jour_de_feu,
-            coalesce(feux.nb_feux, 0) AS nb_feux,
+            CASE WHEN ifm.date BETWEEN ? AND ? THEN coalesce(feux.nb_feux, 0) > 0 END,
+            CASE WHEN ifm.date BETWEEN ? AND ? THEN coalesce(feux.nb_feux, 0) END,
             CASE WHEN ifm.code_departement = ? THEN meteo.tx_moyenne_c END,
             CASE WHEN ifm.code_departement = ? THEN meteo.rr_moyenne_mm END
         FROM ifm
         LEFT JOIN feux USING (code_departement, date)
         LEFT JOIN meteo USING (date)
         """,
-        [SEUIL_COMPLETUDE_PANEL, SEUIL_COMPLETUDE_PANEL, COTE_D_OR, COTE_D_OR],
+        [
+            SEUIL_COMPLETUDE_PANEL, SEUIL_COMPLETUDE_PANEL,
+            f"{PREMIERE_ANNEE_BDIFF}-01-01", f"{DERNIERE_ANNEE_BDIFF}-12-31",
+            f"{PREMIERE_ANNEE_BDIFF}-01-01", f"{DERNIERE_ANNEE_BDIFF}-12-31",
+            COTE_D_OR, COTE_D_OR,
+        ],
     )
     n_panel = con.execute(
-        "SELECT count(*) FROM fait_meteo_jour WHERE date BETWEEN '2015-01-01' AND '2025-12-31' "
-        "GROUP BY num_poste HAVING count(tx_c) >= ? AND count(rr_mm) >= ?",
+        "SELECT count(*) FROM (SELECT num_poste FROM fait_meteo_jour "
+        "WHERE date BETWEEN '2015-01-01' AND '2025-12-31' "
+        "GROUP BY num_poste HAVING count(tx_c) >= ? AND count(rr_mm) >= ?)",
         [SEUIL_COMPLETUDE_PANEL, SEUIL_COMPLETUDE_PANEL],
-    ).fetchall()
-    n, nb_feux, n_dep = con.execute(
-        "SELECT count(*), sum(nb_feux), count(DISTINCT code_departement) FROM gold_departement_jour"
+    ).fetchone()[0]
+    n, nb_feux, n_dep, n_vide = con.execute(
+        "SELECT count(*), sum(nb_feux), count(DISTINCT code_departement), "
+        "sum((nb_feux IS NULL)::INT) FROM gold_departement_jour"
     ).fetchone()
     print(f"gold_departement_jour : {n} lignes (département × jour) sur {n_dep} départements, "
-          f"{nb_feux} feux au total, panel météo de Côte-d'Or : {len(n_panel)} stations")
+          f"{nb_feux} feux au total, panel météo de Côte-d'Or : {n_panel} stations, "
+          f"{n_vide} lignes hors de {PREMIERE_ANNEE_BDIFF}-{DERNIERE_ANNEE_BDIFF} "
+          f"(est_jour_de_feu et nb_feux laissés vides, pas de donnée de feu)")
 
 
 def construire_gold_commune(con: duckdb.DuckDBPyConnection) -> None:
