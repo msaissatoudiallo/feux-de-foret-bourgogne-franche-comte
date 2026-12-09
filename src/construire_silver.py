@@ -30,6 +30,10 @@ import geopandas as gpd
 import pandas as pd
 import py7zr
 
+# Lecture des NetCDF en mémoire : sous Windows, netCDF4 n'ouvre pas un chemin qui contient
+# un accent (correction de Jane, commit 4b30b7d) ; on réutilise sa fonction pour ne pas la dupliquer.
+from charger_copernicus import ouvrir_netcdf
+
 RACINE = Path(__file__).resolve().parent.parent
 ENTREPOT = RACINE / "entrepot.duckdb"
 SCHEMA = Path(__file__).resolve().parent / "schema_silver.sql"
@@ -145,6 +149,9 @@ def lire_communes(edition: int) -> gpd.GeoDataFrame:
     gdf = gdf.rename(columns=renommage)
     for colonne in ("code_insee", "code_departement"):
         gdf[colonne] = gdf[colonne].astype("string")
+    if "codes_siren_des_epci" in gdf.columns:  # édition récente seulement (pas 2017, table de passage)
+        gdf = gdf.rename(columns={"codes_siren_des_epci": "code_epci"})
+        gdf["code_epci"] = gdf["code_epci"].astype("string")
     return gdf
 
 
@@ -190,7 +197,7 @@ def construire_dim_commune_et_passage(
     df["population"] = pd.to_numeric(df["population"], errors="coerce").astype("Int64")
     df["part_foret"] = (df["surface_foret_km2"] / df["surface_km2"]).clip(upper=1.0)
     inserer(con, "dim_commune", df[[
-        "code_insee", "nom", "code_departement", "population", "surface_km2", "surface_foret_km2", "part_foret",
+        "code_insee", "nom", "code_departement", "code_epci", "population", "surface_km2", "surface_foret_km2", "part_foret",
     ]])
     print(f"dim_commune : {len(df)} communes, {df['surface_foret_km2'].notna().sum()} avec surface de forêt (Côte-d'Or)")
 
@@ -218,13 +225,27 @@ def construire_dim_commune_et_passage(
 # dim_maille (Copernicus EWDS)
 # -----------------------------------------------------------------------------
 
+def identifiant_maille(latitude: pd.Series, longitude: pd.Series) -> pd.Series:
+    """id_maille = « latitude_longitude » du centre, toujours avec 2 décimales (47.25_5.00).
+
+    Règle 3 du profil Copernicus et exemple du schéma ('47.25_5.00') : un format
+    fixe, pour que la même maille ait le même identifiant partout (silver et gold).
+    str() écrivait « 5.0 » au lieu de « 5.00 » pour 1 850 mailles (tests silver, #175).
+    Une seule fonction pour dim_maille et fait_ifm_jour : les deux ne peuvent plus diverger.
+    « + 0.0 » transforme -0.0 en 0.0, sinon la longitude 0 s'écrirait « -0.00 ».
+    """
+    lat = (latitude.round(2) + 0.0).map("{:.2f}".format)
+    lon = (longitude.round(2) + 0.0).map("{:.2f}".format)
+    return lat + "_" + lon
+
+
 def dim_maille_depuis(fichier: Path, departements: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     import xarray as xr
-    with xr.open_dataset(fichier) as donnees:
+    with ouvrir_netcdf(fichier) as donnees:
         lat = donnees["latitude"].values
         lon = donnees["longitude"].values
     grille = pd.MultiIndex.from_product([lat, lon], names=["latitude", "longitude"]).to_frame(index=False)
-    grille["id_maille"] = grille["latitude"].round(2).astype(str) + "_" + grille["longitude"].round(2).astype(str)
+    grille["id_maille"] = identifiant_maille(grille["latitude"], grille["longitude"])
     points = gpd.GeoDataFrame(grille, geometry=gpd.points_from_xy(grille["longitude"], grille["latitude"]), crs=4326)
     # Une maille compte pour le département de son centre, vide en mer ou hors de France (docs/schema-entrepot.md).
     jointure = gpd.sjoin(points, departements[["code_departement", "geometry"]], predicate="within", how="left")
@@ -320,6 +341,19 @@ def construire_fait_feu(con: duckdb.DuckDBPyConnection) -> None:
     introuvable = code_actuel.isna() | ~code_actuel.isin(communes_valides)
     code_actuel = code_actuel.where(~introuvable)
 
+    # Double saisie possible (profil #42, D028) : un groupe à la même commune et à la même minute
+    # dont toutes les colonnes sont identiques sauf le numéro. Même règle que le profil qualité.
+    colonnes_hors_numero = [c for c in feux.columns if c != "Numéro"]
+    tailles = feux.groupby(["Code INSEE", "Date de première alerte"]).size()
+    groupes_a_verifier = tailles[tailles > 1].index
+    groupes = feux.groupby(["Code INSEE", "Date de première alerte"])
+    doublons_possibles = {
+        cle for cle in groupes_a_verifier if groupes.get_group(cle)[colonnes_hors_numero].drop_duplicates().shape[0] == 1
+    }
+    doublon_possible = pd.Series(
+        list(zip(feux["Code INSEE"], feux["Date de première alerte"])), index=feux.index,
+    ).isin(doublons_possibles)
+
     df = pd.DataFrame({
         "id_feu": feux["Année"] + "-" + feux["Numéro"],
         "annee": feux["Année"].astype(int),
@@ -334,6 +368,7 @@ def construire_fait_feu(con: duckdb.DuckDBPyConnection) -> None:
         "precision_surfaces": feux["Précision des surfaces"].replace("", None),
         "nature": feux["Nature"].replace("", None),
         "ancien_formulaire": feux["Année"].astype(int) <= DERNIERE_ANNEE_ANCIEN_FORMULAIRE,
+        "doublon_possible": doublon_possible,
     })
     doublons = df.duplicated("id_feu").sum()  # 0 attendu : couple année + numéro (profil #42)
     df = df.drop_duplicates("id_feu")
@@ -341,7 +376,8 @@ def construire_fait_feu(con: duckdb.DuckDBPyConnection) -> None:
     inserer(con, "fait_feu", df)
     sans_commune = df["code_insee"].isna().sum()
     print(f"fait_feu : {len(df)} feux chargés, {outre_mer} d'outre-mer écartés (D022), "
-          f"{sans_commune} sans code_insee (commune fusionnée avant 2017, #168, D026), {doublons} doublons")
+          f"{sans_commune} sans code_insee (commune fusionnée avant 2017, #168, D026), {doublons} doublons, "
+          f"{len(doublons_possibles)} groupes de double saisie possible ({int(df['doublon_possible'].sum())} feux, D028)")
 
 
 # -----------------------------------------------------------------------------
@@ -411,6 +447,13 @@ def construire_fait_meteo_jour(con: duckdb.DuckDBPyConnection) -> None:
     rr_t_vent = lire_climatologie("RR-T-Vent")
     autres = lire_climatologie("autres-parametres")
     mesures = rr_t_vent.merge(autres, on=["NUM_POSTE", "AAAAMMJJ"], how="outer")
+    # Règle 9 du profil Climatologie : pas de ligne pour un jour sans mesure. La jointure « outer »
+    # créait 199 lignes vides : des jours présents seulement dans « autres paramètres », avec des
+    # mesures non gardées (neige, orage…) mais aucune des 5 retenues (tests silver, #175).
+    # Les fichiers sont lus en texte (keep_default_na=False) : une case vide vaut "" ; le côté absent
+    # de la jointure vaut NaN. Les deux comptent comme « sans mesure ».
+    sans_mesure = mesures[["RR", "TX", "TN", "FFM", "UN"]].replace("", None).isna().all(axis=1)
+    mesures = mesures[~sans_mesure]
 
     # con.execute(...).df() renvoie des datetime64 (Timestamp), pas des date : on convertit pour comparer.
     dates_valides = set(con.execute("SELECT date FROM dim_date").df()["date"].dt.date)
@@ -441,10 +484,10 @@ def construire_fait_meteo_jour(con: duckdb.DuckDBPyConnection) -> None:
 
 def lire_ifm(fichier: Path) -> pd.DataFrame:
     import xarray as xr
-    with xr.open_dataset(fichier) as donnees:
+    with ouvrir_netcdf(fichier) as donnees:
         df = donnees["fwinx"].to_dataframe().reset_index()
     temps = "valid_time" if "valid_time" in df else "time"
-    df["id_maille"] = df["latitude"].round(2).astype(str) + "_" + df["longitude"].round(2).astype(str)
+    df["id_maille"] = identifiant_maille(df["latitude"], df["longitude"])
     df["date"] = pd.to_datetime(df[temps]).dt.date
     df = df.dropna(subset=["fwinx"])  # mailles en mer : l'IFM n'y est pas calculé (pas de forêt)
     return df[["id_maille", "date", "fwinx"]].rename(columns={"fwinx": "ifm"})
