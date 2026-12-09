@@ -93,6 +93,7 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Décision :** **approximer**. La zone d'étude est la commune ; le nombre de feux de chaque commune est rapporté à sa surface de forêt (BD Forêt V2 croisée avec les contours des communes d'Admin Express).
 - **Raison :** c'est le grain le plus fin disponible dans la BDIFF, et Admin Express permet de relier les deux sources.
 - **Ce que la décision coûte :** une grande commune peut regrouper des feux éloignés ; la forêt est dans son état de 2017 ; avec 120 feux, beaucoup de communes n'en ont qu'un seul.
+- **Mise à jour (2026-12-05) :** la forêt est en réalité dans son état de **2014** (photos aériennes de 2014) ; 2017 est l'année de diffusion de l'édition de la BD Forêt V2 (métadonnées de l'archive, profil #120, ticket #171).
 - **Auteurs :** Jane (Q1), Audrey (Q3), décision du groupe.
 - **Ticket :** #52
 
@@ -373,3 +374,156 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Ce que la décision coûte :** l'été 2026 n'est pas dans la tendance ni dans le « dernier été » du tableau de bord, alors que la commande porte sur la saison 2027. Il faut le dire au SDIS : ce manque vient de Copernicus, pas d'un choix de l'équipe. La période 1997-2026 de D021 est remplacée par 1996-2025 pour l'indicateur 2 seulement. La spec (H9) et la fiche indicateur de G11 doivent être mises à jour. Si Copernicus publie septembre 2026 en version consolidée avant le rendu, on pourra revenir à 1997-2026 : il suffira de relancer le chargement de 2026 (`--force`).
 - **Auteurs :** proposée par Audrey (équipe Modélisation), validée par Aissatou et Melvyn (fiche indicateur de G11).
 - **Ticket :** #114
+
+---
+
+## D026 – Les feux dont la commune est introuvable gardent leur département
+
+- **Date :** 2026-12-03
+- **Contexte :** en construisant la couche silver (#174), 207 feux de métropole sur 2015-2025 (487 sur 2006-2025) ont dans la BDIFF un code de commune absent de l'édition 2026 d'Admin Express ; 93 (sur 2015-2025) se retrouvent par `passage_commune` (D023, édition 2017), 114 restent introuvables (#168). Ces 114 feux portent **58 codes de commune distincts** (281 feux et 110 codes distincts sur 2006-2025). Recherche de la cause : ces codes n'existent **ni** dans l'édition 2026, **ni** dans l'édition 2017 d'Admin Express — ce qui va avec une commune fusionnée **avant** 2017, première édition d'Admin Express COG (limite déjà notée dans le profil qualité d'Admin Express, #119), puisque la table de passage, construite entre 2017 et 2026, ne peut pas couvrir une fusion antérieure. **Cause la plus probable, à confirmer** : ce n'est pas une preuve, un code pourrait aussi être mal saisi dans la BDIFF ; aucune source du périmètre retenu (D020) ne donne l'historique des communes d'avant 2017. Un seul département concentre une bonne partie des cas : la Lozère porte 17 des 58 codes (60 des 114 feux sur 2015-2025 ; 21 codes et 110 feux sur 2006-2025) — un peu plus de la moitié des feux, pas la quasi-totalité des codes. Aucun de ces feux n'est en Côte-d'Or.
+- **Décision :** **approximer**. Le feu est gardé, mais `fait_feu.code_insee` reste vide (`NULL`) : il compte dans les indicateurs par département qui utilisent les feux (R3, R4, R5, via `code_departement`, toujours renseigné depuis la BDIFF), mais pas dans ceux par commune (R1, H1, H8, qui filtrent sur `code_insee`). R6 (H9) ne compte pas de feux : il n'est pas concerné. `src/schema_silver.sql` retire la contrainte NOT NULL de `code_insee` (elle garde sa clé étrangère vers `dim_commune`, qui autorise les valeurs vides).
+- **Raison :** supprimer ces feux fausserait les indicateurs par département (surtout en dehors de la Côte-d'Or) ; leur inventer une commune serait faux ; retrouver leur commune d'avant 2017 demanderait une source hors du périmètre retenu (D020). Le compromis garde le feu là où sa donnée est fiable (le département), et l'écarte seulement là où elle ne l'est pas (la commune).
+- **Ce que la décision coûte :** `fait_feu.code_insee` peut être vide : toute requête sur la commune doit filtrer `code_insee IS NOT NULL` ou accepter ce vide (comme les clés étrangères nulles le permettent déjà). Aucun effet sur la Côte-d'Or (0 feu concerné) ni sur les indicateurs de la commande.
+- **Auteurs :** proposée par Audrey (équipe Modélisation) ; relecture Melvyn et Aissatou (#191).
+- **Ticket :** #168
+
+---
+
+## D027 – La définition de la forêt (H1, G10) exclut les peupleraies
+
+- **Date :** 2026-12-07
+- **Contexte :** le profil qualité de la BD Forêt V2 (#120) relève que `TFV_G11` compte les **peupleraies** à part, ni « forêt fermée » ni « forêt ouverte ». À la lettre, les fiches H1 et G10 ne retiennent que les 8 libellés « Forêt fermée … » et « Forêt ouverte … » : les peupleraies en sont donc exclues, sauf décision contraire de l'équipe Modélisation. En Côte-d'Or : 759 zones, 2 645 ha (0,8 % de la forêt).
+- **Décision :** les peupleraies sont **exclues** de la définition de la forêt utilisée par `dim_commune.surface_foret_km2` (et donc par H1 et H8). Le chargement de la couche silver (`src/construire_silver.py`, #174) ne garde que les 8 libellés `TFV_G11` de forêt fermée et ouverte avant de calculer la surface de forêt de chaque commune.
+- **Raison :** suivre la lettre des fiches, écrites avant que le profil qualité ne précise ce cas particulier ; l'effet est faible (0,8 % de la forêt de Côte-d'Or), donc le choix ne change pas la conclusion des indicateurs.
+- **Ce que la décision coûte :** une commune à peupleraies (culture de bois, souvent en bord de rivière) compte un peu moins de forêt qu'avec la définition large. Vérifié : la surface de forêt des 698 communes (3 377,6 km²) correspond à la mesure du profil qualité sans les peupleraies.
+- **Auteurs :** proposée par Jane (profil qualité, #120), appliquée par Audrey (équipe Modélisation, #174).
+- **Ticket :** #120
+
+---
+
+## D028 – Les doubles saisies possibles de la BDIFF sont marquées, pas retirées
+
+- **Date :** 2026-12-07
+- **Contexte :** le profil qualité de la BDIFF (#42) relève 75 groupes de feux à la même commune et à la même minute, dont toutes les colonnes sont identiques sauf le numéro (1 054 feux au total dans le groupe le plus large de complétude, 155 feux dans ces 75 groupes précis ; 2 feux en région, 0 en Côte-d'Or). Le schéma n'avait pas de colonne pour les repérer, et les tests de la couche silver (#175) ont signalé ce point en attente de décision.
+- **Décision :** une colonne `fait_feu.doublon_possible` (booléen) marque ces feux, calculée avec la même règle que le profil qualité. Les feux ne sont **pas retirés** : ils restent dans `fait_feu`, comme toute la donnée brute (D005).
+- **Raison :** on ne sait pas si ce sont deux feux réels partis à la même minute dans la même commune, ou une double saisie : les retirer risquerait de perdre un vrai feu, les garder sans les marquer empêcherait de tester l'effet sur les indicateurs. La colonne laisse chaque indicateur choisir, au cas par cas, de les compter ou non.
+- **Ce que la décision coûte :** aucun effet sur la Côte-d'Or (0 feu concerné). Pour la région ou la France, un indicateur qui compte les feux sans regarder cette colonne peut compter deux fois un même feu saisi deux fois ; à vérifier dans les fiches indicateur si un KPI porte sur la région ou la France.
+- **Auteurs :** proposée par Audrey (équipe Modélisation), à la demande du profil qualité de Melvyn (#42) et des tests de Melvyn (#175).
+- **Ticket :** #175
+
+---
+
+## D029 – Les mailles de l'IFM hors de France métropolitaine sont gardées
+
+- **Date :** 2026-12-07
+- **Contexte :** la zone « France » de Copernicus EWDS (#114) est un rectangle qui déborde des frontières, et couvre donc des mailles de pays voisins (Espagne, Italie, Suisse, Allemagne, Belgique, Royaume-Uni) et de la mer. L'IFM y est calculé normalement (ce n'est pas une valeur absente, contrairement aux mailles en mer). `dim_maille` et `fait_ifm_jour` les gardent toutes depuis le début (schéma v0, #41 ; chargement, #174), mais ce choix n'avait jamais été écrit comme décision : les tests de la couche silver (#175) l'ont relevé comme point à trancher.
+- **Décision :** les mailles hors de France métropolitaine sont **gardées** dans `dim_maille` et `fait_ifm_jour`, avec `code_departement` vide (`NULL`). Rien ne change dans le chargement : cette décision documente un choix déjà en place.
+- **Raison :** les écarter demanderait un filtre de plus (par exemple sur le contour de la France), pour un gain nul : aucun indicateur ne lit l'IFM sans joindre `dim_maille` sur `code_departement`, donc une maille sans département n'est déjà comptée nulle part. Les garder évite aussi de perdre des lignes si un indicateur futur avait besoin d'une comparaison avec un pays voisin.
+- **Ce que la décision coûte :** `fait_ifm_jour` est plus volumineux que le strict nécessaire pour la France (9,8 millions de lignes contre environ 5,5 millions en ne gardant que les mailles françaises, #175). Sans effet sur un indicateur du tableau de bord, qui filtrent tous par département.
+- **Auteurs :** proposée par Audrey (équipe Modélisation), à la demande des tests de Melvyn (#175).
+- **Ticket :** #175
+
+---
+
+## D030 – Les dates des objectifs SMART suivent ce dont chaque hypothèse dépend
+
+- **Date :** 2026-12-08
+- **Contexte :** les objectifs SMART de la spec (partie 3) avaient des dates dépassées : 27/11/2026 pour H4 et H7, 04/12/2026 pour les autres. Le 02/12, le groupe a décalé la couche silver et ses tests de V1 à V2, et avec eux les objectifs SMART : 06/12 pour H4 et H7, 08/12 pour les autres. Le 08/12, seules H4 et H7 étaient calculées (PR #193 et #195) : H2, H3 et H5 attendent le modèle de l'analyse et l'indicateur 6, H1, H8 et H9 attendent la couche gold, pas encore commencée.
+- **Décision :** les dates sont fixées selon ce dont chaque hypothèse dépend : **06/12** pour H4 et H7 (dates tenues) ; **09/12** pour H2, H3 et H5 (modèle de l'analyse) ; **10/12** pour H1, H8 et H9 (couche gold). La spec (partie 3 et planning) porte ces dates.
+- **Raison :** un objectif SMART dont on sait déjà que la date ne sera pas tenue n'est plus réaliste (le « R » de SMART), et ne permet plus de dire à la fin si l'objectif est atteint ou non.
+- **Ce que la décision coûte :** il ne reste qu'un jour entre les dernières dates (10/12) et le rendu (11/12) pour écrire les recommandations et le ROI à partir de H1, H8 et H9. Si la couche gold prend du retard, ces trois hypothèses ne seront pas tranchées à temps : la recommandation le dira comme une limite, sans avancer de résultat non calculé.
+- **Auteurs :** décalage de V1 à V2 décidé par le groupe le 02/12 ; nouvelles dates proposées par Aissatou le 08/12.
+- **Ticket :** #188
+
+---
+
+## D031 – Un seuil d'IFM se nomme par sa valeur et sa couleur de la Météo des forêts
+
+- **Date :** 2026-12-08
+- **Contexte :** D008 traduit l'IFM de Copernicus en classes d'EFFIS (faible < 11,2 ; modéré 11,2 à 21,3 ; élevé 21,3 à 38 ; très élevé ≥ 38) et prévoyait de vérifier cette traduction avec les niveaux officiels de la Météo des forêts, que lit le SDIS (1 vert, 2 jaune, 3 orange, 4 rouge). Le contrôle a été fait sur tous les jours publiés du 4 juin 2024 au 31 août 2026 (dernier jour d'IFM chargé), soit 24 600 départements-jours dans 93 départements, en comparant l'IFM moyen de chaque département au niveau du même jour (exploration de la Météo des forêts, `notebooks/exploration_meteo_des_forets.ipynb`, Melvyn ; même constat de Jane sur la Côte-d'Or en 2026) :
+
+  | IFM du jour | Jours comparés (France) | Jaune ou plus | Orange ou plus | Côte-d'Or : jaune ou plus, orange ou plus |
+  |---|---|---|---|---|
+  | < 11,2 | 15 030 | 2 % | 0 % | 0 %, 0 % (204 jours) |
+  | 11,2 à 21,3 | 4 973 | 25 % | 1 % | 11 %, 0 % (56 jours) |
+  | **21,3 à 30** | 2 384 | **76 %** | **4 %** | 73 %, 2 % (41 jours) |
+  | 30 à 38 | 1 297 | 98 % | 21 % | 94 %, 6 % (16 jours) |
+  | ≥ 38 | 916 | 100 % | 66 % | 100 %, 78 % (18 jours) |
+
+  La classe « élevé » d'EFFIS commence donc à un jour **jaune**, pas orange : seuls 4 % des jours à IFM de 21,3 à 30 sont orange. L'orange ne devient majoritaire qu'à partir de 38.
+- **Décision :**
+  1. Dans les fiches, le gold, le tableau de bord et la présentation, un seuil s'écrit **par sa valeur d'IFM et la couleur la plus fréquente** de la Météo des forêts : « IFM 21,3 (plutôt jaune) », « IFM 30 (jaune, parfois orange) », « IFM 38 (plutôt orange) ». On n'écrit jamais « danger élevé » ou « élevé » seul pour 21,3.
+  2. L'« indice bas » (IFM < 11,2) s'affiche avec la mention « (vert) ».
+  3. Le gold prévoit au moins les seuils **21,3, 30 et 38** et garde l'IFM brut, pour que le tableau des seuils (indicateur 6) puisse les comparer.
+  4. Les classes d'EFFIS restent la référence de calcul (D008) ; seule leur présentation change.
+- **Raison :** le SDIS raisonne en couleurs. Lui recommander de déclencher le dispositif « à partir du danger élevé » lui ferait comprendre « à partir de l'orange », alors que l'IFM de 21,3 correspond à des jours jaunes : il déclencherait beaucoup plus tard que ce que l'analyse recommande.
+- **Ce que la décision coûte :** les fiches indicateur et les visuels qui écrivent « danger élevé » pour 21,3 sont à reprendre (indicateurs 2, 3 et 6). La correspondance repose sur deux étés et demi (la Météo des forêts n'existe que depuis 2024, de juin à octobre, et l'IFM chargé s'arrête au 31 août 2026) et sur peu de jours en Côte-d'Or (16 à 56 jours par classe) : c'est une tendance, pas une équivalence exacte, d'où « plutôt » dans les libellés.
+- **Auteurs :** Melvyn, à la demande d'Aissatou, à partir de son contrôle sur la France et de celui de Jane sur la Côte-d'Or.
+- **Ticket :** #220
+
+---
+
+## D032 – La problématique est écrite après les hypothèses et les indicateurs
+
+- **Date :** 2026-12-08
+- **Contexte :** la démarche part normalement de la problématique, puis descend vers les objectifs SMART, les hypothèses et les indicateurs. Le groupe a travaillé dans l'autre sens : les hypothèses et leurs objectifs SMART (spec, partie 3), puis les indicateurs (fiche de cadrage et fiches indicateur) ont été écrits d'abord, sans problématique formulée. Le formateur a relevé cette étape sautée le 08/12/2026.
+- **Décision :** la problématique est écrite après coup dans le diagnostic du dossier KPI ([`kpi/diagnostic.md`](../kpi/diagnostic.md), partie 1), à partir des deux questions de la commande : P1, le moment (à partir de quel niveau d'indice déclencher le dispositif renforcé) ; P2, le lieu et la période (où et quand concentrer les moyens). Les hypothèses et les indicateurs ne sont pas réécrits : chacun est rangé sous P1 ou P2, pour vérifier qu'il y répond. Les objectifs SMART de la spec sont ensuite rattachés à P1 ou P2 et mis en accord avec leurs fiches (#188).
+- **Raison :** refaire les hypothèses et les indicateurs à trois jours du rendu (11/12) retarderait le reste du dossier KPI sans changer le fond : chaque hypothèse et chaque indicateur se range sans difficulté sous l'une des deux questions.
+- **Ce que la décision coûte :** la démarche n'a pas suivi l'ordre attendu (problématique, puis hypothèses) ; c'est dit dans le diagnostic plutôt que caché. Si un indicateur ne s'était rangé sous aucune des deux questions, il aurait fallu le justifier ou le retirer tard : ce n'est pas arrivé.
+- **Auteurs :** Aissatou, à partir d'une proposition d'Audrey, suite à la remarque du formateur.
+- **Ticket :** #229
+
+---
+
+## D033 – Le dossier KPI est rangé dans `kpi/`, le glossaire et le journal restent dans `docs/`
+
+- **Date :** 2026-12-08
+- **Contexte :** la consigne du dossier KPI demande un dossier `kpi/` à la racine du dépôt, et que chaque information n'y soit écrite qu'une seule fois. Une partie de ce qu'elle demande existait déjà ailleurs : les 8 fiches indicateur dans `docs/indicateurs/`, le glossaire et le journal des décisions dans `docs/`. Le groupe a demandé à la formatrice où les ranger (08/12/2026).
+- **Décision :** tout ce qui concerne les indicateurs, les KPI, le ROI et le classement des objectifs va dans `kpi/`. Les 8 fiches indicateur sont **déplacées** de `docs/indicateurs/` vers `kpi/indicateurs/` (avec `git mv`, sans changer leur contenu), et non recopiées. Le glossaire et le journal **restent dans `docs/`**, car ils servent à tout le projet ; le diagnostic ([`kpi/diagnostic.md`](../kpi/diagnostic.md)) fait un lien vers eux, sans `README` dans `kpi/`. Les décisions liées au dossier KPI continuent d'être écrites dans ce journal. Le `README` à la racine reste la porte d'entrée du dépôt et pointe vers `kpi/`.
+- **Raison :** c'est la réponse de la formatrice ; déplacer plutôt que recopier respecte la règle « chaque information s'écrit une seule fois » et garde l'historique de chaque fiche.
+- **Ce que la décision coûte :** les liens vers `docs/indicateurs/` ont été mis à jour (`README.md`, spec, fiche de cadrage) ; une ligne de la spec (partie 3) sera mise à jour avec les dates SMART (#188), pour éviter un conflit. Une branche qui modifiait une fiche dans l'ancien dossier devrait être reprise : aucune n'était ouverte au moment du déplacement.
+- **Auteurs :** Aissatou, d'après la réponse de la formatrice.
+- **Ticket :** #223
+
+---
+
+## D034 – L'historique retenu pour estimer le bruit des indicateurs
+
+- **Date :** 2026-12-08
+- **Contexte :** la consigne du dossier KPI (parties D et H) demande, pour chaque indicateur, le bruit (la variation habituelle d'une année à l'autre), l'historique retenu pour l'estimer et la raison de ce choix, et de consigner ce choix dans le journal. Chaque fiche indicateur l'a écrit dans sa ligne Bruit (#234, #237, #240) ; cette décision rassemble la règle commune.
+- **Décision :**
+  1. **Les indicateurs qui comptent des feux** (1, 3, 4, 5, 6, 7 et H7) : historique **2015-2025**, la règle commune des périodes (D021). Une année qui compte trop peu de feux ou de jours pour donner une part stable est écartée du calcul du bruit, avec le seuil écrit dans la fiche (moins de 20 feux, ou moins de 20 ou 30 départements-jours).
+  2. **L'indicateur 2**, qui n'utilise que l'IFM : les **30 étés 1996-2025** (D025), la durée d'une normale climatique.
+  3. **La tendance est vérifiée d'abord** (test de Mann-Kendall) : s'il y en a une, le bruit est l'écart de chaque année à la tendance (pente de Sen, indicateur 2) ; sinon, l'écart à la moyenne.
+  4. **Quand la Côte-d'Or a trop peu de feux** (0 à 42 par an), le bruit est mesuré dans la **région** (indicateurs 3 et H7, comme D007), ou déclaré **non estimable** en Côte-d'Or, avec la raison (indicateurs 1, 5 et 7) ; l'indicateur se lit alors sur les 11 années réunies, et l'alerte porte sur un nombre plus stable que la part (indicateurs 1 et 4).
+- **Raison :** les feux d'avant 2015 sont mal saisis (fiche BDIFF) ; une même période pour tous les indicateurs les rend comparables ; pour l'IFM, seul en cause pour l'indicateur 2, 30 étés couvrent les étés extrêmes (2003, 2019) sans être dominés par une série chaude récente.
+- **Ce que la décision coûte :** avec 11 années et peu de feux, le bruit de plusieurs indicateurs n'est pas estimable en Côte-d'Or : leur seuil d'alerte est fixé sur la région ou sur un nombre de feux, pas sur la valeur affichée au SDIS.
+- **Auteurs :** Jane, à partir des lignes Bruit des fiches indicateur (Melvyn, Audrey, Aissatou, Jane).
+- **Ticket :** #261
+
+---
+
+## D035 – Les recommandations écartées ou abandonnées
+
+- **Date :** 2026-12-09
+- **Contexte :** la réponse à la direction ([`kpi/recommandations.md`](../kpi/recommandations.md)) retient quatre recommandations, une par objectif (O1 à O4). D'autres pistes venaient de la commande, des questions de départ ou des hypothèses ; la réponse doit dire pourquoi elles ne sont pas proposées au SDIS 21.
+- **Décision :**
+  1. **Renforcer le dispositif le week-end et les jours fériés : écartée.** L'hypothèse H7 n'est pas confirmée : sur 2015-2025, 26,3 % des feux de Côte-d'Or sont partis un week-end ou un jour férié, plutôt moins que les 29,6 % attendus avec le calendrier et la saison (fiche H7). Aucun objectif n'en découle (objectifs, Q7).
+  2. **Juger la rapidité d'arrivée des secours (question G9) : abandonnée.** L'heure d'arrivée des secours n'est pas dans les sources ouvertes ; demandée au SDIS 21, elle n'a pas été fournie avant le milestone V1 (D010).
+  3. **Déclencher le dispositif d'été au seul calendrier, sans l'indice : écartée tant que le modèle (#264) n'a pas conclu.** L'indice annonce les jours de feu (condition 1 du verdict, remplie) et le lien tient probablement à saison égale (condition 2, probable). Si le modèle montre que l'IFM n'apporte plus rien une fois le mois, l'année et le département pris en compte, cette piste remplace la recommandation 1, et la réponse à la direction est revue.
+- **Raison :** une recommandation n'est proposée au SDIS que si elle repose sur un résultat (hypothèse confirmée ou indicateur calculé) ; une piste sans donnée ou contredite par les données serait une action sans fondement.
+- **Ce que la décision coûte :** le SDIS ne reçoit aucune recommandation sur les week-ends ni sur la rapidité des secours ; la piste du calendrier reste ouverte jusqu'au modèle, et la recommandation 1 peut encore changer.
+- **Auteurs :** Jane, à partir du diagnostic, des objectifs et du classement (Aissatou, Melvyn, Audrey, Jane).
+- **Ticket :** #280
+
+---
+
+## D036 – La couche gold compte 3 tables ; `gold_ete_departement` n'existe pas
+
+- **Date :** 2026-12-09
+- **Contexte :** le schéma v0 (#41) prévoyait 3 tables gold : `gold_departement_jour`, `gold_commune` et `gold_ete_departement`. En construisant la couche gold (#269), ce plan a été revu : les 8 fiches indicateur, écrites depuis, font toutes varier au moins un paramètre (seuil d'IFM, définition de l'été, moyenne ou maximum des mailles…), et plusieurs (1, 4, 5, la fiche G3 pour H7) repartent d'un feu enrichi des mêmes champs (mois, jour férié, EPCI, IFM du département ce jour-là), que chaque script recalculait à sa façon dans les notebooks d'exploration.
+- **Décision :** la couche gold compte **3 tables**, différentes du plan v0 : `gold_departement_jour` (un département et un jour, agrandie à tous ceux qui ont une maille d'IFM, pas seulement la Bourgogne-Franche-Comté, pour les indicateurs 3 et 6), `gold_commune` (une commune, avec l'EPCI ajouté à `dim_commune`, #269/#275) et **`gold_feu`** (un feu, nouvelle table). **`gold_ete_departement` n'est pas construite** : un été se calcule depuis `gold_departement_jour` (regrouper les jours de juin à septembre d'une année, compter ceux au-dessus du seuil choisi), ce qui garde le choix du seuil d'IFM (21,3 ou 30) pour l'indicateur 2, au lieu de le figer dans la table.
+- **Raison :** D024 fixe la règle (le silver, et donc tout ce qui en dépend directement, garde le grain le plus fin pour laisser varier les paramètres) ; une table `gold_ete_departement` à seuil fixé l'aurait enfreinte pour l'indicateur 2 comme la première proposition du schéma l'avait fait pour le silver. `gold_feu` évite que les indicateurs 1, 4, 5 et H7 refassent chacun les mêmes jointures (mois, jour férié, IFM du jour), avec le risque de ne pas obtenir le même résultat.
+- **Ce que la décision coûte :** le plan v0 du schéma (docs/schema-entrepot.md, partie 5) est mis à jour en même temps que cette décision ; une personne qui chercherait encore `gold_ete_departement` ne la trouvera pas. Vérifié : les chiffres déjà obtenus par calcul d'exploration dans les 8 fiches indicateur sont retrouvés à l'identique depuis les 3 tables gold.
+- **Auteurs :** proposée par Audrey (équipe Modélisation, #269), choix laissé libre par le groupe tant que chaque indicateur se calcule depuis la gold.
+- **Ticket :** #269

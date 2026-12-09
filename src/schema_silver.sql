@@ -10,7 +10,9 @@
 -- Dimensions
 -- ---------------------------------------------------------------------------
 
--- Un jour, du 1997-01-01 au 2026-12-31 (calculée, sans source externe).
+-- Un jour, du 1996-01-01 au 2026-12-31 (calculée, sans source externe).
+-- 1996 et non 1997 : D025 (#158) fait commencer les 30 étés de l'indicateur 2
+-- en 1996, et le chargement de Copernicus (#114) télécharge l'IFM depuis 1996.
 CREATE TABLE dim_date (
     date            DATE PRIMARY KEY,
     annee           SMALLINT NOT NULL,
@@ -35,6 +37,7 @@ CREATE TABLE dim_commune (
     code_insee        VARCHAR PRIMARY KEY CHECK (length(code_insee) = 5),
     nom               VARCHAR NOT NULL,
     code_departement  VARCHAR NOT NULL REFERENCES dim_departement (code_departement),
+    code_epci         VARCHAR NOT NULL,          -- intercommunalité (Admin Express, codes_siren_des_epci) ; regroupement de l'indicateur 5, RACER
     population        INTEGER,
     surface_km2       DOUBLE  NOT NULL,          -- calculée depuis le contour, en Lambert 93
     surface_foret_km2 DOUBLE,                    -- BD Forêt V2 : Côte-d'Or seulement, vide ailleurs
@@ -78,13 +81,21 @@ CREATE TABLE fait_feu (
     date_alerte          DATE     NOT NULL REFERENCES dim_date (date),
     heure_alerte         TIME     NOT NULL,     -- 00:00 pour 135 feux : heure peut-être non saisie
     code_insee_bdiff     VARCHAR  NOT NULL,     -- code tel qu'écrit dans la BDIFF
-    code_insee           VARCHAR  NOT NULL REFERENCES dim_commune (code_insee), -- code actuel (passage_commune)
+    -- code actuel (passage_commune) ; vide pour 281 feux de métropole (2006-2025) dont le code
+    -- BDIFF correspond à une commune fusionnée avant 2017, hors de portée d'Admin Express COG
+    -- (limite de passage_commune, profil #119) : le feu est gardé pour les indicateurs par
+    -- département, mais absent des indicateurs par commune (#168, D026)
+    code_insee           VARCHAR  REFERENCES dim_commune (code_insee),
     code_departement     VARCHAR  NOT NULL REFERENCES dim_departement (code_departement),
     surface_parcourue_m2 BIGINT   NOT NULL CHECK (surface_parcourue_m2 > 0),
     surface_foret_m2     BIGINT,
     precision_surfaces   VARCHAR CHECK (precision_surfaces IN ('Estimées', 'Mesurées')),
     nature               VARCHAR,               -- cause du feu ; vide pour 100 feux sur 120 en Côte-d'Or
     ancien_formulaire    BOOLEAN  NOT NULL,     -- feux de 2022 et avant : définitions des surfaces différentes
+    -- vrai si ce feu appartient à un groupe à la même commune et à la même minute, dont toutes
+    -- les colonnes sont identiques sauf le numéro (double saisie possible, profil #42, D028) ;
+    -- le feu est gardé tel quel (donnée brute, D005), à filtrer au cas par cas dans les indicateurs
+    doublon_possible     BOOLEAN  NOT NULL,
     UNIQUE (annee, numero)
 );
 

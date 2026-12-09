@@ -6,6 +6,24 @@ Projet de modélisation et pipeline de données (UE01 – Stratégie business da
 **Région :** Bourgogne-Franche-Comté
 **Rendu final :** 11 décembre 2026
 
+## Où trouver quoi
+
+| Je cherche… | Où regarder |
+|---|---|
+| Comprendre le projet (commande, hypothèses, objectifs SMART, planning) | [Spécification](docs/spec.md) |
+| Les questions et indicateurs retenus pour le tableau de bord | [Périmètre retenu](docs/perimetre-retenu.md) (D020) et [fiche de cadrage](docs/fiche-cadrage.md) (D021) |
+| Pourquoi le groupe a fait tel choix | [Journal des décisions](docs/journal-decisions.md) |
+| Le sens d'un mot (IFM, jour de feu, grain…) | [Glossaire](docs/glossaire.md) |
+| Les sources, leur licence et leurs fichiers | [Page des sources](docs/sources.md), puis les fiches de `docs/sources/` |
+| Le dossier KPI (diagnostic, objectifs, jeu d'indicateurs, classement, attribution, indicateurs) | [Dossier `kpi/`](kpi/), en commençant par le [diagnostic](kpi/diagnostic.md) |
+| Nos recommandations au SDIS 21 | [Réponse à la direction](kpi/recommandations.md) |
+| Le calcul de chaque indicateur | Fiches indicateur : `kpi/indicateurs/` |
+| La qualité de chaque source et les règles de nettoyage | Profils qualité : `docs/qualite/` |
+| Les tables de l'entrepôt | [Schéma de l'entrepôt](docs/schema-entrepot.md) |
+| Le chemin de chaque donnée, de la source au tableau de bord, et les tables lues par chaque indicateur | [Catalogue des données](docs/catalogue.md) |
+| Le code (chargement, couche silver, profils qualité) | `src/`, et la partie « Charger les données » ci-dessous |
+| Les graphiques du tableau de bord | `dataviz/` |
+
 ## La commande
 
 La direction du SDIS 21 veut arbitrer deux points pour l'été 2027 :
@@ -32,17 +50,33 @@ Le groupe travaille en deux équipes (D004) : **Modélisation** (Audrey, Aissato
 
 ```
 src/                         # Code du pipeline (chargement, nettoyage, tables des KPI)
+dataviz/                     # Visuels du tableau de bord (Plotly, D019)
 data/
 └── raw/                     # Couche bronze : fichiers bruts des sources (hors de Git)
 requirements.txt             # Bibliothèques Python du projet
 docs/
 ├── analyse/                 # Analyses individuelles de la commande (commande-prenom-nom.md)
-├── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)
+├── qualite/                 # Profils qualité des sources et règles de nettoyage (profil-*.md)
 ├── sources/                 # Fiches d'identité des sources (fiche-*.md), inventaire.md, matrice.md
 ├── cadrage_technique.md     # Rendu du cadrage technique : sources prévues, outils, risques (20/11)
+├── fiche-cadrage.md         # Fiche de cadrage du tableau de bord : décideur, 3 questions, 7 indicateurs
 ├── glossaire.md             # Glossaire du projet
 ├── journal-decisions.md     # Journal des décisions du groupe
+├── perimetre-retenu.md      # Questions, hypothèses et sources retenues (analyse SWOT, D020)
+├── schema-entrepot.md       # Tables de l'entrepôt (couches bronze, silver, gold)
+├── sources.md               # Page de synthèse des 6 sources retenues
 └── spec.md                  # Spécification du projet (point d'entrée pour comprendre le projet)
+kpi/                         # Dossier KPI du rendu final (consigne du dossier KPI)
+├── diagnostic.md            # Problématique, 4 niveaux, hypothèse stratégique, limites
+├── objectifs.md             # Questions analytiques Q1 à Q9, objectifs du SDIS (SMART)
+├── jeu-indicateurs.md       # Rôle de chaque indicateur, test du doublement, pré-mortem
+├── classement.md            # Objectifs classés par impact et coût
+├── attribution.md           # Plan d'attribution de l'objectif de rang 1 (O1)
+├── roi.md                   # Dossier de ROI de l'objectif de rang 1 (O1)
+├── recommandations.md       # Réponse à la direction du SDIS 21 : les recommandations, dans l'ordre du classement
+├── glossaire-et-decisions.md # Termes et décisions, avec les liens vers docs/
+├── calculs/                 # Scripts des chiffres du dossier, sur la couche silver
+└── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)
 ```
 
 Pour comprendre le projet, commencer par la [spécification](docs/spec.md).
@@ -112,6 +146,7 @@ Quand une bibliothèque est ajoutée, l'écrire dans `requirements.txt` avec sa 
 - `src/` : le code du pipeline, un script par étape (chargement de la couche bronze, nettoyage et jointures en silver, tables des KPI en gold).
 - `data/raw/` : la couche **bronze**, avec les fichiers des sources tels qu'ils ont été téléchargés, jamais modifiés. Ce dossier est **hors de Git**. Chaque membre télécharge lui-même les fichiers bruts (D005 pour la BDIFF).
 - L'entrepôt DuckDB (`*.duckdb`) est aussi hors de Git : les scripts le reconstruisent depuis `data/raw/`.
+- `dataviz/` : les visuels du tableau de bord (Plotly, D019), un script par indicateur. Chaque script enregistre son graphique en HTML à côté de lui. Ces graphiques ne contiennent que des nombres calculés (feux par mois…), jamais les lignes brutes de la BDIFF (D005). Exemple : `python dataviz/indicateur_1_hors_ete.py` (indicateur 1, H4). Les visuels des indicateurs 2 à 7 lisent l'entrepôt (`entrepot.duckdb`, couche silver, puis gold) : il faut d'abord le construire. Exemples : `python dataviz/indicateur_6_seuils.py` (indicateur 6, H3, courbe des seuils de l'objectif O1), `python dataviz/indicateur_4_indice_bas.py` (indicateur 4, H5), `python dataviz/indicateur_5_feux_epci.py` (indicateur 5, H1 ; télécharge une fois les noms des EPCI depuis l'IGN), `python dataviz/indicateur_7_communes_enjeu.py` (indicateur 7, H8, communes à fort enjeu de l'objectif O3).
 
 ## Charger les données (couche bronze)
 
@@ -225,6 +260,33 @@ python src/charger_admin_express.py
 - **Relancer le script ne crée pas de doublons** : un fichier déjà présent est ignoré. Pour retélécharger : `python src/charger_admin_express.py --force`.
 - **Essai sur un seul département :** `python src/charger_admin_express.py --departement 21` (environ 40 secondes).
 - **Résultat attendu :** 193 fichiers (environ 980 Mo, dont 110 Mo pour les départements), soit **34 746 communes** dans l'édition 2026 et **35 287** dans l'édition 2017. Le service de l'IGN en annonce 2 de plus en 2026 : ce sont les communes de Saint-Pierre-et-Miquelon (code de département `NR`), qui sont en outre-mer et donc écartées (D022). Pour la Côte-d'Or : **698 communes** en 2026 et **704** en 2017 ; les 6 codes disparus (21073, 21213, 21486, 21507, 21513, 21621) sont ceux de la fiche source.
+
+## Construire la couche silver
+
+```
+python src/construire_silver.py
+```
+
+- **Ce que fait le script :** il supprime `entrepot.duckdb` (hors de Git, racine du dépôt) s'il existe, puis le recrée entièrement depuis `src/schema_silver.sql` et les fichiers de `data/raw/`. **Relancer le script ne crée donc jamais de doublons** : chaque exécution reconstruit toutes les tables depuis zéro.
+- **À lancer après tous les scripts de chargement** (`src/charger_*.py`) : `charger_bdiff.py`, `charger_admin_express.py`, `charger_bd_foret.py`, `charger_climatologie.py`, `charger_meteo_des_forets.py`, `charger_copernicus.py`.
+- **Règles de nettoyage appliquées** : celles proposées par l'équipe Qualité dans `docs/qualite/profil-*.md` (une mesure par règle), par exemple écarter l'outre-mer (D022), convertir la Météo des forêts de UTC en heure française et décaler le jour visé (D008), ou ne pas diviser les valeurs climatologiques par 10 (déjà en °C, mm, m/s et %).
+- **Écarts affichés à l'écran** à chaque exécution : nombre de feux d'outre-mer écartés, nombre de feux sans commune (#168, D026 : communes fusionnées avant 2017, hors de portée d'Admin Express COG, gardés pour les indicateurs par département), nombre de doublons retirés, nombre de mailles ou de stations non rattachées à une commune, nombre de feux à double saisie possible (`fait_feu.doublon_possible`, D028 : gardés, à filtrer au cas par cas).
+- **IFM (`fait_ifm_jour`) :** le script charge tous les fichiers `ifm_region_*.nc` et `ifm_france_*.nc` présents dans `data/raw/copernicus/`. Les deux zones se recouvrent sur 2015-2025 (D021) : la France n'ajoute que les mailles hors de la zone région, pour ne jamais compter deux fois la même maille le même jour. Le chargement complet de l'IFM passe par la file d'attente de Copernicus (partie précédente) : tant qu'il n'est pas terminé, `fait_ifm_jour` ne couvre que les fichiers déjà téléchargés.
+- **Durée :** environ 1 min 30 pour la France entière (hors téléchargement).
+- **Résultat attendu** (une fois tous les téléchargements terminés) : 11 323 jours dans `dim_date` (1996-2026), 96 départements, 34 746 communes, 111 stations, 2 501 mailles (grille complète de la zone France, dont 1 038 rattachées à un département métropolitain, les autres étant en mer ou dans un pays voisin), 51 433 feux de métropole (2006-2025), 35 616 bulletins de la Météo des forêts, environ 575 000 lignes de météo mesurée et environ 9,8 millions de lignes d'IFM (`fait_ifm_jour`, région 1996-2026 et France 2015-2025, mailles en mer écartées faute d'IFM calculé).
+
+## Construire la couche gold
+
+```
+python src/construire_gold.py
+```
+
+- **À lancer après** `python src/construire_silver.py` : la couche gold est en lecture de la couche silver, jamais modifiée par ce script.
+- **Ce que fait le script :** il supprime puis recrée 3 tables dans `entrepot.duckdb` (`src/schema_gold.sql`) : `gold_departement_jour` (IFM et feux par département et par jour, plus la météo moyenne de Côte-d'Or), `gold_commune` (forêt, population, EPCI et feux de 2015-2025 par commune) et `gold_feu` (un feu enrichi du mois, du jour férié, de l'EPCI et de l'IFM du jour). **Relancer le script ne crée donc jamais de doublons.**
+- **Aucun paramètre n'est choisi à la place d'une fiche indicateur** : ni seuil d'IFM, ni définition de l'été, ni moyenne ou maximum des mailles. C'est pensé pour que chaque script d'indicateur (`kpi/calculs/`) lise la gold et applique son propre paramètre (D024) ; **les 3 scripts actuels lisent encore la couche silver directement** (calculs d'exploration antérieurs à cette PR) et n'ont pas encore été basculés sur la gold (aucun ticket ouvert pour l'instant, relevé par Melvyn, PR #292).
+- **Durée :** quelques secondes.
+- **Résultat attendu :** 546 066 lignes dans `gold_departement_jour` (93 départements ayant une maille d'IFM, panel de 12 stations pour la météo de Côte-d'Or ; 93 504 lignes hors de 2006-2025 ont `est_jour_de_feu` et `nb_feux` vides, faute de donnée de feu sur ces années), 34 746 communes dans `gold_commune`, 51 433 feux dans `gold_feu`.
+- **Vérification :** `python src/verifier_gold.py` recalcule depuis la gold les chiffres déjà publiés dans les 8 fiches indicateur (`kpi/indicateurs/`) et signale un écart s'il ne retrouve pas la même valeur.
 
 ## Règles de travail
 
