@@ -149,6 +149,9 @@ def lire_communes(edition: int) -> gpd.GeoDataFrame:
     gdf = gdf.rename(columns=renommage)
     for colonne in ("code_insee", "code_departement"):
         gdf[colonne] = gdf[colonne].astype("string")
+    if "codes_siren_des_epci" in gdf.columns:  # édition récente seulement (pas 2017, table de passage)
+        gdf = gdf.rename(columns={"codes_siren_des_epci": "code_epci"})
+        gdf["code_epci"] = gdf["code_epci"].astype("string")
     return gdf
 
 
@@ -194,7 +197,7 @@ def construire_dim_commune_et_passage(
     df["population"] = pd.to_numeric(df["population"], errors="coerce").astype("Int64")
     df["part_foret"] = (df["surface_foret_km2"] / df["surface_km2"]).clip(upper=1.0)
     inserer(con, "dim_commune", df[[
-        "code_insee", "nom", "code_departement", "population", "surface_km2", "surface_foret_km2", "part_foret",
+        "code_insee", "nom", "code_departement", "code_epci", "population", "surface_km2", "surface_foret_km2", "part_foret",
     ]])
     print(f"dim_commune : {len(df)} communes, {df['surface_foret_km2'].notna().sum()} avec surface de forêt (Côte-d'Or)")
 
