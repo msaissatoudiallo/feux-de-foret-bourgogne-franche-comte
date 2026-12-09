@@ -509,14 +509,14 @@ Notebook : `notebooks/croisements.ipynb`. **Grain commun** : le département-jou
 | Étape | Question | Constat | A-t-on le droit de conclure ? |
 |---|---|---|---|
 | X1 | Le taux de jours de feu monte-t-il avec l'IFM ? | Oui, à chaque classe : Côte-d'Or 0,8 % (IFM < 11,2), 5,2 % (11,2 à 21,3), 15,1 % (21,3 à 38, plutôt jaune) | Pas seul : la saison est une variable confondante (X2) |
-| X2 | Et à saison égale ? | Dans chaque mois de février à septembre, les jours au-dessus de l'IFM médian du mois ont 5 à 40 fois plus de feux. À IFM presque égal, le printemps a 2 à 4 fois plus de jours de feu que l'été | Oui : l'IFM apporte une information que la saison n'a pas ; son effet dépend de la saison |
+| X2 | Et à saison égale ? | Dans chaque mois de février à septembre, les jours au-dessus de l'IFM médian du mois ont 5 à 40 fois plus de feux. À IFM presque égal, le printemps a 2 à 4 fois plus de jours de feu que l'été | Oui : l'IFM apporte une information que la saison n'a pas. **Corrigé par le modèle (partie 8)** : la saison change le **niveau** de jours de feu (plus au printemps à IFM égal), pas la force du lien avec l'IFM (pentes du printemps et de l'été égales, p = 0,43) |
 | X3 | Le résidu de l'IFM explique-t-il le résidu des feux ? | r = 0,71, R² = 0,51 (région, 120 mois) ; r = 0,68 sans les 4 mois exceptionnels | Oui pour la moitié ; l'autre moitié reste inexpliquée |
 | X4 | Les épisodes viennent-ils de l'IFM ? | Non : à classe égale, un jour de feu reste bien plus probable après un jour de feu | Les jours ne sont pas indépendants |
 | X5 | Quel seuil ? (R5) | 70 % de couverture demande environ 72 jours par an ; ce seuil ne couvre plus que 50 % en 2023-2025 ; à 21,3, l'été est couvert à 62,5 %, le reste de l'année à 6,5 % | Oui, avec la prudence de la validation |
 | X6 | Feux par indice bas (R4) | Plus secs (3 jours sans pluie avant, contre 1) et plus chauds (22,1 °C contre 18,6) | Pas avant le test de Mann-Whitney (25 jours) |
 | X7 | Où ? (R1) | 84 communes sur 698 touchées, 5 feux au plus ; communes à fort enjeu : 47 % des feux pour 22,5 % des communes, mais 4,1 contre 3,1 feux pour 100 km² de forêt | Par types de communes seulement |
 | X8 | Tendance ? (R6) | Mann-Kendall : S = 112, z = 1,99, p = 0,024 | Oui, hausse significative mais petite |
-| X9 | Week-end, département, année à IFM égal ? | Week-end 2,4 % contre 2,8 % ; Doubs 1,9 % à IFM de 21,3 à 38 (plutôt jaune) contre 6 à 15 % ailleurs ; années de 1,5 % à 27 % | Oui : les trois jouent à IFM égal (département et année surtout par la saisie) |
+| X9 | Week-end, département, année à IFM égal ? | Week-end 2,4 % contre 2,8 % ; Doubs 1,9 % à IFM de 21,3 à 38 (plutôt jaune) contre 6 à 15 % ailleurs ; années de 1,5 % à 27 % | Oui : les trois jouent à IFM égal (département et année surtout par la saisie). **Corrigé par le modèle (parties 8 et 9)** : une fois l'IFM, le mois, le département et l'année pris ensemble, le week-end ne joue plus (rapport de cotes 0,84, entre 0,68 et 1,05) ; l'écart des départements se retourne entre 2015-2022 et 2023-2025, ce qui confirme une cause de saisie |
 
 **Taux standardisé (X9)** : taux du week-end recalculé comme si ses jours avaient la même répartition de classes d'IFM que les jours ordinaires : Σ (taux du week-end dans la classe k × part de la classe k parmi les jours ordinaires).
 
