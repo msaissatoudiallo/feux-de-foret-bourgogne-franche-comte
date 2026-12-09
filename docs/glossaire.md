@@ -14,7 +14,7 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Règle retenue :** comparer le territoire où l'action a lieu à des territoires comparables où elle n'a pas lieu (même région, même niveau de risque météo, même couvert végétal, tendances passées proches) : effet attribuable = évolution du territoire traité − évolution des territoires comparables. Le groupe de comparaison et la période sont choisis **avant** de regarder les résultats.
 - **Unité ou granularité :** celle de l'indicateur évalué.
 - **Exemple :** si, en 2027, la part des jours de feu couverts augmente en Côte-d'Or après un changement de seuil, il faut vérifier qu'elle n'a pas augmenté autant dans les autres départements de la région, avec le même seuil qu'avant : sinon, c'est l'été qui a changé, pas le seuil.
-- **Utilisé dans :** plan d'attribution du dossier KPI (partie E de la consigne, à écrire) ; journal des décisions (groupe de comparaison, période).
+- **Utilisé dans :** [plan d'attribution](../kpi/attribution.md) du dossier KPI (partie E de la consigne) ; journal des décisions (groupe de comparaison, période).
 - **Statut :** proposé.
 - **Origine de la définition :** cours de KPI, séance 3 (« Mesurer un indicateur »).
 - **Ajouté par :** Jane, 2026-12-08
@@ -321,8 +321,8 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** à ne pas confondre avec l'**hypothèse stratégique** du diagnostic, qui porte sur ce que l'on croit vrai du problème, pas sur un chiffre du ROI.
 - **Règle retenue :** on la trouve en faisant varier un seul chiffre à la fois (sensibilité) dans le dossier de ROI.
 - **Unité ou granularité :** celle du chiffre en cause.
-- **Exemple :** probable ici : le coût d'une journée de dispositif renforcé, inconnu, car le SDIS 21 ne l'a pas communiqué (D009) ; à confirmer par le calcul de sensibilité.
-- **Utilisé dans :** dossier de ROI (partie G de la consigne, à écrire).
+- **Exemple :** pour l'objectif O1, la part des hectares de forêt brûlés que le dispositif évite : le ROI devient nul quand elle passe de 25 % à 23,5 % (−6 %), avant le coût d'une journée de dispositif (+7 %), qui peut être connu si le SDIS 21 répond (D009).
+- **Utilisé dans :** [dossier de ROI](../kpi/roi.md) (partie G de la consigne).
 - **Statut :** proposé.
 - **Origine de la définition :** cours de KPI, séance 4 (« Chiffrer une recommandation »).
 - **Ajouté par :** Jane, 2026-12-08
@@ -653,8 +653,8 @@ Statuts : **validé** (définition confirmée par la documentation d'un producte
 - **Divergences :** notre budget se compte en jours de dispositif, pas en euros, car le coût d'une journée n'est pas connu (D009) : un ROI en euros repose donc sur une hypothèse.
 - **Règle retenue :** chaque chiffre du ROI a un statut (sourcé, estimé ou hypothèse) ; le ROI est **prévisionnel** : la recommandation n'est pas mise en œuvre, il dit ce qui doit être vrai pour qu'elle vaille son coût.
 - **Unité ou granularité :** % sur l'horizon.
-- **Exemple :** voir le dossier de ROI de l'objectif de rang 1 (à écrire).
-- **Utilisé dans :** dossier de ROI (partie G de la consigne, à écrire) ; classement des objectifs (partie F).
+- **Exemple :** objectif O1, sur 2026-2029 : ROI = (69 955 € − 65 878 €) / 65 878 € = +6 % dans le scénario central ([dossier de ROI](../kpi/roi.md)).
+- **Utilisé dans :** [dossier de ROI](../kpi/roi.md) (partie G de la consigne) ; classement des objectifs (partie F).
 - **Statut :** proposé.
 - **Origine de la définition :** cours de KPI, séance 4 (« Chiffrer une recommandation »).
 - **Ajouté par :** Jane, 2026-12-08
