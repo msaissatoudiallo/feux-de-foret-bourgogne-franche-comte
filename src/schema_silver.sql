@@ -37,6 +37,7 @@ CREATE TABLE dim_commune (
     code_insee        VARCHAR PRIMARY KEY CHECK (length(code_insee) = 5),
     nom               VARCHAR NOT NULL,
     code_departement  VARCHAR NOT NULL REFERENCES dim_departement (code_departement),
+    code_epci         VARCHAR NOT NULL,          -- intercommunalité (Admin Express, codes_siren_des_epci) ; regroupement de l'indicateur 5, RACER
     population        INTEGER,
     surface_km2       DOUBLE  NOT NULL,          -- calculée depuis le contour, en Lambert 93
     surface_foret_km2 DOUBLE,                    -- BD Forêt V2 : Côte-d'Or seulement, vide ailleurs
