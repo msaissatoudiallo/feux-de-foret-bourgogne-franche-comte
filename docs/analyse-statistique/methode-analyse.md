@@ -509,14 +509,14 @@ Notebook : `notebooks/croisements.ipynb`. **Grain commun** : le département-jou
 | Étape | Question | Constat | A-t-on le droit de conclure ? |
 |---|---|---|---|
 | X1 | Le taux de jours de feu monte-t-il avec l'IFM ? | Oui, à chaque classe : Côte-d'Or 0,8 % (IFM < 11,2), 5,2 % (11,2 à 21,3), 15,1 % (21,3 à 38, plutôt jaune) | Pas seul : la saison est une variable confondante (X2) |
-| X2 | Et à saison égale ? | Dans chaque mois de février à septembre, les jours au-dessus de l'IFM médian du mois ont 5 à 40 fois plus de feux. À IFM presque égal, le printemps a 2 à 4 fois plus de jours de feu que l'été | Oui : l'IFM apporte une information que la saison n'a pas ; son effet dépend de la saison |
+| X2 | Et à saison égale ? | Dans chaque mois de février à septembre, les jours au-dessus de l'IFM médian du mois ont 5 à 40 fois plus de feux. À IFM presque égal, le printemps a 2 à 4 fois plus de jours de feu que l'été | Oui : l'IFM apporte une information que la saison n'a pas. **Corrigé par le modèle (partie 8)** : la saison change le **niveau** de jours de feu (plus au printemps à IFM égal), pas la force du lien avec l'IFM (pentes du printemps et de l'été égales, p = 0,43) |
 | X3 | Le résidu de l'IFM explique-t-il le résidu des feux ? | r = 0,71, R² = 0,51 (région, 120 mois) ; r = 0,68 sans les 4 mois exceptionnels | Oui pour la moitié ; l'autre moitié reste inexpliquée |
 | X4 | Les épisodes viennent-ils de l'IFM ? | Non : à classe égale, un jour de feu reste bien plus probable après un jour de feu | Les jours ne sont pas indépendants |
 | X5 | Quel seuil ? (R5) | 70 % de couverture demande environ 72 jours par an ; ce seuil ne couvre plus que 50 % en 2023-2025 ; à 21,3, l'été est couvert à 62,5 %, le reste de l'année à 6,5 % | Oui, avec la prudence de la validation |
 | X6 | Feux par indice bas (R4) | Plus secs (3 jours sans pluie avant, contre 1) et plus chauds (22,1 °C contre 18,6) | Pas avant le test de Mann-Whitney (25 jours) |
 | X7 | Où ? (R1) | 84 communes sur 698 touchées, 5 feux au plus ; communes à fort enjeu : 47 % des feux pour 22,5 % des communes, mais 4,1 contre 3,1 feux pour 100 km² de forêt | Par types de communes seulement |
 | X8 | Tendance ? (R6) | Mann-Kendall : S = 112, z = 1,99, p = 0,024 | Oui, hausse significative mais petite |
-| X9 | Week-end, département, année à IFM égal ? | Week-end 2,4 % contre 2,8 % ; Doubs 1,9 % à IFM de 21,3 à 38 (plutôt jaune) contre 6 à 15 % ailleurs ; années de 1,5 % à 27 % | Oui : les trois jouent à IFM égal (département et année surtout par la saisie) |
+| X9 | Week-end, département, année à IFM égal ? | Week-end 2,4 % contre 2,8 % ; Doubs 1,9 % à IFM de 21,3 à 38 (plutôt jaune) contre 6 à 15 % ailleurs ; années de 1,5 % à 27 % | Oui : les trois jouent à IFM égal (département et année surtout par la saisie). **Corrigé par le modèle (parties 8 et 9)** : une fois l'IFM, le mois, le département et l'année pris ensemble, le week-end ne joue plus (rapport de cotes 0,84, entre 0,68 et 1,05) ; l'écart des départements se retourne entre 2015-2022 et 2023-2025, ce qui confirme une cause de saisie |
 
 **Taux standardisé (X9)** : taux du week-end recalculé comme si ses jours avaient la même répartition de classes d'IFM que les jours ordinaires : Σ (taux du week-end dans la classe k × part de la classe k parmi les jours ordinaires).
 
@@ -524,13 +524,47 @@ Notebook : `notebooks/croisements.ipynb`. **Grain commun** : le département-jou
 
 ## 8. Modèle
 
-*À remplir après les sections 4 à 7.* Variable à expliquer, variables explicatives, formule du modèle retenu, lecture des coefficients, et pourquoi ce modèle plutôt qu'un autre.
+Notebook : `notebooks/modele.ipynb` (ticket #264). Le modèle ne sert pas à prévoir pour le SDIS (il décide avec un seuil d'IFM, indicateur 6) : il tranche la condition 2 du verdict (`kpi/diagnostic.md`), « l'IFM annonce-t-il les jours de feu à saison égale ? ».
+
+- **Variable à expliquer :** jour de feu (1) ou non (0), par département et par jour, dans les 8 départements de la région (croisements, dernière section).
+- **Formule du modèle retenu (B) :** logit(p) = ln(p ÷ (1 − p)) = β₀ + β_saison × ln(IFM + 1) + β_mois + β_week-end × weekend_ferie + β_département + β_année, où p est la probabilité d'un jour de feu.
+- **Modèle de comparaison (A) :** le même sans l'IFM (le calendrier seul).
+- **Pourquoi ln(IFM + 1) :** le logit du taux de jours de feu monte vite entre IFM 0 et 5, puis plus lentement ; ln(IFM + 1) le rend presque droit (AIC 3 324 contre 3 403 pour l'IFM tel quel).
+- **Erreurs robustes**, regroupées par département et par mois (épisodes, croisements étape 4).
+- **Règle de décision, écrite avant le calcul :** l'IFM est utile si le test robuste de ses termes donne p < 0,05 sur 2015-2022, **et** si B fait mieux que A sur 2023-2025 (AUC et couverture à budget égal).
+
+**Lecture des coefficients (2015-2022) :**
+
+| Terme | Rapport de cotes | Intervalle robuste à 95 % | Lecture |
+|---|---|---|---|
+| ln(IFM + 1), été | 2,71 | 2,19 à 3,35 | Quand IFM + 1 double, la cote de feu est multipliée par 2,7 |
+| ln(IFM + 1), printemps | 2,43 | 2,00 à 2,94 | Même lecture ; pente égale à celle de l'été (p = 0,43) |
+| ln(IFM + 1), reste de l'année | 4,61 | 2,32 à 9,14 | Imprécis : peu de jours de feu |
+| Week-end ou jour férié | 0,84 | 0,68 à 1,05 | Pas d'effet confirmé à IFM, mois, département et année égaux |
+
+**Résultat :** les termes de l'IFM sont très nets (Wald robuste : khi-deux = 172,8, p < 0,001 ; rapport de vraisemblance : 372,5) ; le pseudo-R² passe de 0,24 (A) à 0,32 (B). **La condition 2 du verdict est remplie.**
+
+**Ce que le modèle corrige dans les croisements :** (1) l'effet propre au printemps (2 à 4 fois plus de jours de feu à IFM égal, X2) est un **niveau**, porté par le mois, et non une pente de l'IFM différente : une seule pente suffirait ; (2) l'écart du week-end (X9) n'est plus significatif une fois l'IFM, le mois, le département et l'année pris en compte.
+
+**Vérification à la main :** sur juin-septembre 2015-2022, avec « IFM ≥ 21,3 ou non » et le mois seul, la régression donne un rapport de cotes de 8,2 ; le rapport de Mantel-Haenszel calculé sur les quatre tableaux 2 × 2 mensuels donne 8,14.
 
 **Note sur le chemin suivi :** la régression logistique était une piste **envisagée avant** les croisements (discussion « Poisson ou logistique » au début de l'analyse). Les croisements ne l'ont pas fait naître : ils l'ont mise à l'épreuve. La dernière section du notebook des croisements distingue, pour chaque élément du modèle, ce qu'un croisement a **démontré** de ce qui reste **à vérifier** par le modèle.
 
 ## 9. Validation
 
-*À remplir.* Années utilisées pour choisir, années gardées pour vérifier, mesures retenues (jours de feu détectés, jours de dispositif) et résultats.
+- **Années :** estimation sur 2015-2022 (444 jours de feu), vérification sur 2023-2025 (86 jours de feu, des années que les modèles n'ont pas vues).
+- **L'année est retirée des modèles validés :** l'effet d'une année future n'est pas connaissable à l'avance.
+- **Mesures :** l'AUC (probabilité qu'un jour de feu reçoive une note plus haute qu'un jour sans feu ; 0,5 = le hasard) et la **couverture à budget égal** (chaque modèle déclenche ses 26 jours les plus risqués par an en Côte-d'Or, le budget du seuil IFM 21,3 ; part des jours de feu de la région couverts). Le taux de bonnes réponses n'est pas utilisé : avec 1 % de jours de feu, « jamais de feu » aurait 99 % de bonnes réponses.
+
+| Modèle (sans l'année) | AUC 2023-2025 | Couverture à 26 jours par an |
+|---|---|---|
+| A : calendrier seul (mois, week-end, département) | 0,654 | 8,1 % |
+| **B : calendrier et IFM** | **0,725** | **30,2 %** |
+| IFM et département | 0,700 | 22,1 % |
+| IFM et mois | 0,777 | 40,7 % |
+| IFM seul (comme un seuil d'IFM) | 0,774 | 38,4 % |
+
+**Résultat :** B fait nettement mieux que A : la règle de décision retient **B**. Mais l'IFM seul, ou l'IFM et le mois, font mieux que B : c'est le **département** qui fait perdre des points, car ses écarts s'inversent d'une période à l'autre (Doubs : 0,17 % de jours de feu sur 2015-2022, 1,92 % sur 2023-2025 ; Côte-d'Or : 3,05 % puis 0,73 %), ce qui évoque une saisie irrégulière (B3) plutôt qu'un risque propre au département. **Conséquence pour le SDIS :** un seuil d'IFM seul suffit à classer les jours (indicateur 6). Avec 86 jours de feu, ces pourcentages sont des ordres de grandeur.
 
 ## 10. Limites
 
