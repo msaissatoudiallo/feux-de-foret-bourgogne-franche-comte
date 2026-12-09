@@ -1,7 +1,7 @@
 # Diagnostic
 
 - **Rédigé par :** Aissatou, le 2026-12-08
-- **Statut :** verdict de l'hypothèse stratégique écrit le 2026-12-08 (partiellement confirmée), à compléter avec le modèle de l'analyse
+- **Statut :** verdict de l'hypothèse stratégique écrit le 2026-12-08 (partiellement confirmée) ; condition 2 tranchée par le modèle de l'analyse le 2026-12-09 (#264)
 - **Ticket :** #224
 - **Pour lire ce dossier :** le sens des mots (IFM, jour de feu, seuil…) est dans le [glossaire](../docs/glossaire.md), et chaque choix du groupe dans le [journal des décisions](../docs/journal-decisions.md). Les deux restent dans `docs/`, pour tout le projet.
 
@@ -64,12 +64,12 @@ Elle porte sur **P1**, la décision centrale de la commande : le seuil de décle
 
 ## 4. Le verdict
 
-**Partiellement confirmée** (2026-12-08, à compléter avec le modèle) : l'indice annonce bien les jours de feu, et c'est probablement encore vrai à saison égale ; mais **aucun seuil, à lui seul**, ne tient à la fois nos deux objectifs (au moins 70 % des jours de feu couverts, moins de 30 jours de dispositif par an). Ces deux objectifs sont des propositions du groupe tant que le SDIS n'a pas donné le coût d'une journée de dispositif (D009) : le verdict ne dit pas que l'indice ne marche pas, mais qu'il impose un compromis.
+**Partiellement confirmée** (2026-12-08 ; condition 2 confirmée par le modèle le 2026-12-09) : l'indice annonce bien les jours de feu, **même à saison égale** ; mais **aucun seuil, à lui seul**, ne tient à la fois nos deux objectifs (au moins 70 % des jours de feu couverts, moins de 30 jours de dispositif par an). Ces deux objectifs sont des propositions du groupe tant que le SDIS n'a pas donné le coût d'une journée de dispositif (D009) : le verdict ne dit pas que l'indice ne marche pas, mais qu'il impose un compromis.
 
 | Condition | Résultat | Verdict |
 |---|---|---|
 | 1. Le taux de jours de feu monte avec la classe d'indice | En Côte-d'Or : 0,8 % des jours à IFM < 11,2 (vert), 5,2 % de 11,2 à 21,3, 15,1 % de 21,3 à 38 (plutôt jaune), 40,7 % à 38 et plus (plutôt orange, 11 jours de feu sur 27) ; test de Cochran-Armitage : z = 18,9, p < 0,001. Même hausse dans le reste de la région et dans le reste de la France (indicateur 3) | **Remplie** |
-| 2. Le lien tient à saison égale | Dans chaque mois de février à septembre, les jours au-dessus de l'IFM médian du mois ont 5 à 40 fois plus de jours de feu que les autres (région, analyse X2) ; une fois le calendrier retiré, la moitié de la variation des feux suit celle de l'IFM (R² = 0,51, analyse X3) | **Probable**, à confirmer par le modèle (mois, année, département) : l'analyse X2 montre aussi que l'effet de l'IFM dépend de la saison |
+| 2. Le lien tient à saison égale | Dans chaque mois de février à septembre, les jours au-dessus de l'IFM médian du mois ont 5 à 40 fois plus de jours de feu que les autres (région, analyse X2) ; une fois le calendrier retiré, la moitié de la variation des feux suit celle de l'IFM (R² = 0,51, analyse X3) | **Remplie** (modèle, 2026-12-09) : à mois, année et département égaux, quand IFM + 1 double, la cote de feu est multipliée par 2,7 en été et 2,4 au printemps (p < 0,001). Sur 2023-2025, des années que le modèle n'avait pas vues, le calendrier seul couvre 8,1 % des jours de feu, le calendrier et l'IFM 30,2 %, à 26 jours de déclenchement par an (analyse, parties 8 et 9) |
 | 3. Un seuil couvre une part utile des jours de feu, et tient sur des années non utilisées | Aucun seuil ne couvre 70 % des jours de feu avec moins de 30 jours de dispositif par an. Sous 30 jours, le meilleur seuil (IFM 21,3, plutôt jaune) couvre 45 % des jours de feu sur 2015-2022, mais 31 % sur 2023-2025, et 6,5 % hors de juin-septembre (indicateur 6, analyse X5) | **Non remplie pour nos deux objectifs** (70 % et 30 jours, propositions du groupe, D009) : aucun seuil ne les tient à la fois |
 
 **Ce que cela veut dire pour le SDIS :**
@@ -77,7 +77,7 @@ Elle porte sur **P1**, la décision centrale de la commande : le seuil de décle
 - **L'indice reste la bonne base pour déclencher l'été** (objectif O1), mais le seuil est un **compromis** entre jours de feu couverts et jours de dispositif, que le SDIS choisit sur le tableau des seuils. C'est un élément de l'analyse croisée que fait déjà la préfecture (arrêté préfectoral n° 1018, voir l'[étude externe](../docs/etude-externe.md)), pas une règle automatique.
 - **Le printemps ne peut pas dépendre de l'indice** : la prévention s'y décide au calendrier (objectif O4). Les objectifs O1 à O4 sont dans les [objectifs](objectifs.md).
 
-**Ce qui pourrait encore changer le verdict :** le modèle de l'analyse (`docs/analyse-statistique/methode-analyse.md`, partie 8). Si l'IFM n'apporte plus rien une fois le mois, l'année et le département pris en compte, l'hypothèse devient **infirmée**, et le dispositif se planifie au calendrier.
+**Ce que le modèle a tranché** (`notebooks/modele.ipynb`, analyse parties 8 et 9, #264) : l'IFM apporte une information que le calendrier n'a pas, donc l'hypothèse n'est pas infirmée. Le verdict reste **partiellement confirmée** à cause de la seule condition 3, qui dépend de nos deux objectifs (D009). Le modèle montre aussi que, pour décider, **un seuil d'IFM seul suffit** : il couvre 38,4 % des jours de feu de 2023-2025 à 26 jours par an, mieux que le modèle complet, que les écarts entre départements (dus surtout à la saisie) dégradent.
 
 **Les autres hypothèses, à ce jour :**
 - **H2 confirmée** (condition 1) ; **H9 confirmée** : hausse des jours d'été à IFM ≥ 21,3 (plutôt jaune) sur 1996-2025 (indicateur 2) ;
