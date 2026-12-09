@@ -15,9 +15,12 @@ Projet de modélisation et pipeline de données (UE01 – Stratégie business da
 | Pourquoi le groupe a fait tel choix | [Journal des décisions](docs/journal-decisions.md) |
 | Le sens d'un mot (IFM, jour de feu, grain…) | [Glossaire](docs/glossaire.md) |
 | Les sources, leur licence et leurs fichiers | [Page des sources](docs/sources.md), puis les fiches de `docs/sources/` |
-| Le calcul de chaque indicateur | Fiches indicateur : `docs/indicateurs/` |
+| Le dossier KPI (diagnostic, objectifs, jeu d'indicateurs, classement, attribution, indicateurs) | [Dossier `kpi/`](kpi/), en commençant par le [diagnostic](kpi/diagnostic.md) |
+| Nos recommandations au SDIS 21 | [Réponse à la direction](kpi/recommandations.md) |
+| Le calcul de chaque indicateur | Fiches indicateur : `kpi/indicateurs/` |
 | La qualité de chaque source et les règles de nettoyage | Profils qualité : `docs/qualite/` |
 | Les tables de l'entrepôt | [Schéma de l'entrepôt](docs/schema-entrepot.md) |
+| Le chemin de chaque donnée, de la source au tableau de bord, et les tables lues par chaque indicateur | [Catalogue des données](docs/catalogue.md) |
 | Le code (chargement, couche silver, profils qualité) | `src/`, et la partie « Charger les données » ci-dessous |
 | Les graphiques du tableau de bord | `dataviz/` |
 
@@ -53,7 +56,6 @@ data/
 requirements.txt             # Bibliothèques Python du projet
 docs/
 ├── analyse/                 # Analyses individuelles de la commande (commande-prenom-nom.md)
-├── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)
 ├── qualite/                 # Profils qualité des sources et règles de nettoyage (profil-*.md)
 ├── sources/                 # Fiches d'identité des sources (fiche-*.md), inventaire.md, matrice.md
 ├── cadrage_technique.md     # Rendu du cadrage technique : sources prévues, outils, risques (20/11)
@@ -64,6 +66,17 @@ docs/
 ├── schema-entrepot.md       # Tables de l'entrepôt (couches bronze, silver, gold)
 ├── sources.md               # Page de synthèse des 6 sources retenues
 └── spec.md                  # Spécification du projet (point d'entrée pour comprendre le projet)
+kpi/                         # Dossier KPI du rendu final (consigne du dossier KPI)
+├── diagnostic.md            # Problématique, 4 niveaux, hypothèse stratégique, limites
+├── objectifs.md             # Questions analytiques Q1 à Q9, objectifs du SDIS (SMART)
+├── jeu-indicateurs.md       # Rôle de chaque indicateur, test du doublement, pré-mortem
+├── classement.md            # Objectifs classés par impact et coût
+├── attribution.md           # Plan d'attribution de l'objectif de rang 1 (O1)
+├── roi.md                   # Dossier de ROI de l'objectif de rang 1 (O1)
+├── recommandations.md       # Réponse à la direction du SDIS 21 : les recommandations, dans l'ordre du classement
+├── glossaire-et-decisions.md # Termes et décisions, avec les liens vers docs/
+├── calculs/                 # Scripts des chiffres du dossier, sur la couche silver
+└── indicateurs/             # Fiches indicateur, une par KPI (fiche-kpi-*.md)
 ```
 
 Pour comprendre le projet, commencer par la [spécification](docs/spec.md).
