@@ -66,7 +66,7 @@ Un budget plus prudent est possible : **37 jours**, qui n'auraient été dépass
 >
 > **Ce que vous faites :** les jours de dispositif, **une patrouille par secteur** tourne dans ces 3 secteurs. Nous vous fournissons la liste de leurs communes boisées.
 >
-> **Impact attendu et objectif (du point de départ à la cible) :** 5,4 feux par an dans ces 3 secteurs sur 2015-2025 ; l'objectif sur 2027-2029 est dans l'objectif O3 ([objectifs](objectifs.md)).
+> **Impact attendu et objectif (du point de départ à la cible) :** 5,4 feux par an dans ces 3 secteurs sur 2015-2025 ; objectif sur 2027-2029 : **moins de 5,4 par an** (objectif O3, [objectifs](objectifs.md)).
 >
 > **Ce que ça coûte, et ce qui est perdu :** le prix d'une journée de dispositif compte déjà 2 patrouilles ; il en faut **une de plus**, soit environ **425 €** par jour et **11 000 € par été** (même base de calcul que les 850 €). Comme pour la recommandation 1, ces tournées ont lieu aussi les nombreux jours sans feu.
 >
