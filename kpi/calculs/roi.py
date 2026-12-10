@@ -66,6 +66,12 @@ def charger(entrepot: Path, seuil: float, seuil_actuel: float) -> dict:
         WHERE f.code_departement = '21' AND f.annee BETWEEN {min(ANNEES)} AND {max(ANNEES)}
           AND i.ifm >= {seuil} AND i.ifm < {seuil_actuel}
     """).fetchall()[0]
+    # Jours ajoutés sans aucun feu en Côte-d'Or : payés pour rien (coût montré, pas caché)
+    ajoutes, sans_feu = con.sql(f"""
+        SELECT COUNT(*), COUNT(*) FILTER (WHERE i.date NOT IN (
+            SELECT date_alerte FROM fait_feu WHERE code_departement = '21'))
+        FROM ifm_21 i WHERE i.ifm >= {seuil} AND i.ifm < {seuil_actuel}
+    """).fetchall()[0]
     tous = con.sql(f"""
         SELECT COUNT(*), SUM(surface_foret_m2) / 1e4 FROM fait_feu
         WHERE code_departement = '21' AND annee BETWEEN {min(ANNEES)} AND {max(ANNEES)}
@@ -76,6 +82,7 @@ def charger(entrepot: Path, seuil: float, seuil_actuel: float) -> dict:
         "jours_seuil": jours[0], "jours_actuel": jours[1], "jours_ajoutes": jours[0] - jours[1],
         "feux": nb, "feux_an": nb / n, "ha_an": ha / n, "ha_an_sans_max": (ha - ha_max) / n,
         "estimees": estimees, "feux_tous": tous[0], "ha_tous": tous[1],
+        "ajoutes_total": ajoutes, "ajoutes_sans_feu": sans_feu,
     }
 
 
@@ -135,6 +142,9 @@ def main():
     print(f"Seuil recommandé IFM {args.seuil}, seuil actuel (baseline) IFM {args.seuil_actuel}, Côte-d'Or, 2015-2025\n")
     print(f"Jours de dispositif par an : {b['jours_seuil']:.1f} au seuil recommandé, {b['jours_actuel']:.1f} au seuil actuel, "
           f"soit {b['jours_ajoutes']:.1f} jours ajoutés")
+    part_sans_feu = b["ajoutes_sans_feu"] / b["ajoutes_total"]
+    print(f"Jours ajoutés sans aucun feu : {b['ajoutes_sans_feu']} sur {b['ajoutes_total']} ({part_sans_feu:.1%}), "
+          f"soit {euros(b['jours_ajoutes'] * part_sans_feu * PARAMETRES['cout_jour'][1])} par saison au prix central")
     print(f"Plafond du bénéfice (jours ajoutés) : {b['feux']} feux sur {b['feux_tous']} ({b['feux_an']:.1f} par an), "
           f"{b['ha_an']:.1f} ha de forêt brûlés par an (sur {b['ha_tous'] / len(ANNEES):.1f} ha par an en tout) ; "
           f"{b['ha_an_sans_max']:.1f} ha par an sans le plus grand feu ; "

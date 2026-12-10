@@ -527,3 +527,17 @@ Chaque décision du groupe est consignée ici : date, contexte, décision, perso
 - **Ce que la décision coûte :** le plan v0 du schéma (docs/schema-entrepot.md, partie 5) est mis à jour en même temps que cette décision ; une personne qui chercherait encore `gold_ete_departement` ne la trouvera pas. Vérifié : les chiffres déjà obtenus par calcul d'exploration dans les 8 fiches indicateur sont retrouvés à l'identique depuis les 3 tables gold.
 - **Auteurs :** proposée par Audrey (équipe Modélisation, #269), choix laissé libre par le groupe tant que chaque indicateur se calcule depuis la gold.
 - **Ticket :** #269
+
+---
+
+## D037 – Surveiller 3 secteurs et non 157 communes
+
+- **Date :** 2026-12-10
+- **Contexte :** la recommandation 3 de la réponse à la direction ([`kpi/recommandations.md`](../kpi/recommandations.md)) proposait de faire passer les patrouilles des jours de dispositif par les 157 communes à fort enjeu (indicateur 7). À la relecture, la formatrice l'a jugée inapplicable en l'état : il faudrait de l'ordre de 157 équipes d'au moins 2 pompiers pour être présent partout, et la somme des 11 ans peut venir de quelques années exceptionnelles. Vérifié sur la couche silver (2015-2025) : seules 35 des 157 communes ont eu au moins un feu, et 35 de leurs 55 feux sont partis en 2020 et 2022, deux années sèches.
+- **Décision :**
+  1. **La recommandation 3 vise les 3 EPCI que l'indicateur 5 retient** (nettement plus de feux qu'attendu pour leur surface de forêt, test de Poisson avec correction de Benjamini-Hochberg) : Dijon Métropole, la CA Beaune, Côte et Sud et la CC de Gevrey-Chambertin et de Nuits-Saint-Georges. Ils ont eu 59 des 118 feux (5,4 par an), autant que le reste du département. Les jours de dispositif, une patrouille tourne dans chaque secteur : une patrouille de plus que les 2 comptées dans le prix d'une journée, soit environ 425 € par jour et 11 000 € par été (même base que les 850 €, [ROI](../kpi/roi.md)).
+  2. **La piste « déclencher au calendrier, sans l'indice » (D035, point 3) est écartée pour de bon** : le modèle (#264) a conclu que l'indice reste lié aux jours de feu à saison égale ; sur 2023-2025, le calendrier seul aurait couvert 8,1 % des jours de feu, le calendrier et l'IFM 30,2 %.
+- **Raison :** une recommandation doit résumer un résultat déjà montré, sans idée nouvelle. Les 3 EPCI sont le résultat de l'indicateur 5, déjà calculé et montré ; ils ont des feux d'une année sur l'autre (6 ou 7 années sur les 9 où la Côte-d'Or en a eu), et 3 patrouilles se chiffrent, là où 157 communes ne peuvent pas être couvertes.
+- **Ce que la décision coûte :** les communes à fort enjeu hors de ces 3 secteurs ne sont plus visées ; ces secteurs ont eux aussi leurs feux surtout les années sèches (36 de leurs 59 feux en 2020 et 2022) ; l'objectif O3 est réécrit sur les 3 secteurs (Aissatou, objectifs, classement et jeu d'indicateurs).
+- **Auteurs :** Jane, avec Aissatou (objectif O3), après la relecture de la formatrice.
+- **Ticket :** #301
