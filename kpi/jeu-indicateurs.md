@@ -23,14 +23,14 @@ Partie C de la consigne du dossier KPI. Le groupe a 8 indicateurs (1 à 7, et H7
 flowchart LR
     O1["O1 Seuil de déclenchement"]
     O2["O2 Budget de jours"]
-    O3["O3 Communes à surveiller"]
+    O3["O3 Secteurs à surveiller"]
     O4["O4 Prévention de printemps"]
     I6["6 Jours de feu couverts et jours de dispositif"] -->|principal| O1
     I3["3 Taux de jours de feu par classe d'IFM"] -->|secondaire| O1
     I4["4 Feux partis par indice bas"] -->|garde-fou| O1
     I2["2 Jours d'été à IFM ≥ 21,3"] -->|principal| O2
-    I7["7 Communes à fort enjeu"] -->|principal| O3
-    I5["5 Feux pour 100 km² de forêt"] -->|secondaire| O3
+    I5["5 Feux pour 100 km² de forêt"] -->|principal| O3
+    I7["7 Communes à fort enjeu"] -->|secondaire| O3
     I1["1 Feux hors juin-septembre"] -->|principal| O4
     I4 -->|secondaire| O4
     H7["H7 Feux le week-end et les jours fériés : contexte, sans objectif"]
@@ -43,8 +43,8 @@ flowchart LR
 | [4](indicateurs/fiche-kpi-h5.md) Part des feux partis par indice bas | O1 | Garde-fou | Il montre ce que **tout** seuil d'IFM rate : les feux partis un jour à IFM < 11,2 (vert). Il mesure autre chose que la couverture (une part de feux, pas une part de jours couverts), et empêche de présenter un seuil comme s'il couvrait tous les feux. |
 | | O4 | Secondaire | Il dit si les feux de printemps partent bien par indice bas, ce qui justifie une prévention au calendrier plutôt qu'à l'indice. |
 | [2](indicateurs/fiche-kpi-g11.md) Jours d'été à IFM ≥ 21,3 (plutôt jaune, D031) | O2 | **Principal** | Le budget d'O2 est calculé sur sa tendance et son bruit (17 jours de tendance, 5 de réserve). |
-| [7](indicateurs/fiche-kpi-g10.md) Communes à fort enjeu | O3 | **Principal** | Il fixe la liste des 157 communes à surveiller, et son KPI secondaire compte les feux de ces communes, le résultat visé par O3. |
-| [5](indicateurs/fiche-kpi-h1.md) Feux pour 100 km² de forêt, par EPCI | O3 | Secondaire | Il dit si un regroupement par EPCI viserait mieux les feux que la liste de communes (objectifs, O3, limite). |
+| [5](indicateurs/fiche-kpi-h1.md) Feux pour 100 km² de forêt, par EPCI | O3 | **Principal** | Il désigne les 3 secteurs prioritaires à surveiller (Dijon Métropole, Beaune, Gevrey-Nuits), et compte leurs feux par année, le résultat visé par O3. |
+| [7](indicateurs/fiche-kpi-g10.md) Communes à fort enjeu | O3 | Secondaire | Il montre où la forêt rencontre les habitants (157 communes, 47 % des feux) : le contexte des tournées, trop de communes pour en être la cible (D037). |
 | [1](indicateurs/fiche-kpi-h4.md) Part des feux hors juin-septembre | O4 | **Principal** | Son KPI secondaire (feux de mars-avril, Côte-d'Or et région) donne les deux chiffres de l'objectif SMART d'O4. |
 | [H7](indicateurs/fiche-kpi-g3.md) Part des feux le week-end ou un jour férié | Aucune | Contexte | L'hypothèse H7 n'est pas confirmée (26,3 % des feux pour 31,0 % attendus) et n'a pas d'objectif (objectifs, « Q7 n'a pas d'objectif »). Elle reste suivie, car elle passe le test du doublement (partie 3). |
 
@@ -58,7 +58,7 @@ Pour chaque indicateur : **si sa valeur doublait, qui ferait quoi de différent 
 | 3 | 15,1 % de jours de feu à IFM 21,3 à 38 en Côte-d'Or | 30,2 % | Le SDIS peut s'appuyer davantage sur l'indice pour déclencher |
 | 4 | 29 feux sur 118 partis à IFM < 11,2 | 58 feux | Le SDIS renforce les actions qui ne dépendent pas de l'indice (prévention, O4) |
 | 2 | +0,5 jour d'été à IFM ≥ 21,3 par an | +1 jour par an | Le SDIS augmente le budget de jours de l'année suivante (O2) |
-| 7 | 157 communes à fort enjeu, 47 % des feux | 314 communes | Les tournées ne peuvent plus passer partout : le SDIS resserre la liste |
+| 7 | 157 communes à fort enjeu, 47 % des feux | 314 communes | La forêt rencontre les habitants dans bien plus de communes : le SDIS revoit les secteurs de ses tournées |
 | 5 | 10,7 feux par an en Côte-d'Or, rapportés à la forêt de chaque EPCI | Taux doublé dans un EPCI | Le SDIS ajoute cet EPCI aux tournées |
 | 1 | 31 feux de mars-avril sur 140 dans la région (22 %) | 44 % | Le SDIS élargit sa campagne de prévention de printemps |
 | H7 | 26,3 % des feux le week-end ou un jour férié | 52,6 % | Le SDIS renforce les patrouilles le week-end |
