@@ -96,7 +96,7 @@ c.bloc(f"""
   <span>barre haute : on sort seulement les jours les plus dangereux</span></div>
 <div class="deux" style="margin-top:14px;grid-template-columns:0.8fr 2fr">
   <div class="tuile"><div class="etiquette">Votre règle : on sort les équipes dès que l'indice atteint</div>
-    <div class="gros">{niveau(valeur, fr(valeur, 1))}</div></div>
+    <div class="gros">IFM {niveau(valeur, fr(valeur, 1))}</div></div>
   <div class="tuile">
     <div class="etiquette">Quand un feu part, vos équipes sont-elles déjà dehors ?</div>
     <div class="equipes">{c.svg_en_images(m.isotype_pompiers(s['couverts']))}</div>
