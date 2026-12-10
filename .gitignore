@@ -7,6 +7,9 @@ data/raw/
 *.duckdb
 *.duckdb.wal
 
+# Pages HTML de maquette générées par maquette_sdis21.py et visuel_1_carte.py (jamais commitées)
+dataviz/app/*.html
+
 # Python
 __pycache__/
 *.pyc
