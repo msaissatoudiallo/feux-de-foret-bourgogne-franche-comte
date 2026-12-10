@@ -1,6 +1,6 @@
 # Dossier de ROI de l'objectif de rang 1
 
-- **Rédigé par :** Jane, le 2026-12-09
+- **Rédigé par :** Jane, le 2026-12-09 ; mis à jour le 2026-12-10 (jours sans feu rendus visibles, D037, #301)
 - **Statut :** ROI **prévisionnel** : la recommandation n'est pas mise en œuvre. Les volumes (jours, feux, hectares) sont calculés sur la couche silver ; les euros reposent sur des hypothèses, car le coût d'une journée de dispositif n'est pas connu (D009).
 - **Calcul :** [`kpi/calculs/roi.py`](calculs/roi.py), à lancer depuis la racine du dépôt (`python kpi/calculs/roi.py`, ou `--seuil-actuel 30` pour une autre baseline) ; il lit seulement `entrepot.duckdb`
 - **Ticket :** #263
@@ -9,6 +9,8 @@
 Partie G de la consigne du dossier KPI. Ce dossier ne démontre pas que l'objectif O1 est rentable. Il dit **ce qui doit être vrai pour qu'il vaille son coût**, et quel chiffre vérifier en premier.
 
 **En une phrase :** avec les paramètres centraux, O1 rapporte un peu plus qu'il ne coûte sur 2027-2029 (**ROI +6 %**, retour en 2029). Le résultat tient à une condition : que le dispositif évite **environ 3 hectares de forêt brûlée par an**, soit à peu près un feu moyen des jours qu'il ajoute. Le plan d'attribution ne pourra confirmer ce bénéfice que s'il est bien plus grand.
+
+**Ce que la recommandation coûte pour rien :** sur 2015-2025, **85 % des jours qu'elle ajoute n'ont eu aucun feu** en Côte-d'Or (219 sur 258). Sur les 23,5 jours ajoutés chaque été, environ **20 jours** mobilisent les équipes sans qu'un feu parte, soit environ **17 000 € des 20 000 €** du coût de ces jours. C'est le prix d'un dispositif de prévention, qui ne peut pas savoir d'avance quel jour un feu partira ; il est compté dans tous les calculs qui suivent.
 
 ## 1. Ce qu'on compare
 
@@ -27,8 +29,8 @@ Partie G de la consigne du dossier KPI. Ce dossier ne démontre pas que l'object
 | | Former les volontaires à la procédure : 2 heures pour 100 volontaires, à l'indemnité horaire d'un caporal (9,35 €) | 1 870 € | Estimé |
 | **Récurrent** (chaque saison) | Les **23,5 jours de dispositif ajoutés**, à **850 €** la journée | 19 936 € | Volume estimé, prix hypothèse |
 | | **Mesurer l'indicateur** : recalculer l'indicateur 6, tenir le registre des jours déclenchés (règle 3 du plan d'attribution) : 3 jours d'agent | 900 € | Hypothèse |
-| **Caché** (non chiffré) | Les jours sans feu : sur 2015-2025, 82,5 % des jours à IFM ≥ 21,3 n'ont eu aucun feu en Côte-d'Or (235 sur 285) ; ils sont payés quand même | déjà dans le coût récurrent | Estimé |
-| | La fatigue des volontaires : leur nombre baisse ([étude externe](../docs/etude-externe.md)) ; 23,5 jours de plus par été pèsent sur leur disponibilité | non chiffré | — |
+| | **dont les jours ajoutés sans aucun feu** : 85 % des jours entre IFM 21,3 et 38 sur 2015-2025 (219 sur 258), soit environ 20 jours par saison, payés pour rien | environ 17 000 € (compris dans les 19 936 €) | Estimé |
+| **Caché** (non chiffré) | La fatigue des volontaires : leur nombre baisse ([étude externe](../docs/etude-externe.md)) ; 23,5 jours de plus par été pèsent sur leur disponibilité | non chiffré | — |
 | | Le coût d'opportunité : une équipe en patrouille n'est pas disponible pour autre chose | non chiffré | — |
 
 **D'où vient le prix d'une journée (850 €).** Il n'est pas connu (D009, demandé au SDIS sans réponse). On l'**approche** : 2 patrouilles de 4 volontaires pendant 10 heures, soit 80 heures à **9,35 € de l'heure** (indemnité horaire de base d'un caporal, arrêté du 17 novembre 2025), soit 748 €, plus 100 € de véhicules et de carburant. L'indemnité horaire est sourcée ; la composition de la journée et les véhicules sont des hypothèses. Le prix entier est donc une **hypothèse**. Il ne compte pas les sapeurs-pompiers professionnels, déjà payés sans le projet. Trois raisons de le discuter :
@@ -50,7 +52,7 @@ C'est pour couvrir ces écarts que le scénario prudent double le prix (1 700 �
 | | Les coûts de lutte évités (engins, heures d'intervention) | Indicateur 3 (moins de jours de feu) | Non chiffré : aucune source pour la Côte-d'Or. Le ROI est donc **plutôt sous-estimé**. |
 | **Non monétaire** | Une règle de déclenchement écrite et chiffrée, que le SDIS peut défendre devant la préfecture et les élus | [Indicateur 6](indicateurs/fiche-kpi-h3.md) (couverture et jours) | — |
 | | Un nombre de jours connu d'avance, qui sert au budget (objectif O2) | [Indicateur 2](indicateurs/fiche-kpi-g11.md) | — |
-| | Les tournées dans les communes à fort enjeu se font pendant ces jours-là (objectif O3) | [Indicateur 7](indicateurs/fiche-kpi-g10.md) | — |
+| | Les tournées dans les 3 secteurs prioritaires se font pendant ces jours-là (objectif O3, D037) | [Indicateur 5](indicateurs/fiche-kpi-h1.md) | — |
 
 **La part évitée.** Le dispositif ne supprime pas tous les feux : il en évite certains (présence dissuasive) et en arrête d'autres plus tôt (détection). Le bénéfice compté est une **part** du plafond : **25 %** dans le scénario central. Aucune étude ne chiffre cette part pour une patrouille en forêt de feuillus : c'est une **hypothèse**.
 

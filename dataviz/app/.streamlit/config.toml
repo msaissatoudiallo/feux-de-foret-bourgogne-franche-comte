@@ -1,0 +1,12 @@
+# Thème de l'application SDIS 21 : mêmes couleurs que la maquette validée.
+# Lu quand l'application est lancée depuis dataviz/app ; une copie identique est à la racine
+# (.streamlit/config.toml) pour Streamlit Cloud, qui lance depuis la racine du dépôt.
+[theme]
+base = "light"
+backgroundColor = "#FAF8F5"      # fond crème de la maquette
+secondaryBackgroundColor = "#F1EEEA"
+textColor = "#1F2328"
+primaryColor = "#C62828"         # rouge SDIS : curseurs, onglet actif
+
+[client]
+toolbarMode = "minimal"          # pas de menu de développement pour le client

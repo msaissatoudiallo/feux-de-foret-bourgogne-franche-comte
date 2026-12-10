@@ -1,0 +1,8 @@
+# Dépendances de l'application Streamlit seule (Streamlit Cloud lit ce fichier avant celui
+# de la racine). Versions testées en local (Python 3.13). Les bibliothèques du pipeline
+# (xarray, netCDF4, cdsapi, py7zr...) n'y sont pas : l'application lit seulement donnees/.
+streamlit==1.68.0
+plotly==7.2.0
+geopandas==1.2.0
+duckdb==2.0.0
+pandas==3.1.1

@@ -28,6 +28,9 @@ truststore==0.10.5
 # Graphiques du tableau de bord (D019), dossier dataviz/
 plotly==7.2.0
 
+# Application Streamlit du SDIS 21 (D019), dossier dataviz/app/
+streamlit==1.68.0
+
 # Tests de qualité
 pytest==9.2.0
 
