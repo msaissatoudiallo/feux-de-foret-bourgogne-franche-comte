@@ -23,37 +23,59 @@ note = re.search(r'<div class="noter">.*?</div>', html, flags=re.S).group(0)
 reco = html[html.index('<div class="reco">'):]
 
 c.bloc(entete)
-# Barre à choix multiples : on choisit une année ou plusieurs (demande de Melvyn, 10/12).
-# À l'ouverture, 2025 est affichée ; le premier choix la REMPLACE (on n'a pas choisi 2025,
-# elle ne doit pas rester), les choix suivants s'ajoutent. Chaque année se retire par sa croix.
-# Case « Toutes les années » en dessous : cochée, les 11 années ; décochée, retour à 2025.
-# Les deux restent d'accord : 11 années choisies à la main cochent la case, en retirer une la décoche.
+# Filtre des années, comme un segment Excel mais en liste déroulante (demande de Melvyn, 10/12) :
+# - par défaut, choisir une année la REMPLACE : on voit 2020, puis 2022 seule ;
+# - case « Plusieurs années » cochée : chaque choix s'AJOUTE (2020 et 2022), croix pour retirer ;
+# - case « Toutes les années » : les 11 années (elle coche aussi « Plusieurs années »).
+# Deux widgets pour la même liste : une liste simple (se referme seule, remplace) quand une
+# seule année est voulue, une liste à choix multiples sinon. Les rappels (callbacks) gardent
+# les deux cases et la liste d'accord.
 TOUTES = list(range(m.DEBUT, m.FIN + 1))
-st.session_state.setdefault("annees", [m.FIN])       # valeurs de départ ici, pas dans les widgets
-st.session_state.setdefault("toutes", False)         # (sinon Streamlit affiche un avertissement)
-st.session_state.setdefault("par_defaut", True)      # 2025 est-elle encore l'année mise d'office ?
+for cle, valeur in {"annee": m.FIN, "annees": [m.FIN], "plusieurs": False, "toutes": False}.items():
+    st.session_state.setdefault(cle, valeur)          # valeurs de départ ici, pas dans les widgets
 
 
-def choisir() -> None:
-    """La barre vient de changer. Premier choix : il remplace 2025 mise d'office."""
-    annees = st.session_state["annees"]
-    if st.session_state["par_defaut"] and len(annees) > 1:
-        annees = [x for x in annees if x != m.FIN]
-        st.session_state["annees"] = annees
-    st.session_state["par_defaut"] = False
-    st.session_state["toutes"] = sorted(annees) == TOUTES
+def choisir_une() -> None:
+    """Liste simple : l'année choisie remplace la précédente ; « Toutes » se décoche."""
+    st.session_state["toutes"] = False
 
 
-def cocher() -> None:
-    """La case vient de changer : les 11 années, ou retour à l'ouverture (2025 seule)."""
-    st.session_state["annees"] = TOUTES[:] if st.session_state["toutes"] else [m.FIN]
-    st.session_state["par_defaut"] = not st.session_state["toutes"]
+def choisir_plusieurs() -> None:
+    """Liste multiple : « Toutes » est cochée seulement si les 11 années y sont."""
+    st.session_state["toutes"] = sorted(st.session_state["annees"]) == TOUTES
 
 
-choisies = sorted(st.multiselect("Années affichées", options=TOUTES, key="annees", on_change=choisir,
-                                 placeholder="Choisir une ou plusieurs années",
-                                 select_all=False))   # notre case remplace le « Select all » anglais
-st.checkbox(f"Toutes les années ({m.DEBUT} à {m.FIN})", key="toutes", on_change=cocher)
+def basculer_plusieurs() -> None:
+    """On coche « Plusieurs années » : on part de l'année affichée. On la décoche : on garde la
+    dernière année ajoutée (ou 2025 si toutes étaient affichées)."""
+    if st.session_state["plusieurs"]:
+        st.session_state["annees"] = [st.session_state["annee"]]
+    else:
+        annees = st.session_state["annees"]
+        st.session_state["annee"] = m.FIN if st.session_state["toutes"] or not annees else annees[-1]
+        st.session_state["toutes"] = False
+
+
+def basculer_toutes() -> None:
+    """On coche « Toutes » : les 11 années, en mode plusieurs. On la décoche : retour à 2025."""
+    if st.session_state["toutes"]:
+        st.session_state["plusieurs"] = True
+        st.session_state["annees"] = TOUTES[:]
+    else:
+        st.session_state["annees"] = [m.FIN]
+        st.session_state["annee"] = m.FIN
+
+
+if st.session_state["plusieurs"]:
+    choisies = sorted(st.multiselect("Années affichées", options=TOUTES, key="annees",
+                                     on_change=choisir_plusieurs, placeholder="Choisir une ou plusieurs années",
+                                     select_all=False))   # nos cases remplacent le « Select all » anglais
+else:
+    choisies = [st.selectbox("Année affichée", options=TOUTES, key="annee", on_change=choisir_une,
+                             placeholder="Choisir une année")]   # sinon « Choose an option » en anglais
+case_1, case_2, _ = st.columns([1, 1.4, 2])
+case_1.checkbox("Plusieurs années", key="plusieurs", on_change=basculer_plusieurs)
+case_2.checkbox(f"Toutes les années ({m.DEBUT} à {m.FIN})", key="toutes", on_change=basculer_toutes)
 if not choisies:                     # jamais une carte vide sans explication
     st.info("Choisissez au moins une année pour afficher la carte.")
     c.bloc(reco)
