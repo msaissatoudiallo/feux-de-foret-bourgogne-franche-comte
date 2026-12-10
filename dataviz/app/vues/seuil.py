@@ -44,27 +44,67 @@ valeur = st.select_slider("Faites varier le niveau de déclenchement (indice IFM
                           format_func=lambda s: f"IFM {fr(s, 1)}")
 s = next(x for x in seuils if x["seuil"] == valeur)
 avec, sans = s["avec_feu_an"], s["sans_feu_an"]
-part_avec = 100 * avec / s["jours_an"] if s["jours_an"] else 0
 
-# Les trois tuiles de la maquette, remplies pour le niveau choisi.
+
+def calendrier_ete(avec: float, sans: float) -> str:
+    """Retour de la prof (09/12, « Jean-Jacques, 58 ans, pompier ») : montrer combien de fois
+    on fait venir l'équipe pour rien, et ce que ça coûte. Une case = un jour de dispositif
+    dans une année moyenne (comptée sur l'année entière, comme le titre) : bleu marine si un feu est parti (même couleur que le gain), gris
+    hachuré si l'équipe est sortie pour rien. Le calendrier suit le curseur : on voit le
+    compromis sans lire de chiffres. Les jours sont arrondis à l'unité (une case = un jour)."""
+    n_avec = round(avec)
+    n_sans = round(avec + sans) - n_avec          # total arrondi d'abord : 25,9 jours -> 26 cases
+    if n_avec + n_sans == 0:
+        return ('<div class="noter" style="margin-top:14px"><b>À ce niveau,</b> le dispositif ne serait '
+                "presque jamais lancé : moins d'un jour par an.</div>")
+    case = 'display:inline-block;width:15px;height:15px;border-radius:3px;margin:0 3px 3px 0;'
+    pleine = f'<span style="{case}background:{m.MARINE}"></span>'
+    vide = (f'<span style="{case}background:repeating-linear-gradient(45deg,#ECE8E3 0 3px,#D6D0C8 3px 5px);'
+            'box-shadow:inset 0 0 0 1px #C9C3BB"></span>')
+    # La phrase reprend la question de la prof : pour un jour utile, combien de sorties pour rien ?
+    if avec >= 0.5:
+        rapport = (f"Pour <b>1 jour utile</b>, vos équipes sortent <b>{fr(sans / avec, 1)} jour{'s' if sans / avec >= 2 else ''} pour rien</b> : "
+                   f"environ {m.euros(sans * m.PRIX_JOUR)} par an (à {fr(m.PRIX_JOUR)} € la journée, prix supposé), "
+                   "et des équipes fatiguées le jour où le feu arrive.")
+    else:
+        rapport = "Presque aucun de ces jours ne connaît de feu : vos équipes sortent pour rien."
+    return f"""
+<div class="tuile" style="margin-top:14px">
+  <div class="etiquette">Quand vos équipes sortent, y a-t-il un feu ? Vos <b>{n_avec + n_sans} jours de sortie</b> d'une année
+    moyenne (Côte-d'Or), une case par jour</div>
+  <div style="margin-top:8px;line-height:0">{pleine * n_avec}{vide * n_sans}</div>
+  <div class="legende-cout"><span class="l-avec">{n_avec} jour{'s' if n_avec > 1 else ''} avec un feu : l'équipe a servi</span>
+    <span class="l-sans">{n_sans} jour{'s' if n_sans > 1 else ''} sans aucun feu : mobilisée pour rien</span></div>
+  <div style="font-size:13.5px;margin-top:10px;line-height:1.5">{rapport}</div>
+</div>"""
+
+
+calendrier = calendrier_ete(avec, sans)
+
+# Lisibilité pour un pompier sans bagage technique (Melvyn, 10/12) : la page pose deux
+# questions simples au lieu de « jours de feu couverts » :
+#  1. quand un feu part, vos équipes sont-elles déjà dehors ? (les petits pompiers, gardés :
+#     les équipes sont le sujet) ; les autres fois, le feu les surprend ;
+#  2. quand vos équipes sortent, y a-t-il un feu ? (le calendrier).
+# Les deux réponses bougent en sens inverse avec le curseur : c'est le compromis.
+# La tuile « coût » est retirée : son chiffre (jours de sortie) est dans le titre du calendrier.
+# Le curseur est une RÈGLE (« on sort dès que l'indice atteint... »), pas le danger d'un jour :
+# c'est écrit dans la tuile, sinon la pastille verte d'un niveau bas se lit « calme ».
+dehors = round(s["couverts"] / 10)
 c.bloc(f"""
-<div class="graduation"><span>bas : on sort souvent</span><span>haut : on sort rarement</span></div>
-<div class="deux" style="margin-top:14px">
-  <div class="tuile"><div class="etiquette">Niveau choisi</div>
-    <div class="gros">IFM {niveau(valeur, fr(valeur, 1))}</div></div>
+<div class="graduation"><span>barre basse : on sort même les jours calmes</span>
+  <span>barre haute : on sort seulement les jours les plus dangereux</span></div>
+<div class="deux" style="margin-top:14px;grid-template-columns:0.8fr 2fr">
+  <div class="tuile"><div class="etiquette">Votre règle : on sort les équipes dès que l'indice atteint</div>
+    <div class="gros">{niveau(valeur, fr(valeur, 1))}</div></div>
   <div class="tuile">
-    <div class="etiquette">Ce que vous gagnez : jours de feu où vos équipes sont déjà en place (région)</div>
+    <div class="etiquette">Quand un feu part, vos équipes sont-elles déjà dehors ?</div>
     <div class="equipes">{c.svg_en_images(m.isotype_pompiers(s['couverts']))}</div>
-    <div class="gros" style="color:{m.MARINE}">{round(s['couverts'] / 10)} sur 10 ({fr(s['couverts'], 1)} %)</div>
-    <div class="petit">sur les 3 dernières années : {round(s['recents'] / 10)} sur 10</div></div>
-  <div class="tuile">
-    <div class="etiquette">Ce que ça coûte : jours de dispositif par an (Côte-d'Or)</div>
-    <div class="gros">{fr(s['jours_an'], 1)} jours</div>
-    <div class="cout"><div class="avec" style="width:{part_avec:.1f}%"></div>
-      <div class="sans" style="width:{100 - part_avec:.1f}%"></div></div>
-    <div class="legende-cout"><span class="l-avec">{fr(avec, 1)} avec un feu</span>
-      <span class="l-sans">{fr(sans, 1)} sans aucun feu</span></div></div>
+    <div class="gros" style="color:{m.MARINE}">{dehors} fois sur 10</div>
+    <div class="petit">les {10 - dehors} autres fois, le feu vous surprend · ces 3 dernières années :
+      {round(s['recents'] / 10)} fois sur 10 · compté sur toute la région</div></div>
 </div>
+{calendrier}
 <div class="noter"><b>À noter :</b> c'est un compromis. Plus le niveau est bas, plus vos équipes sont prêtes,
   mais plus elles sont mobilisées des jours où rien ne se passe, au risque d'être fatiguées le jour où il y
   a vraiment un feu. Les jours de feu sont comptés dans toute la région, car la Côte-d'Or seule en a trop peu.</div>
@@ -81,7 +121,7 @@ c.bloc(m.recommandation(
                 f"({fr(choisi['couverts'])} %), {round(choisi['recents'] / 10)} sur 10 ces 3 dernières années"),
      # Version 2 (Jane, #301) : le coût en euros au prix supposé d'une journée, et la part
      # des jours sans feu dite simplement (235 sur 285 en 11 ans : plus de 4 sur 5).
-     ("Coût", f"environ {fr(choisi['jours_an'])} jours par an, soit {m.euros(choisi['jours_an'] * m.PRIX_JOUR)} par été "
+     ("Coût", f"environ {fr(choisi['jours_an'])} jours par an, soit {m.euros(choisi['jours_an'] * m.PRIX_JOUR)} par an "
               f"({fr(m.PRIX_JOUR)} € la journée, prix supposé) ; {part_sans_feu} sans aucun feu "
               f"({round(choisi['sans_feu_an'] * annees)} jours sur {round(choisi['jours_an'] * annees)} en {annees} ans)"),
      # Objectif O1 du dossier (kpi/objectifs.md), proposition de l'équipe (D009).

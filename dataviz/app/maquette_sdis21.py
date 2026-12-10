@@ -708,7 +708,7 @@ def onglet_communes(r, a, carte, sec, choisi) -> str:
                                                      f"({fr(sec['par_an'], 1)} par an sur {DEBUT}-{FIN})"),
                               # Une patrouille de plus que les 2 comptées dans le prix d'une journée (D037).
                               ("Coût", f"une patrouille de plus, environ {euros(PRIX_PATROUILLE, 0)} par jour, soit environ "
-                                       f"{euros(PRIX_PATROUILLE * choisi['jours_an'])} par été ; les tournées ont lieu aussi "
+                                       f"{euros(PRIX_PATROUILLE * choisi['jours_an'])} par an ; les tournées ont lieu aussi "
                                        "les nombreux jours sans feu"),
                               ("Limite", f"{sec['secs']} de leurs {sec['total']} feux sont partis les années sèches, "
                                          "et on ne sait pas combien de feux une patrouille évite")],
