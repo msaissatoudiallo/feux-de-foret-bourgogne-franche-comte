@@ -43,6 +43,21 @@ DEBUT, FIN = 2015, 2025            # période commune des fiches (D021)
 SEUIL = 21.3                       # seuil proposé, « plutôt jaune » (D031)
 BUDGET_ANNEE = 2027                # saison de la commande
 
+# Version 2 des recommandations (Jane, kpi/recommandations.md, ticket #301, 10/12).
+# Prix d'une journée de dispositif : SUPPOSÉ par l'équipe, demandé au SDIS (D009). Il sert
+# seulement à traduire des jours en euros ; c'est le premier chiffre à faire confirmer.
+PRIX_JOUR = 850
+PRIX_PATROUILLE = PRIX_JOUR / 2    # une journée compte déjà 2 patrouilles (même base, kpi/roi.md)
+BUDGET_PRUDENT = 37                # budget plus prudent proposé dans la recommandation 2 (objectif O2)
+MAX_FEUX_PRINTEMPS = 15            # objectif O4 : jamais plus de 15 feux de mars-avril dans une année
+# Les 3 secteurs de la recommandation 3 (D037) : les EPCI que l'indicateur 5 retient (nettement
+# plus de feux qu'attendu pour leur surface de forêt). Les noms ne sont pas dans l'entrepôt :
+# ils sont écrits ici, rattachés à leur numéro SIREN (vérifié : Dijon, Beaune, Nuits-Saint-Georges).
+# SIREN -> (nom dans les textes, nom court écrit sur la carte).
+SECTEURS = {"242100410": ("Dijon Métropole", "Dijon Métropole"),
+            "200006682": ("la communauté d'agglomération de Beaune", "Beaune"),
+            "200070894": ("Gevrey-Chambertin et Nuits-Saint-Georges", "Gevrey-Nuits")}
+
 # Couleurs des classes d'indice : elles suivent à peu près la Météo des forêts, sans
 # prétendre la recopier (elle n'existe que depuis 2024, D031).
 CLASSES = [  # (borne basse, borne haute, libellé, couleur)
@@ -164,7 +179,12 @@ def calculer_printemps(con: duckdb.DuckDBPyConnection, jours: list[tuple]) -> di
             # « Involontaire (travaux / particulier) », « Accidentelle », « Malveillance » : humaine.
             causes["inconnue" if nature is None else "naturelle" if nature == "Naturelle" else "humaine"] += 1
     total = len(feux)
+    # Feux de mars-avril de toute la région : la part de la Côte-d'Or sert d'objectif O4 (version 2).
+    region_ma = con.execute(
+        f"SELECT count(*) FROM fait_feu WHERE month(date_alerte) IN (3, 4) AND annee BETWEEN {DEBUT} AND {FIN} "
+        "AND code_departement IN (SELECT code_departement FROM dim_departement WHERE est_bfc)").fetchall()[0][0]
     return {"par_classe": par_classe, "total": total, "vert": vert, "part_vert": 100 * vert / total,
+            "region_ma": region_ma,
             "vert_printemps": vert_printemps, "mars_vert": par_classe[0][2],
             "mars": sum(c[2] for c in par_classe), "causes": causes}
 
@@ -187,6 +207,32 @@ def calculer_annees_communes(con: duckdb.DuckDBPyConnection) -> dict:
                  for a in range(DEBUT, FIN + 1)}
     return {"par_commune": {c: sorted(v) for c, v in par_commune.items()}, "par_annee": par_annee,
             "n_touchees": len(par_commune), "n_plusieurs": sum(len(v) >= 2 for v in par_commune.values())}
+
+
+def calculer_secteurs(con: duckdb.DuckDBPyConnection) -> dict:
+    """Onglet 4, recommandation 3 (D037) : feux de chacun des 3 secteurs par année, et communes
+    de chaque secteur (pour dessiner son contour). Le rattachement commune -> EPCI vient de
+    dim_commune (le même qu'Admin Express, utilisé par l'indicateur 5).
+    D005 : on compte les feux par secteur (une vingtaine à une cinquantaine de communes),
+    jamais par commune."""
+    liste = ", ".join(f"'{s}'" for s in SECTEURS)
+    feux = con.execute(
+        f"SELECT c.code_epci, f.annee, count(*) FROM fait_feu f JOIN dim_commune c USING (code_insee) "
+        f"WHERE f.code_departement = '{COTE_D_OR}' AND f.annee BETWEEN {DEBUT} AND {FIN} "
+        f"AND c.code_epci IN ({liste}) GROUP BY ALL").fetchall()
+    communes = con.execute(
+        f"SELECT code_insee, code_epci FROM dim_commune WHERE code_epci IN ({liste})").fetchall()
+    return {"feux": [(s, a, n) for s, a, n in feux], "communes": dict(communes)}
+
+
+def resume_secteurs(feux: list[tuple]) -> dict:
+    """Chiffres de la recommandation 3, à partir des feux par secteur et par année : total, par
+    an, feux des deux années sèches (2020 et 2022) et années avec au moins un feu par secteur,
+    comparées aux années où la Côte-d'Or en a eu."""
+    total = sum(n for _, _, n in feux)
+    return {"total": total, "par_an": total / (FIN - DEBUT + 1),
+            "secs": sum(n for _, a, n in feux if a in (2020, 2022)),
+            "annees": {s: len({a for x, a, _ in feux if x == s}) for s in SECTEURS}}
 
 
 # =============================================================================
@@ -299,21 +345,38 @@ def recommandation(numero: int, conseil: str, details: list[tuple[str, str]], ic
             f'<ul>{lignes}</ul></div></div>')
 
 
-def onglet_accueil(classes, seuil_choisi, b, a, p) -> str:
+def euros(x: float, arrondi: int = -3) -> str:
+    """Montant arrondi à la française : 22 015 -> « 22 000 € » (le prix d'une journée est
+    supposé : afficher les unités donnerait une fausse précision)."""
+    return f"{fr(round(x, arrondi))} €"
+
+
+def printemps_ma(p: dict) -> tuple[int, int]:
+    """Feux de Côte-d'Or de mars-avril : total, et partis sous 21,3 (classes vert et
+    vert-jaune). Calculé depuis le tableau par mois et par classe de l'onglet 5."""
+    total = sum(ligne[2] + ligne[3] for ligne in p["par_classe"])
+    sous = sum(ligne[2] + ligne[3] for (bas, _, _, _), ligne in zip(CLASSES, p["par_classe"]) if bas < SEUIL)
+    return total, sous
+
+
+def onglet_accueil(classes, seuil_choisi, b, a, p, sec) -> str:
     """Accueil : la question du SDIS, le verdict en une phrase, les 4 recommandations,
-    chacune avec son gain et son coût (retour du prof : pas de publicité)."""
+    chacune avec son gain et son coût (retour du prof : pas de publicité).
+    Cartes à jour de la version 2 des recommandations (Jane, #301) : coût en euros, 3 secteurs
+    au lieu de « pas de liste de communes », feux de mars-avril que l'indice ne voit pas."""
+    ma, ma_sous = printemps_ma(p)
     cartes = [
         ("seuil", "fa-gauge-high", "Lancer le dispositif dès le jaune",
          f"Vos équipes déjà sur le terrain <b>{round(seuil_choisi['couverts'] / 10)} jours de feu sur 10</b>, "
-         f"pour environ {fr(seuil_choisi['jours_an'])} jours par an, dont <b>{fr(seuil_choisi['sans_feu_an'])} "
-         f"sans aucun feu</b>."),
+         f"pour environ {fr(seuil_choisi['jours_an'])} jours par an (≈ {euros(seuil_choisi['jours_an'] * PRIX_JOUR)}), "
+         f"dont <b>{fr(seuil_choisi['sans_feu_an'])} sans aucun feu</b>."),
         ("budget", "fa-calendar-days", f"Prévoir {b['budget']} jours au budget {BUDGET_ANNEE}",
          "Et décider au <b>" + str(b["budget"]) + "ᵉ jour</b> s'il faut prolonger : le danger monte."),
-        ("communes", "fa-map-location-dot", "Ne pas fixer une liste de communes",
-         f"Les feux changent de commune d'une année à l'autre : <b>{a['n_plusieurs']} des {a['n_touchees']}</b> "
-         "communes touchées l'ont été plus d'une année. <i>À valider par l'équipe.</i>"),
+        ("communes", "fa-map-location-dot", "Surveiller 3 secteurs",
+         f"<b>{sec['total']} des {sum(x['feux'] for x in a['par_annee'].values())} feux</b> dans Dijon Métropole, "
+         "Beaune et Gevrey-Nuits : une patrouille de plus les jours de dispositif."),
         ("printemps", "fa-seedling", "Prévenir en mars-avril",
-         f"<b>1 feu sur 4</b> part par un jour vert, surtout au printemps : l'indice ne le voit pas."),
+         f"<b>{ma_sous} des {ma} feux</b> de mars-avril partent sous 21,3 : l'indice ne les voit pas."),
     ]
     blocs = "".join(
         f'<button class="reco-carte" onclick="montrer(\'{cle}\')"><span class="num">{i}</span>'
@@ -480,6 +543,7 @@ def onglet_budget(b, figure, choisi) -> str:
     recents = [n for a, n in b["histoire"].items() if a >= FIN - 9]          # les 10 derniers étés
     moyenne_recente = sum(recents) / len(recents)
     part_sans_feu = choisi["sans_feu_an"] / choisi["jours_an"]
+    depasse_prudent = sum(n > BUDGET_PRUDENT for a, n in b["histoire"].items() if a >= DEBUT)
     return (entete("3/5", "Le budget", "fa-calendar-days", f"combien de jours de dispositif prévoir pour {BUDGET_ANNEE} ?",
                     f"Le danger monte : <span class='entite jaune'>+1 jour</span> au jaune ou plus<br>tous les {jours_par_an} ans "
                     f"<span class='pastille jaune'>{b['budget']} jours en {BUDGET_ANNEE}</span>")
@@ -505,16 +569,22 @@ def onglet_budget(b, figure, choisi) -> str:
             + recommandation(2, f"Inscrire <b>{b['budget']} jours</b> au budget {BUDGET_ANNEE}. <b>Au {b['budget']}ᵉ jour</b>, "
                              "décider de prolonger (avec une rallonge) ou de relever le niveau jusqu'à la fin de l'été.",
                              [("Impact", "un budget qui suit la hausse du danger, recalculé chaque année"),
-                              # Part calculée sur l'année entière 2015-2025 (onglet 2), pas sur l'été seul.
-                              ("Coût", f"{b['budget']} jours de dispositif ; au niveau 21,3, sur 2015-2025, environ "
-                                       f"{round(part_sans_feu * 10)} jours de dispositif sur 10 se sont passés sans aucun feu"),
+                              # Version 2 (Jane, #301) : le coût en euros, au prix supposé d'une journée.
+                              # Part sans feu calculée sur l'année entière 2015-2025 (onglet 2), pas sur l'été seul.
+                              ("Coût", f"environ {euros(b['budget'] * PRIX_JOUR, -2)} ({b['budget']} jours à "
+                                       f"{fr(PRIX_JOUR)} €, prix supposé), plus la rallonge ; au niveau 21,3, environ "
+                                       f"{round(part_sans_feu * 10)} jours de dispositif sur 10 se passent sans aucun feu"),
                               ("Limite", f"{depasse} étés sur 11 auraient dépassé ce budget : la rallonge sera "
-                                         "probablement nécessaire un été sur deux")],
+                                         "probablement nécessaire un été sur deux"),
+                              ("Plus prudent", f"{BUDGET_PRUDENT} jours, dépassés seulement {depasse_prudent} étés sur 11, "
+                                               "mais au-delà des 30 jours par an de la recommandation 1 : le choix "
+                                               "vous revient")],
                              "fa-calendar-days"))
 
 
 def carte_annees(r: dict, a: dict, ident: str = "carte-annees", annee: int | list[int] = FIN,
-                 contours: Path = CONTOURS, departement: Path | None = None) -> str:
+                 contours: Path = CONTOURS, departement: Path | None = None,
+                 secteurs: Path | None = None) -> str:
     """Carte Leaflet des communes, une année à la fois : une commune est en rouge si au moins
     un feu y est parti l'année choisie par le curseur (retour du prof : la somme de 11 ans
     laissait croire que les feux partent chaque année aux mêmes endroits).
@@ -523,7 +593,9 @@ def carte_annees(r: dict, a: dict, ident: str = "carte-annees", annee: int | lis
     Application : contours et departement pointent vers les fichiers déjà allégés de
     donnees/ (exporter_donnees.py), ce qui évite de les simplifier à chaque carte.
     annee : une année (maquette) ou une liste d'années (application, barre de recherche à
-    choix multiples) ; une commune est en rouge si un feu y est parti l'une de ces années."""
+    choix multiples) ; une commune est en rouge si un feu y est parti l'une de ces années.
+    secteurs : contours des 3 secteurs de la recommandation 3 (D037), tracés en pointillés
+    par-dessus les communes, avec leur nom ; facultatif (la maquette HTML ne les a pas)."""
     choisies = annee if isinstance(annee, list) else [annee]
     g = gpd.read_file(contours)
     if departement is None:                               # maquette : contours d'origine (11 Mo)
@@ -539,6 +611,15 @@ def carte_annees(r: dict, a: dict, ident: str = "carte-annees", annee: int | lis
     communes = g[["annees", "survol", "geometry"]].to_json()
     contour = (Path(departement).read_text(encoding="utf-8") if departement is not None
                else gpd.GeoSeries([g.geometry.union_all()], crs=g.crs).to_json())
+    # Pointillés foncés : ils se voient sur le rouge comme sur le gris, sans cacher les communes.
+    # Le nom est posé au centre du secteur ; non cliquable, pour garder le survol des communes.
+    trace_secteurs = "" if secteurs is None else f"""
+      L.geoJSON({Path(secteurs).read_text(encoding="utf-8")}, {{
+        style: {{fill: false, color: '{ENCRE}', weight: 2.2, dashArray: '5 4', opacity: 0.9}},
+        interactive: false,
+        onEachFeature: (f, c) => c.bindTooltip(f.properties.court, {{permanent: true, direction: 'center',
+                                                                    className: 'nom-secteur'}})
+      }}).addTo(carte);"""
     return f"""
     <div id="{ident}" class="leaflet-cadre" style="height:470px"></div>
     <script>
@@ -561,6 +642,7 @@ def carte_annees(r: dict, a: dict, ident: str = "carte-annees", annee: int | lis
       }}).addTo(carte);
       L.geoJSON({contour}, {{style: {{fill: false, color: '{ENCRE}', weight: 1.2, opacity: 0.55}},
                             interactive: false}}).addTo(carte);
+      {trace_secteurs}
       carte.fitBounds(couche.getBounds(), {{padding: [8, 8]}});
       // Appelée avec une année ou une liste d'années : recolore les communes.
       window.majCarteAnnee = x => {{ choisies = [].concat(x); couche.setStyle(style); }};
@@ -569,15 +651,18 @@ def carte_annees(r: dict, a: dict, ident: str = "carte-annees", annee: int | lis
     </script>"""
 
 
-def onglet_communes(r, a, carte) -> str:
-    """Onglet 4 : une année à la fois, les communes où un feu est parti. Le message change
-    (retour du prof, vérifié dans les données) : les feux ne reviennent pas chaque année aux
-    mêmes endroits, la somme de 11 ans ne dit donc pas où concentrer les moyens."""
+def onglet_communes(r, a, carte, sec, choisi) -> str:
+    """Onglet 4 : une année à la fois, les communes où un feu est parti, et les 3 secteurs à
+    surveiller. Version 2 (Jane, D037, #301) : les feux changent de commune d'une année à
+    l'autre, mais 3 secteurs (EPCI) en ont eu la moitié, 6 ou 7 années sur 9 ; c'est là que
+    la recommandation 3 envoie une patrouille de plus."""
     par_annee = json.dumps(a["par_annee"])
-    deux_annees = a["par_annee"][2020]["feux"] + a["par_annee"][2022]["feux"]
+    total = sum(x["feux"] for x in a["par_annee"].values())
+    annees_feu = sum(x["feux"] > 0 for x in a["par_annee"].values())
+    mini, maxi = min(sec["annees"].values()), max(sec["annees"].values())
     return (entete("4/5", "Les communes", "fa-map-location-dot", "où concentrer vos moyens ?",
-                    "D'une année à l'autre, les feux ne partent<br>pas dans les mêmes communes "
-                    f"<span class='pastille'>{a['n_plusieurs']} sur {a['n_touchees']}</span>")
+                    "Les feux changent de commune chaque année,<br>mais la moitié part de 3 secteurs "
+                    f"<span class='pastille'>{sec['total']} sur {total}</span>")
             + f"""
     <div class="curseur">
       <div class="etiquette">Faites varier l'année</div>
@@ -590,6 +675,7 @@ def onglet_communes(r, a, carte) -> str:
         <div class="legende">
           <span style="--c:{ROUGE}">Au moins un feu de forêt l'année choisie</span>
           <span style="--c:#ECE8E3">Aucun feu cette année-là</span>
+          <span class="secteur">Les 3 secteurs à surveiller</span>
         </div>
       </div>
       <div>
@@ -598,9 +684,10 @@ def onglet_communes(r, a, carte) -> str:
           <div class="chiffre" id="v-feux"></div></div>
         <div class="ligne"><div class="etiquette">Communes touchées</div>
           <div class="chiffre" id="v-communes"></div></div>
-        <div class="noter"><b>À noter :</b> sur 11 ans, {a['n_touchees']} communes ont connu au moins un feu, et
-          seulement {a['n_plusieurs']} plus d'une année. {deux_annees} des {r['feux_total']} feux sont partis en 2020 et
-          2022, deux années exceptionnelles (avril 2020, été 2022), pas dans le rythme habituel des saisons.</div>
+        <div class="noter"><b>À noter :</b> sur 11 ans, seulement {a['n_plusieurs']} des {a['n_touchees']} communes
+          touchées l'ont été plus d'une année ; les 3 secteurs, eux, ont eu des feux {mini} ou {maxi} années sur les
+          {annees_feu} où la Côte-d'Or en a eu. Mais {sec['secs']} de leurs {sec['total']} feux sont partis en 2020 et
+          2022, deux années sèches.</div>
       </div>
     </div>
     <script>
@@ -615,14 +702,17 @@ def onglet_communes(r, a, carte) -> str:
       document.getElementById('annee').addEventListener('input', majAnnee);
       majAnnee();
     </script>"""
-            + recommandation(3, "Ne pas fixer une liste de communes à surveiller : les feux changent de commune "
-                             "d'une année à l'autre.",
-                             [("Impact", f"éviter de répartir des équipes sur {r['n_fort']} communes les jours au jaune, "
-                                         "ce qui demanderait de nombreuses équipes pour des communes qui n'auront "
-                                         "souvent aucun feu"),
-                              ("Limite", "la question « où concentrer les moyens » reste ouverte : la carte montre "
-                                         "où les feux sont partis, pas où ils partiront")],
-                             "fa-route", a_valider=True)
+            + recommandation(3, "Les jours de dispositif, faire tourner <b>une patrouille par secteur</b> dans les 3 "
+                             "secteurs : Dijon Métropole, Beaune et Gevrey-Nuits.",
+                             [("Objectif 2027-2029", f"moins de {fr(sec['par_an'], 1)} feux par an dans ces 3 secteurs "
+                                                     f"({fr(sec['par_an'], 1)} par an sur {DEBUT}-{FIN})"),
+                              # Une patrouille de plus que les 2 comptées dans le prix d'une journée (D037).
+                              ("Coût", f"une patrouille de plus, environ {euros(PRIX_PATROUILLE, 0)} par jour, soit environ "
+                                       f"{euros(PRIX_PATROUILLE * choisi['jours_an'])} par été ; les tournées ont lieu aussi "
+                                       "les nombreux jours sans feu"),
+                              ("Limite", f"{sec['secs']} de leurs {sec['total']} feux sont partis les années sèches, "
+                                         "et on ne sait pas combien de feux une patrouille évite")],
+                             "fa-route")
             + '<div class="source">Feux : BDIFF, Côte-d\'Or, 2015 à 2025 · communes : IGN Admin Express · '
               'fond de carte : Esri, OpenStreetMap.</div>')
 
@@ -633,6 +723,7 @@ def onglet_printemps(p, figure) -> str:
     montrer sur la page ce qui justifie la recommandation, avec ses limites)."""
     c = p["causes"]
     connues = c["humaine"] + c["naturelle"]
+    ma, _ = printemps_ma(p)
     # Barre empilée des causes, en HTML : 3 morceaux, largeur proportionnelle au nombre de feux.
     morceaux = [("humaine", "Humaine (travaux, particulier, accident)", VERT_TEXTE),
                 ("naturelle", "Naturelle", "#8FCFB5"), ("inconnue", "Cause inconnue", "#E3DFD9")]
@@ -659,12 +750,16 @@ def onglet_printemps(p, figure) -> str:
     </div>"""
             + recommandation(4, "Mener chaque année une <b>campagne de prévention en mars-avril</b>, quelle que soit "
                              "la couleur du jour, en visant les départs d'origine humaine.",
-                             [("Objectif à suivre d'ici 2028", f"passer de 1 feu sur 4 à 1 feu sur 8 partis un jour "
-                                                              "vert ; aucune donnée ne permet de prédire l'effet d'une "
-                                                              "campagne, on le mesurera chaque année"),
-                              ("Coût", "à chiffrer avec le SDIS"),
-                              ("Limite", f"la cause n'est connue que pour {connues} feux sur {p['vert']}")],
-                             "fa-bullhorn", a_valider=True))
+                             # Version 2 (Jane, objectif O4) : la part de la Côte-d'Or dans les feux de
+                             # mars-avril de la région ; les voisins, sans campagne, servent de comparaison.
+                             [("Objectif 2027-2029", f"passer sous {round(100 * ma / p['region_ma'])} % des feux de "
+                                                     f"mars-avril de la région ({ma} sur {p['region_ma']} en "
+                                                     f"{DEBUT}-{FIN}), et jamais plus de {MAX_FEUX_PRINTEMPS} "
+                                                     "feux de mars-avril dans une année"),
+                              ("Coût", "à chiffrer par vous ; la campagne ne demande aucune journée de dispositif"),
+                              ("Limite", f"environ {round(p['region_ma'] / (FIN - DEBUT + 1))} feux de mars-avril par "
+                                         "an dans la région : seule une très forte baisse se verra en 3 ans")],
+                             "fa-bullhorn"))
 
 
 # =============================================================================
@@ -762,6 +857,10 @@ CSS = """
   /* Onglet 5 : barre des causes */
   .causes { display:flex; height:22px; border-radius:999px; overflow:hidden; margin:6px 0 8px; }
   .legende-col { flex-direction:column; gap:6px; }
+  .legende span.secteur::before { background:none; border:1.5px dashed %(ENCRE)s; }
+  .nom-secteur { background:rgba(255,255,255,.82); border:none; box-shadow:none; border-radius:6px;
+    padding:1px 6px; font:600 11px Poppins, sans-serif; color:%(ENCRE)s; }
+  .nom-secteur::before { display:none; }
   /* Recommandation : impact, coût, objectif */
   .reco ul { margin:8px 0 0; padding-left:18px; font-size:13px; line-height:1.55; color:#3A3F45; }
   .a-valider { margin-left:10px; background:#FFF3C4; color:#7A5A00; border-radius:999px; padding:1px 9px;
@@ -772,7 +871,7 @@ CSS = """
 # Les couleurs sont injectées dans le CSS (% avec un dictionnaire) : une seule définition en
 # Python. Les vrais signes % du CSS sont doublés automatiquement avant le formatage.
 CSS = CSS.replace("%", "%%").replace("%%(", "%(") % dict(
-    JAUNE=JAUNE, JAUNE_TEXTE=JAUNE_TEXTE, ORANGE=ORANGE, ORANGE_TEXTE=ORANGE_TEXTE, MARINE=MARINE)
+    JAUNE=JAUNE, JAUNE_TEXTE=JAUNE_TEXTE, ORANGE=ORANGE, ORANGE_TEXTE=ORANGE_TEXTE, MARINE=MARINE, ENCRE=ENCRE)
 
 ONGLETS = [  # (clé, icône, libellé)
     ("accueil", "fa-house", "Accueil"),
@@ -825,15 +924,16 @@ def main() -> None:
     budget = calculer_budget(jours)
     printemps = calculer_printemps(con, jours)
     annees = calculer_annees_communes(con)
+    sec = resume_secteurs(calculer_secteurs(con)["feux"])
     con.close()
     communes = calculer(lire_communes())
 
     contenus = {
-        "accueil": onglet_accueil(classes, choisi, budget, annees, printemps),
+        "accueil": onglet_accueil(classes, choisi, budget, annees, printemps, sec),
         "indice": onglet_indice(classes),
         "seuil": onglet_seuil(seuils, choisi),
         "budget": onglet_budget(budget, html_plotly(figure_budget(budget), "graphe-budget"), choisi),
-        "communes": onglet_communes(communes, annees, carte_annees(communes, annees)),
+        "communes": onglet_communes(communes, annees, carte_annees(communes, annees), sec, choisi),
         "printemps": onglet_printemps(printemps, html_plotly(figure_mois(printemps))),
     }
     SORTIE.write_text(page(contenus), encoding="utf-8")

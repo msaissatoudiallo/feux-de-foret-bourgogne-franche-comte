@@ -1,4 +1,5 @@
-"""Page 4 Les communes : les communes où au moins un feu est parti, pour la ou les années choisies.
+"""Page 4 Les communes : les communes où au moins un feu est parti, pour la ou les années choisies,
+et les 3 secteurs à surveiller (recommandation 3, version 2 de Jane, D037).
 Reprend l'en-tête, la note et la recommandation de onglet_communes() et la carte
 carte_annees() de la maquette. Les années se choisissent dans une barre à choix multiples
 (demande de l'équipe, 10/12 : glisser un curseur faisait passer par des années non
@@ -15,9 +16,9 @@ import maquette_sdis21 as m
 
 c.appliquer_style()
 d = c.donnees()
-r, a = d["communes"], d["annees"]
+r, a, sec = d["communes"], d["annees"], d["secteurs"]
 
-html = m.onglet_communes(r, a, "@@CARTE@@")
+html = m.onglet_communes(r, a, "@@CARTE@@", sec, d["choisi"])
 entete = html[:html.index('<div class="curseur">')]
 note = re.search(r'<div class="noter">.*?</div>', html, flags=re.S).group(0)
 reco = html[html.index('<div class="reco">'):]
@@ -85,6 +86,7 @@ if not choisies:                     # jamais une carte vide sans explication
 # Aucun nombre de feux par commune n'est montré (D005) : seulement rouge ou gris.
 n_feux = sum(a["par_annee"][x]["feux"] for x in choisies)
 n_communes = sum(1 for annees in a["par_commune"].values() if set(annees) & set(choisies))
+n_secteurs = sum(sec["par_annee"][x] for x in choisies)      # feux des 3 secteurs (pas par commune, D005)
 une = len(choisies) == 1
 toutes = choisies == TOUTES
 libelle = f"{m.DEBUT} à {m.FIN}" if toutes else ", ".join(map(str, choisies))
@@ -96,9 +98,13 @@ def carte(annees: tuple[int, ...]) -> str:
     dans le cadre, puis la carte de la maquette. Mise en cache par sélection d'années."""
     return (f'<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">'
             f'<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>'
-            f'<style>body{{margin:0}} .bulle{{font-family:Poppins,sans-serif;font-size:12px;line-height:1.45}}</style>'
+            f'<style>body{{margin:0}} .bulle{{font-family:Poppins,sans-serif;font-size:12px;line-height:1.45}}'
+            # Nom des 3 secteurs sur la carte : le cadre n'a pas le CSS de la page, on le redonne ici.
+            f'.nom-secteur{{background:rgba(255,255,255,.82);border:none;box-shadow:none;border-radius:6px;'
+            f'padding:1px 6px;font:600 11px Poppins,sans-serif;color:{m.ENCRE}}} .nom-secteur::before{{display:none}}</style>'
             + m.carte_annees(r, a, annee=list(annees), contours=c.DONNEES / "communes_21.geojson",
-                             departement=c.DONNEES / "departement_21.geojson"))
+                             departement=c.DONNEES / "departement_21.geojson",
+                             secteurs=c.DONNEES / "secteurs_21.geojson"))
 
 
 col_g, col_d = st.columns([1.35, 1], gap="large")
@@ -107,7 +113,7 @@ with col_g:
     # Légende courte : elle tient sur une ligne quelle que soit la sélection.
     quand = "cette année-là" if une else "sur ces années"
     c.bloc(f'<div class="legende"><span style="--c:{m.ROUGE}">Au moins un feu de forêt {quand}</span>'
-           f'<span style="--c:#ECE8E3">Aucun feu</span></div>')
+           f'<span style="--c:#ECE8E3">Aucun feu</span><span class="secteur">Les 3 secteurs à surveiller</span></div>')
 with col_d:
     # Une seule année : affichée en grand comme avant ; plusieurs : plus petit (la liste peut être longue).
     taille = "" if une or toutes else ' style="font-size:22px;line-height:1.3"'
@@ -116,7 +122,10 @@ with col_d:
     communes = f"{n_communes} commune{'s' if n_communes > 1 else ''}" if n_communes else "-"
     c.bloc(f'<div class="annee-choisie"{taille}>{libelle}</div>'
            f'<div class="ligne"><div class="etiquette">Feux de forêt en Côte-d\'Or {periode}</div>'
-           f'<div class="chiffre">{feux}</div></div>'
+           f'<div class="chiffre">{feux}</div>'
+           # Part des 3 secteurs pour les années choisies : relie la carte à la recommandation 3.
+           + (f'<div class="petit">dont {n_secteurs} dans les 3 secteurs</div>' if n_feux else '')
+           + '</div>'
            f'<div class="ligne"><div class="etiquette">Communes touchées</div><div class="chiffre">{communes}</div></div>'
            + note)
 c.bloc(reco)

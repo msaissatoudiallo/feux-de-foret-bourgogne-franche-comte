@@ -64,9 +64,15 @@ def donnees() -> dict:
                 "infos": {l["code_insee"]: (vide(l["population"], int), vide(l["part_foret"], float)) for l in infos}
                 } | groupe("communes")
 
+    # Onglet 4, recommandation 3 : feux des 3 secteurs par année, résumés comme dans la maquette.
+    feux_secteurs = [(l["siren"], int(l["annee"]), int(l["feux"])) for l in lire_csv("secteurs_annees.csv")]
+    secteurs = m.resume_secteurs(feux_secteurs) | {
+        "par_annee": {x: sum(n for _, a, n in feux_secteurs if a == x) for x in range(m.DEBUT, m.FIN + 1)}}
+
     return {"classes": classes, "seuils": seuils,
             "choisi": next(s for s in seuils if s["seuil"] == m.SEUIL),
-            "budget": budget, "printemps": printemps, "annees": annees, "communes": communes}
+            "budget": budget, "printemps": printemps, "annees": annees, "communes": communes,
+            "secteurs": secteurs}
 
 
 # Polices et icônes : les @import doivent être en tête de la feuille de style, sinon le

@@ -44,23 +44,33 @@ def calculer_tout() -> dict:
         "budget": m.calculer_budget(jours),
         "printemps": m.calculer_printemps(con, jours),
         "annees": m.calculer_annees_communes(con),
+        "secteurs": m.calculer_secteurs(con),
     }
     con.close()
     resultat["communes"] = calculer(lire_communes())
     return resultat
 
 
-def exporter_contours() -> None:
+def exporter_contours(secteurs: dict[str, str]) -> None:
     """Contours des communes de Côte-d'Or et du département, allégés pour la carte.
     Simplifiés à environ 50 m (invisible à l'échelle du département) et coordonnées
     arrondies à 5 décimales (environ 1 m) : 11 Mo au départ, beaucoup moins à l'arrivée.
-    Le contour du département est calculé ici une fois, au lieu de l'être à chaque carte."""
+    Le contour du département est calculé ici une fois, au lieu de l'être à chaque carte.
+    secteurs : commune -> SIREN de son secteur (recommandation 3) ; le contour de chaque
+    secteur est la fusion de ses communes, avec son nom court pour l'étiquette de la carte."""
     g = gpd.read_file(CONTOURS)[["code_insee", "nom_officiel", "geometry"]]
+    g["siren"] = g["code_insee"].map(secteurs)
+    contours_secteurs = g.dropna(subset=["siren"]).dissolve(by="siren").reset_index()
+    contours_secteurs["court"] = contours_secteurs["siren"].map(lambda s: m.SECTEURS[s][1])
+    contours_secteurs["geometry"] = contours_secteurs.geometry.simplify(0.0005)
+    contours_secteurs = contours_secteurs[["siren", "court", "geometry"]]
+    g = g.drop(columns="siren")
     # Le département est fusionné à partir des contours d'origine, puis simplifié : fusionner
     # les communes déjà simplifiées laisse de minuscules trous entre elles (fichier 6 fois plus lourd).
     departement = gpd.GeoDataFrame(geometry=[g.geometry.union_all().simplify(0.0005)], crs=g.crs)
     g["geometry"] = g.geometry.simplify(0.0005)
-    for nom, couche in [("communes_21.geojson", g), ("departement_21.geojson", departement)]:
+    for nom, couche in [("communes_21.geojson", g), ("departement_21.geojson", departement),
+                        ("secteurs_21.geojson", contours_secteurs)]:
         chemin = DOSSIER / nom
         couche.to_file(chemin, driver="GeoJSON", COORDINATE_PRECISION=5)
         print(f"{nom:24} {chemin.stat().st_size / 1000:7.1f} Ko")
@@ -99,16 +109,19 @@ def main() -> None:
     ecrire("communes_infos.csv", ["code_insee", "population", "part_foret", "fort_enjeu"],
            [[code, pop, foret, int(code in r["fort"])] for code, (pop, foret) in sorted(r["infos"].items())])
 
+    # Onglet 4, recommandation 3 (D037) : feux par secteur et par année (pas par commune, D005).
+    ecrire("secteurs_annees.csv", ["siren", "annee", "feux"], sorted(d["secteurs"]["feux"]))
+
     # Chiffres isolés (budget, printemps, communes) : une ligne par chiffre.
     b, p, a = d["budget"], d["printemps"], d["annees"]
     chiffres = {f"budget.{k}": b[k] for k in ["ete_2026", "pente", "origine", "tendance", "reserve", "budget", "moyenne"]}
-    chiffres |= {f"printemps.{k}": p[k] for k in ["total", "vert", "part_vert", "vert_printemps", "mars_vert", "mars"]}
+    chiffres |= {f"printemps.{k}": p[k] for k in ["total", "vert", "part_vert", "vert_printemps", "mars_vert", "mars", "region_ma"]}
     chiffres |= {f"causes.{k}": v for k, v in p["causes"].items()}
     chiffres |= {f"annees.{k}": a[k] for k in ["n_touchees", "n_plusieurs"]}
     chiffres |= {f"communes.{k}": r[k] for k in ["n_communes", "n_fort", "part_communes", "feux_total", "feux_fort", "part_feux"]}
     ecrire("chiffres.csv", ["cle", "valeur"], chiffres.items())
 
-    exporter_contours()
+    exporter_contours(d["secteurs"]["communes"])
 
 
 if __name__ == "__main__":

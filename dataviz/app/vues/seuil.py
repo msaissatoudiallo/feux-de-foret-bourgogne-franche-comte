@@ -70,13 +70,23 @@ c.bloc(f"""
   a vraiment un feu. Les jours de feu sont comptés dans toute la région, car la Côte-d'Or seule en a trop peu.</div>
 """)
 
+annees = m.FIN - m.DEBUT + 1
+# « Plus de 4 sur 5 » (Jane) seulement si les données le disent encore, sinon « N sur 10 ».
+part = choisi["sans_feu_an"] / choisi["jours_an"]
+part_sans_feu = "plus de 4 sur 5" if part > 0.8 else f"{round(part * 10)} sur 10"
 c.bloc(m.recommandation(
     1, f"Lancer le dispositif renforcé dès que l'indice atteint <b>{niveau(m.SEUIL, fr(m.SEUIL, 1))}</b>, comme un "
     "élément de votre décision et non comme une règle automatique.",
     [("Impact", f"vos équipes déjà en place environ {round(choisi['couverts'] / 10)} jours de feu sur 10 "
                 f"({fr(choisi['couverts'])} %), {round(choisi['recents'] / 10)} sur 10 ces 3 dernières années"),
-     ("Coût", f"environ {fr(choisi['jours_an'])} jours de dispositif par an, dont {fr(choisi['sans_feu_an'])} sans aucun feu"),
-     # Objectif O1 du dossier (kpi/attribution.md), proposition de l'équipe (D009).
+     # Version 2 (Jane, #301) : le coût en euros au prix supposé d'une journée, et la part
+     # des jours sans feu dite simplement (235 sur 285 en 11 ans : plus de 4 sur 5).
+     ("Coût", f"environ {fr(choisi['jours_an'])} jours par an, soit {m.euros(choisi['jours_an'] * m.PRIX_JOUR)} par été "
+              f"({fr(m.PRIX_JOUR)} € la journée, prix supposé) ; {part_sans_feu} sans aucun feu "
+              f"({round(choisi['sans_feu_an'] * annees)} jours sur {round(choisi['jours_an'] * annees)} en {annees} ans)"),
+     # Objectif O1 du dossier (kpi/objectifs.md), proposition de l'équipe (D009).
      ("Objectif 2027-2029", "au moins 45 % des jours de feu couverts, avec au plus 30 jours de dispositif par an "
-                            "(proposition de l'équipe, à revoir quand le coût d'une journée sera connu)")],
+                            "(un plafond fixé par l'équipe, à remplacer par celui que vous fixerez)"),
+     ("Limite", f"ces 3 dernières années, seulement {fr(choisi['recents'], 0)} % des jours de feu couverts : "
+                "l'objectif de 45 % peut ne pas être atteint")],
     "fa-gauge-high"))
