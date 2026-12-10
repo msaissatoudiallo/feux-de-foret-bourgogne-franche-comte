@@ -99,15 +99,14 @@ def main() -> None:
     ecrire("feux_par_annee.csv", ["annee", "feux", "communes"],
            [[a, v["feux"], v["communes"]] for a, v in d["annees"]["par_annee"].items()])
 
-    # Onglet 4 : années où au moins un feu est parti, par commune. Aucun nombre de feux par
-    # commune (D005) ; commiter ce fichier reste à valider par l'équipe.
-    ecrire("communes_annees.csv", ["code_insee", "annee"],
-           [[code, a] for code, annees in sorted(d["annees"]["par_commune"].items()) for a in annees])
-
     # Survol de la carte et communes à fort enjeu : population et part de forêt (données publiques).
-    r = d["communes"]
-    ecrire("communes_infos.csv", ["code_insee", "population", "part_foret", "fort_enjeu"],
-           [[code, pop, foret, int(code in r["fort"])] for code, (pop, foret) in sorted(r["infos"].items())])
+    # « touchee » : au moins un feu entre 2015 et 2025, toutes années réunies. Aucune année par
+    # commune (D005, relecture d'Aissatou sur la PR #308 : commune + année = lieu et date d'un
+    # feu précis) et aucun nombre de feux par commune.
+    r, touchees = d["communes"], d["annees"]["par_commune"]
+    ecrire("communes_infos.csv", ["code_insee", "population", "part_foret", "fort_enjeu", "touchee"],
+           [[code, pop, foret, int(code in r["fort"]), int(code in touchees)]
+            for code, (pop, foret) in sorted(r["infos"].items())])
 
     # Onglet 4, recommandation 3 (D037) : feux par secteur et par année (pas par commune, D005).
     ecrire("secteurs_annees.csv", ["siren", "annee", "feux"], sorted(d["secteurs"]["feux"]))

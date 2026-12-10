@@ -51,16 +51,15 @@ def donnees() -> dict:
         printemps["par_classe"][int(l["classe"])][int(l["mois"]) - 1] = int(l["feux"])
     printemps["causes"] = groupe("causes")
 
-    par_commune = {}
-    for l in lire_csv("communes_annees.csv"):
-        par_commune.setdefault(l["code_insee"], []).append(int(l["annee"]))
-    annees = {"par_commune": par_commune,
-              "par_annee": {int(l["annee"]): {"feux": int(l["feux"]), "communes": int(l["communes"])}
+    # Totaux du département par année (aucune année par commune, D005).
+    annees = {"par_annee": {int(l["annee"]): {"feux": int(l["feux"]), "communes": int(l["communes"])}
                             for l in lire_csv("feux_par_annee.csv")}} | groupe("annees")
 
     infos = lire_csv("communes_infos.csv")
     vide = lambda x, f: f(x) if x != "" else None           # population ou forêt manquante
     communes = {"fort": {l["code_insee"] for l in infos if l["fort_enjeu"] == "1"},
+                # Communes avec au moins un feu de 2015 à 2025, années réunies (carte de l'onglet 4).
+                "touchees": {l["code_insee"] for l in infos if l["touchee"] == "1"},
                 "infos": {l["code_insee"]: (vide(l["population"], int), vide(l["part_foret"], float)) for l in infos}
                 } | groupe("communes")
 
