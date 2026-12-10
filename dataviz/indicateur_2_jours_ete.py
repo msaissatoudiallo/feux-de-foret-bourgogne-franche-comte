@@ -13,6 +13,9 @@ dataviz/indicateur_2_jours_ete.html. Le graphique ne contient que des nombres de
   Mann-Kendall unilatéral (on ne cherche qu'une hausse), au seuil de 5 %.
 - Repères : moyenne des 30 étés, tendance pour 2027, budget de l'objectif O2 (22 jours :
   17 de tendance + 5 de réserve) et seuil d'alerte (tendance + plus forte variation observée).
+- Lisibilité (relecture de la formatrice, #303) : « 0 » écrit sur les étés sans aucun jour, repères
+  écrits dans la marge de droite, légende au-dessus du graphique, axes bloqués (pas de zoom qui
+  déplace le zéro).
 
 Utilisation (environnement activé, depuis la racine du dépôt) :
     python dataviz/indicateur_2_jours_ete.py              (seuil 21,3)
@@ -127,6 +130,9 @@ def graphique(etes: list[tuple[int, int]], r: dict, seuil: float, source: str) -
         x=annees, y=jours, marker_line_width=0, name=f"Jours d'été à {nom_jours(seuil)}",
         marker_color=[COULEUR_DERNIER if a == FIN else COULEUR_BARRE for a in annees],
         hovertemplate="Été %{x} : %{y} jours<extra></extra>",
+        # « 0 » écrit sur les étés sans aucun jour, pour qu'on ne les prenne pas pour un trou
+        text=["0" if j == 0 else "" for j in jours], textposition="outside", cliponaxis=False,
+        textfont={"size": 13, "color": TEXTE},
     ))
     x_tendance = [DEBUT, ANNEE_BUDGET]
     figure.add_trace(go.Scatter(
@@ -139,19 +145,20 @@ def graphique(etes: list[tuple[int, int]], r: dict, seuil: float, source: str) -
         marker={"size": 12, "color": COULEUR_TENDANCE, "line": {"color": TEXTE, "width": 1}},
         hovertemplate=f"Tendance pour {ANNEE_BUDGET} : {nb(r['tendance_budget'])} jours<extra></extra>",
     ))
-    figure.add_annotation(x=ANNEE_BUDGET, y=r["tendance_budget"], ax=-10, ay=-45,
+    figure.add_annotation(x=ANNEE_BUDGET, y=r["tendance_budget"], ax=-25, ay=-70,
                           text=f"<b>Tendance {ANNEE_BUDGET}</b><br>{nb(r['tendance_budget'])} jours",
                           font={"size": 12, "color": COULEUR_TENDANCE}, arrowcolor=COULEUR_TENDANCE)
 
     def repere(y: float, texte: str, couleur: str, tirets: str) -> None:
         figure.add_hline(y=y, line={"color": couleur, "width": 1.5, "dash": tirets})
-        figure.add_annotation(x=1, xref="paper", y=y, xanchor="right", yanchor="bottom", showarrow=False,
-                              text=texte, font={"size": 12, "color": couleur}, bgcolor="rgba(255,255,255,0.8)")
+        # Repère écrit dans la marge de droite, hors des barres
+        figure.add_annotation(x=1, xref="paper", y=y, xanchor="left", yanchor="middle", showarrow=False, xshift=8,
+                              text=texte, font={"size": 12, "color": couleur}, align="left")
 
-    repere(r["moyenne"], f"Moyenne des 30 étés : {nb(r['moyenne'])} jours", TEXTE_SECONDAIRE, "dot")
+    repere(r["moyenne"], f"Moyenne des 30 étés :<br>{nb(r['moyenne'])} jours", TEXTE_SECONDAIRE, "dot")
     if seuil in BUDGET_O2:
-        repere(BUDGET_O2[seuil], f"Budget {ANNEE_BUDGET} de l'objectif O2 : {BUDGET_O2[seuil]} jours", COULEUR_BUDGET, "dash")
-    repere(r["alerte"], f"Alerte : au-delà de {nb(r['alerte'])} jours (plus que tout ce qui a été vu en 30 ans)", COULEUR_ALERTE, "dash")
+        repere(BUDGET_O2[seuil], f"<b>Budget {ANNEE_BUDGET} (O2) :<br>{BUDGET_O2[seuil]} jours</b>", COULEUR_BUDGET, "dash")
+    repere(r["alerte"], f"Alerte : au-delà de<br>{nb(r['alerte'])} jours", COULEUR_ALERTE, "dash")
 
     hausse = r["p"] < SEUIL_TEST and r["pente"] > 0
     titre = (
@@ -165,11 +172,12 @@ def graphique(etes: list[tuple[int, int]], r: dict, seuil: float, source: str) -
     )
     figure.update_layout(
         title={"text": titre, "x": 0, "xanchor": "left", "font": {"size": 19, "color": TEXTE}},
-        template="plotly_white", height=600, bargap=0.2, margin={"l": 70, "r": 30, "t": 110, "b": 140},
-        xaxis={"title": None, "range": [DEBUT - 0.8, ANNEE_BUDGET + 0.8], "dtick": 2},
+        template="plotly_white", height=600, bargap=0.2, margin={"l": 70, "r": 190, "t": 140, "b": 140},
+        # Axes bloqués : pas de zoom ni de déplacement, le zéro reste en bas
+        xaxis={"title": None, "range": [DEBUT - 0.8, ANNEE_BUDGET + 0.8], "dtick": 2, "fixedrange": True},
         yaxis={"title": f"Jours d'été à {nom_jours(seuil)}", "gridcolor": "#ececec", "zeroline": False,
-               "range": [0, max(max(jours), r["alerte"]) * 1.12]},
-        legend={"x": 0.01, "y": 0.99, "bgcolor": "rgba(255,255,255,0.8)"},
+               "range": [0, max(max(jours), r["alerte"]) * 1.12], "fixedrange": True},
+        legend={"orientation": "h", "x": 0, "y": 1.02, "xanchor": "left", "yanchor": "bottom", "font": {"size": 13}},
         font={"family": "Arial, sans-serif", "color": TEXTE},
     )
     note = (
@@ -179,7 +187,7 @@ def graphique(etes: list[tuple[int, int]], r: dict, seuil: float, source: str) -
         f"Source : Copernicus EWDS (IFM), {source} ; calcul du groupe. Fiche : kpi/indicateurs/fiche-kpi-g11.md."
     )
     figure.add_annotation(x=0, y=-0.1, xref="paper", yref="paper", xanchor="left", yanchor="top",
-                          align="left", showarrow=False, text=note, font={"size": 11, "color": TEXTE_SECONDAIRE})
+                          align="left", showarrow=False, text=note, font={"size": 12, "color": TEXTE_SECONDAIRE})
     return figure
 
 
@@ -204,7 +212,8 @@ def main() -> None:
 
     suffixe = "" if args.seuil == 21.3 else "_seuil_" + nom_seuil(args.seuil).split()[1].replace(",", "_")
     sortie = DOSSIER / f"indicateur_2_jours_ete{suffixe}.html"
-    graphique(etes, r, args.seuil, source).write_html(sortie, include_plotlyjs="cdn", full_html=True)
+    graphique(etes, r, args.seuil, source).write_html(sortie, include_plotlyjs="cdn", full_html=True,
+                                                      config={"displayModeBar": False, "scrollZoom": False})
     print(f"Graphique : {sortie}")
 
 

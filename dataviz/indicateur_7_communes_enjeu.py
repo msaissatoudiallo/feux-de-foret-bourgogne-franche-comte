@@ -9,6 +9,9 @@ dans dataviz/indicateur_7_communes_enjeu.html.
 - Part attendue si forêt et population n'avaient aucun lien : 25 % ; test exact de Fisher
   unilatéral (moins de communes à fort enjeu que prévu), seuil de 5 %.
 - KPI secondaire : part des feux de forêt de 2015-2025 (D021) partis dans ces communes.
+- Relecture de la formatrice (#303) : la somme des 11 ans peut cacher des années exceptionnelles.
+  Le graphique dit donc combien de ces feux sont partis en 2020 et 2022, deux années sèches, et
+  combien de ces communes ont eu au moins un feu (totaux seulement, D005). Axes bloqués.
 
 Données : les communes (nom, population, part de forêt) sont publiques (Admin Express, BD Forêt V2).
 Pour les feux, le graphique ne donne que des totaux par groupe de communes, jamais le nombre de feux
@@ -33,6 +36,7 @@ SORTIE = Path(__file__).resolve().parent / "indicateur_7_communes_enjeu.html"
 
 DEPARTEMENT = "21"
 DEBUT, FIN = 2015, 2025  # D021
+ANNEES_SECHES = (2020, 2022)  # les deux années aux plus de feux (indicateur 1)
 PART_ATTENDUE = 0.25
 SEUIL_TEST = 0.05
 COULEUR_ENJEU, COULEUR_AUTRES = "#c92a2a", "#c8c8c8"
@@ -62,7 +66,8 @@ def fisher_unilateral(a: int, b: int, c: int, d: int) -> float:
 def lire(con: duckdb.DuckDBPyConnection) -> list[tuple]:
     """Une ligne par commune : nom, population, part de forêt, nombre de feux 2015-2025."""
     return con.sql(f"""
-        SELECT c.nom, c.population, c.part_foret, count(f.id_feu) AS feux
+        SELECT c.nom, c.population, c.part_foret, count(f.id_feu) AS feux,
+               count(f.id_feu) FILTER (WHERE f.annee IN {ANNEES_SECHES}) AS feux_secs
         FROM dim_commune c
         LEFT JOIN fait_feu f ON f.code_insee = c.code_insee AND f.annee BETWEEN {DEBUT} AND {FIN}
         WHERE c.code_departement = '{DEPARTEMENT}'
@@ -86,11 +91,14 @@ def calculer(communes: list[tuple]) -> dict:
     d = n - a - b - c_
     feux_total = sum(c[3] for c in communes)
     feux_enjeu = sum(c[3] for c, x, y in zip(communes, boisee, habitee) if x and y)
+    feux_enjeu_secs = sum(c[4] for c, x, y in zip(communes, boisee, habitee) if x and y)
+    touchees = sum(c[3] > 0 for c, x, y in zip(communes, boisee, habitee) if x and y)
     return {
         "communes": communes, "enjeu": [x and y for x, y in zip(boisee, habitee)], "n": n,
         "retirees": len(retirees), "med_pop": med_pop, "med_foret": med_foret,
         "egales_pop": sum(c[1] == med_pop for c in communes), "nb_enjeu": a,
         "p": fisher_unilateral(a, b, c_, d), "feux_total": feux_total, "feux_enjeu": feux_enjeu,
+        "feux_enjeu_secs": feux_enjeu_secs, "touchees": touchees,
         # communes à fort enjeu attendues sans lien : (communes boisées × communes habitées) / communes
         "attendues": (a + b) * (a + c_) / n, "boisees": a + b, "habitees": a + c_,
     }
@@ -134,11 +142,11 @@ def graphique(r: dict) -> go.Figure:
                               text=texte, font={"size": 11, "color": TEXTE})
 
     titre = (
-        f"<b>{r['nb_enjeu']} communes à fort enjeu ({nb(part_communes)} % des communes) "
-        f"regroupent {nb(part_feux)} % des feux de forêt de Côte-d'Or</b>"
-        f"<br><span style='font-size:14px;color:{TEXTE_SECONDAIRE}'>Communes à la fois plus boisées et plus peuplées que la médiane · "
-        f"{r['nb_enjeu']} au lieu d'environ {round(r['attendues'])} attendues sans lien entre forêt et population "
-        f"(test de Fisher unilatéral : p = {nb(r['p'], 3)}, écart {'significatif' if r['p'] < SEUIL_TEST else 'non significatif'})</span>"
+        f"<b>Zones touchées ces 11 dernières années : {r['nb_enjeu']} communes à fort enjeu ({nb(part_communes)} %) "
+        f"ont eu {nb(part_feux)} % des feux de {DEBUT}-{FIN}</b>"
+        f"<br><span style='font-size:14px;color:{TEXTE_SECONDAIRE}'>Mais {r['feux_enjeu_secs']} de ces {r['feux_enjeu']} feux sont partis "
+        f"en {ANNEES_SECHES[0]} et {ANNEES_SECHES[1]}, deux années sèches, et seules {r['touchees']} de ces {r['nb_enjeu']} communes "
+        f"ont eu au moins un feu en 11 ans</span>"
     )
     figure.update_layout(
         title={"text": titre, "x": 0, "xanchor": "left", "font": {"size": 18, "color": TEXTE}},
@@ -146,13 +154,16 @@ def graphique(r: dict) -> go.Figure:
         legend={"x": 0.01, "y": 0.99, "bgcolor": "rgba(255,255,255,0.85)"},
         font={"family": "Arial, sans-serif", "color": TEXTE},
     )
+    figure.update_xaxes(fixedrange=True)
+    figure.update_yaxes(fixedrange=True)  # axes bloqués : pas de zoom ni de déplacement
     figure.update_xaxes(title="Part de la commune couverte de forêt (%)", ticksuffix=" %", gridcolor="#ececec", row=1, col=1)
     figure.update_yaxes(title="Habitants (échelle logarithmique)", type="log", gridcolor="#ececec", row=1, col=1)
     figure.update_yaxes(title="Part du total (%)", ticksuffix=" %", range=[0, max(part_feux, 25) * 1.15], gridcolor="#ececec", row=1, col=2)
     note = (
         f"Lecture : les {r['nb_enjeu']} communes en rouge sont au-dessus des deux médianes ; elles sont {nb(part_communes)} % des communes, "
         f"mais {nb(part_feux)} % des feux de {DEBUT}-{FIN} y sont partis. Survoler un point donne le nom de la commune.<br>"
-        f"Communes attendues sans lien : {r['boisees']} plus boisées × {r['habitees']} plus peuplées / {r['n']} = {nb(r['attendues'])}. "
+        f"Communes à fort enjeu attendues sans lien entre forêt et population : {r['boisees']} plus boisées × {r['habitees']} plus peuplées / {r['n']} "
+        f"= {nb(r['attendues'])} ; test de Fisher unilatéral : p = {nb(r['p'], 3)}, écart {'significatif' if r['p'] < SEUIL_TEST else 'non significatif'}.<br>"
         f"Une commune égale à la médiane n'est pas comptée au-dessus ({r['egales_pop']} pour la population) ; communes retirées faute de données : {r['retirees']}.<br>"
         "Pour les feux, seuls les totaux sont montrés, jamais le détail d'une commune (D005).<br>"
         "Sources : Admin Express (population, contours), BD Forêt V2 (forêts fermées et ouvertes, état 2014), BDIFF (feux de forêt), "
@@ -177,7 +188,8 @@ def main() -> None:
     print(f"  communes à fort enjeu : {r['nb_enjeu']} ({nb(r['nb_enjeu'] / r['n'] * 100)} %) au lieu de {nb(r['attendues'])} attendues "
           f"({r['boisees']} × {r['habitees']} / {r['n']}), Fisher unilatéral p = {r['p']:.3g}")
     print(f"  feux {DEBUT}-{FIN} : {r['feux_enjeu']} sur {r['feux_total']} ({nb(r['feux_enjeu'] / r['feux_total'] * 100)} %)")
-    graphique(r).write_html(SORTIE, include_plotlyjs="cdn", full_html=True)
+    print(f"  dont {r['feux_enjeu_secs']} en {ANNEES_SECHES[0]} et {ANNEES_SECHES[1]} ; communes à fort enjeu avec au moins un feu : {r['touchees']}")
+    graphique(r).write_html(SORTIE, include_plotlyjs="cdn", full_html=True, config={"displayModeBar": False, "scrollZoom": False})
     print(f"Graphique : {SORTIE}")
 
 
