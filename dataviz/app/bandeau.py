@@ -1,6 +1,7 @@
 """Bandeau animé de la page d'accueil : une lisière de forêt de Côte-d'Or, un camion de feux
 de forêt et deux pompiers qui arrivent en courant, sautent dans le camion, puis le camion
-démarre et sort de la bande. Il annonce le sujet (la sortie des équipes) dès l'arrivée.
+démarre et sort de la bande par la droite, vers la route du parcours (parcours.py). Il
+annonce le sujet (la sortie des équipes) dès l'arrivée.
 
 Choix validés par Melvyn sur maquette (10/12) :
 - style plus réel mais sobre (formes simples, verts adoucis), aligné sur la largeur du texte ;
@@ -13,6 +14,7 @@ images, et les animations CSS écrites dans le SVG fonctionnent aussi dans une i
 
 import base64
 import random
+import time
 
 from maquette_sdis21 import BANDE, MARINE
 
@@ -100,7 +102,8 @@ def camion() -> str:
             '<ellipse class="gyro" cx="168" cy="59" rx="16" ry="6" fill="#4FA3FF" opacity=".18"/>')  # halo
 
 
-# Animations (CSS dans le SVG). Séquence jouée une seule fois :
+# Animations (CSS dans le SVG). Le dessin est ensuite retourné en miroir (bandeau_accueil) :
+# à l'écran, « gauche » devient « droite ». Séquence jouée une seule fois :
 #   0 à 2,5 s : les deux pompiers arrivent en courant (le second 0,35 s après) ;
 #   2,5 à 3,6 s : ils sautent vers la cabine ; dessinés derrière le camion, ils « montent dedans » ;
 #   3,6 s : fumée d'échappement ; 3,8 s : le camion démarre, accélère et sort par la gauche.
@@ -135,13 +138,17 @@ def bandeau_accueil() -> str:
     """Le bandeau complet, en image pleine largeur (s'adapte à la largeur du texte).
     Ordre de dessin : forêt, sol, fumée, pompiers, puis camion par-dessus (les pompiers
     passent derrière lui en sautant)."""
+    # Miroir (translate + scale -1) : les pompiers arrivent de la gauche et le camion part vers
+    # la droite, dans le sens de la route des étapes affichée sur les pages suivantes.
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 24 860 84"><style>{ANIMATIONS}</style>'
+           f'<g transform="translate(860 0) scale(-1 1)">'
            f'{arbres()}<rect x="0" y="100" width="860" height="8" fill="{SOL}"/>'
            '<circle class="fumee" cx="281" cy="92" r="3" fill="#B9B2AA" style="animation-delay:3.6s"/>'
            '<circle class="fumee" cx="283" cy="90" r="3" fill="#CFC9C1" style="animation-delay:3.95s"/>'
            f'<g class="p1"><g transform="translate(288 59) scale(1.36)">{coureur(MARINE, BANDE)}</g></g>'
            f'<g class="p2"><g transform="translate(332 59) scale(1.36)">{coureur(MARINE, BANDE)}</g></g>'
-           f'<g class="camion">{camion()}</g></svg>')
+           f'<g class="camion">{camion()}</g></g>'
+           f'<!-- {time.time()} --></svg>')   # repère unique : animation neuve à chaque affichage
     code = base64.b64encode(svg.encode("utf-8")).decode("ascii")
     # Marges verticales : le bandeau respire entre le titre et les deux phrases du verdict.
     return (f'<div style="margin:18px 0 20px"><img src="data:image/svg+xml;base64,{code}" '

@@ -7,9 +7,11 @@ import re
 import streamlit as st
 
 import commun as c
+import parcours
 import maquette_sdis21 as m
 
 c.appliquer_style()
+parcours.route(3)   # route des étapes, camion et pompiers
 d = c.donnees()
 b = d["budget"]
 
@@ -35,3 +37,6 @@ else:
 apres = re.sub(r'<div class="detail-ete" id="detail-ete">.*?</div>', f'<div class="detail-ete">{detail}</div>',
                apres, count=1, flags=re.S)
 c.bloc(apres)
+
+# Lien vers l'étape suivante du parcours.
+parcours.suivante(3)

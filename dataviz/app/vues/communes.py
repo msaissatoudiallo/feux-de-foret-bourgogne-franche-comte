@@ -12,9 +12,11 @@ import re
 import streamlit as st
 
 import commun as c
+import parcours
 import maquette_sdis21 as m
 
 c.appliquer_style()
+parcours.route(4)   # route des étapes, camion et pompiers
 d = c.donnees()
 r, a, sec = d["communes"], d["annees"], d["secteurs"]
 
@@ -143,3 +145,6 @@ if (!window.fermerListeAnnees) {
   }, true);
 }
 </script>""", unsafe_allow_javascript=True)
+
+# Lien vers l'étape suivante du parcours.
+parcours.suivante(4)

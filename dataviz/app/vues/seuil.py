@@ -6,10 +6,12 @@ devient un curseur Streamlit, qui recalcule les tuiles à chaque déplacement.""
 import streamlit as st
 
 import commun as c
+import parcours
 import maquette_sdis21 as m
 from visuel_1_carte import fr
 
 c.appliquer_style()
+parcours.route(2)   # route des étapes, camion et pompiers
 d = c.donnees()
 seuils, choisi = d["seuils"], d["choisi"]
 
@@ -130,3 +132,6 @@ c.bloc(m.recommandation(
      ("Limite", f"ces 3 dernières années, seulement {fr(choisi['recents'], 0)} % des jours de feu couverts : "
                 "l'objectif de 45 % peut ne pas être atteint")],
     "fa-gauge-high"))
+
+# Lien vers l'étape suivante du parcours.
+parcours.suivante(2)

@@ -7,9 +7,11 @@ import re
 import streamlit as st
 
 import commun as c
+import parcours
 import maquette_sdis21 as m
 
 c.appliquer_style()
+parcours.route(5)   # route des étapes, camion et pompiers
 p = c.donnees()["printemps"]
 
 html = m.onglet_printemps(p, "@@GRAPHE@@")
@@ -28,3 +30,6 @@ with col_g:
 with col_d:
     c.bloc(droite)
 c.bloc(reco)
+
+# Lien vers l'étape suivante du parcours.
+parcours.suivante(5)
