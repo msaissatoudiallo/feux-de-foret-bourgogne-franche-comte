@@ -1,0 +1,5 @@
+libelle,jours,feux,taux
+"IFM sous 11,2 (vert)",3309,25,0.7555152614082804
+"IFM de 11,2 à 21,3",424,22,5.188679245283019
+"IFM de 21,3 à 38 (plutôt jaune)",258,39,15.116279069767442
+IFM 38 et plus (plutôt orange),27,11,40.74074074074074

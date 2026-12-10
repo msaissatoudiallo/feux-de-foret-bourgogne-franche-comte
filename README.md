@@ -33,6 +33,7 @@ Le groupe travaille en deux équipes (D004) : **Modélisation** (Audrey, Aissato
 ```
 src/                         # Code du pipeline (chargement, nettoyage, tables des KPI)
 dataviz/                     # Visuels du tableau de bord (Plotly, D019)
+└── app/                     # Application Streamlit SDIS 21 (voir « Lancer l'application »)
 data/
 └── raw/                     # Couche bronze : fichiers bruts des sources (hors de Git)
 requirements.txt             # Bibliothèques Python du projet
@@ -254,6 +255,21 @@ python src/construire_gold.py
 - **Durée :** quelques secondes.
 - **Résultat attendu :** 546 066 lignes dans `gold_departement_jour` (93 départements ayant une maille d'IFM, panel de 12 stations pour la météo de Côte-d'Or ; 93 504 lignes hors de 2006-2025 ont `est_jour_de_feu` et `nb_feux` vides, faute de donnée de feu sur ces années), 34 746 communes dans `gold_commune`, 51 433 feux dans `gold_feu`.
 - **Vérification :** `python src/verifier_gold.py` recalcule depuis la gold les chiffres déjà publiés dans les 8 fiches indicateur (`kpi/indicateurs/`) et signale un écart s'il ne retrouve pas la même valeur.
+
+## Lancer l'application (tableau de bord SDIS 21)
+
+L'application Streamlit présente l'étude au SDIS 21 en 6 pages : Accueil, 1 L'indice, 2 Le seuil, 3 Le budget, 4 Les communes et 5 Le printemps (D019, ticket #304). Elle est dans `dataviz/app/`.
+
+```
+cd dataviz/app
+streamlit run app.py
+```
+
+- **Environnement Python activé** (Streamlit est dans `requirements.txt`). L'application s'ouvre dans le navigateur à l'adresse `http://localhost:8501`. Le thème est dans `dataviz/app/.streamlit/config.toml`, avec une copie dans `.streamlit/config.toml` à la racine du dépôt pour Streamlit Cloud, qui lance l'application depuis la racine (fichier principal `dataviz/app/app.py`).
+- **Pas besoin de `entrepot.duckdb`** : l'application lit des fichiers d'agrégats déjà calculés dans `dataviz/app/donnees/` (CSV et contours GeoJSON allégés). Aucun fichier ne donne le détail d'un feu, ni le nombre de feux ou l'année d'un feu par commune (D005).
+- **Mettre à jour ces fichiers** après une reconstruction de l'entrepôt : `python exporter_donnees.py` (depuis `dataviz/app/`, `entrepot.duckdb` présent à la racine du dépôt).
+- **Captures des 6 pages** (pour voir l'application sans la lancer) : `dataviz/app/captures/`.
+- **Vérification :** `python -c "from streamlit.testing.v1 import AppTest; at = AppTest.from_file('app.py').run(); print(at.exception)"` (depuis `dataviz/app/`) doit afficher `ElementList()`, c'est-à-dire aucune erreur.
 
 ## Règles de travail
 
